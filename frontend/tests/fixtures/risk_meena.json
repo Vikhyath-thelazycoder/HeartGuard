@@ -1,0 +1,77 @@
+{
+ "request": {
+  "age": 47,
+  "sex": "female",
+  "smoking": "never",
+  "sbp": 134,
+  "diabetes": "yes",
+  "height_cm": 156,
+  "weight_kg": 64,
+  "smokeless_tobacco": false
+ },
+ "response": {
+  "result": {
+   "applicable": true,
+   "region": "south_asia",
+   "model": "non_laboratory",
+   "ten_year_risk": 0.028372142154007962,
+   "risk_percent": 3,
+   "risk_band": "<5%",
+   "outcome_risks": {
+    "mi": 0.013481979859541249,
+    "stroke": 0.015093654642361898
+   },
+   "contributions": {
+    "mi": {
+     "bmi": 0.13013505374753445,
+     "sbp": 0.17353620000000003,
+     "smoking": 0.0
+    },
+    "stroke": {
+     "bmi": 0.014465781229454298,
+     "sbp": 0.2572056,
+     "smoking": 0.0
+    }
+   },
+   "notes": [
+    "bmi_model_used_cholesterol_unknown"
+   ]
+  },
+  "heart_age": {
+   "years": 49.775123596191406,
+   "bound": "exact",
+   "reference_status": "confirmed"
+  },
+  "age": 47,
+  "factors": [
+   {
+    "factor": "sbp",
+    "label": "Blood pressure",
+    "changeable": true,
+    "impact_percentage_points": 0.3559936293240473
+   },
+   {
+    "factor": "bmi",
+    "label": "Body mass index (BMI)",
+    "changeable": true,
+    "impact_percentage_points": 0.1270183343006881
+   },
+   {
+    "factor": "age",
+    "label": "Age",
+    "changeable": false,
+    "impact_percentage_points": null
+   }
+  ],
+  "messages": [
+   "Cholesterol was not given, so the BMI-based version of the WHO model was used. It can underestimate risk for people with diabetes."
+  ],
+  "checkup": {
+   "level": "lower",
+   "text": "Regular check-ups are a good idea for everyone. A lower estimate does not mean your heart is healthy."
+  },
+  "estimate_disclaimer": "This is an estimate for people with values like yours, not a diagnosis or a certainty.",
+  "medicine_disclaimer": "Only a doctor can decide whether you need any medicine.",
+  "emergency": "Chest pain or discomfort, pain spreading to the arms, jaw or back, shortness of breath, a cold sweat, nausea or light-headedness? Call 112 now or go to the nearest hospital emergency department. Do not use this tool to decide whether to get help."
+ }
+}

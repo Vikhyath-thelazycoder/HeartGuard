@@ -1,0 +1,97 @@
+# WHO 2019 CVD risk models (T-7.0a, docs/25) — 10-year risk of fatal/non-fatal MI or stroke.
+#
+# Source: Kaptoge S, Pennells L, De Bacquer D, et al. (WHO CVD Risk Chart Working Group).
+#   World Health Organization cardiovascular disease risk charts: revised models to estimate
+#   risk in 21 global regions. Lancet Glob Health 2019;7:e1332-45.
+#   doi:10.1016/S2214-109X(19)30318-3 (PMC7025029). Licence CC BY 4.0.
+# Coefficients: Supplementary appendix 1, Table 1.6 (printed p 11, PDF p 12), extracted from
+#   the PDF text and cross-checked against the independent CRAN package WHORiskCalculator
+#   1.0.0 (identical to all 7 decimals). Baseline survival: main paper, Table 2.
+# Model: theta = 1 - S0^exp(LP) per outcome; recalibrated theta' =
+#   1 - exp(-exp(scale1 + scale2 * ln(-ln(1 - theta)))) (appendix 1, Figure 1.3);
+#   combined CVD risk = 1 - (1 - p_mi) * (1 - p_stroke) (appendix 1, Equation 2).
+# Edits here change user-facing risk numbers: the checksum test must be updated deliberately.
+schema_version: 1
+
+centring:
+  age: 60
+  sbp: 120
+  total_cholesterol_mmol: 6
+  bmi: 25
+
+baseline_survival_10y:
+  mi: {male: 0.954, female: 0.989}
+  stroke: {male: 0.985, female: 0.989}
+
+models:
+  laboratory:
+    mi:
+      male: {age: 0.0719227, cholesterol: 0.2284944, sbp: 0.0132183, diabetes: 0.6410114, smoking: 0.5638109,
+             cholesterol_age: -0.0045806, sbp_age: -0.0001576, diabetes_age: -0.0124966, smoking_age: -0.0182545}
+      female: {age: 0.1020713, cholesterol: 0.2050377, sbp: 0.015823, diabetes: 1.070358, smoking: 1.053223,
+               cholesterol_age: -0.0051932, sbp_age: -0.0001378, diabetes_age: -0.0234174, smoking_age: -0.0332666}
+    stroke:
+      male: {age: 0.0986578, cholesterol: 0.029526, sbp: 0.0222629, diabetes: 0.6268712, smoking: 0.4981217,
+             cholesterol_age: 0.00142, sbp_age: -0.0004147, diabetes_age: -0.026302, smoking_age: -0.0150561}
+      female: {age: 0.1056632, cholesterol: 0.0257782, sbp: 0.0206278, diabetes: 0.8581998, smoking: 0.7443627,
+               cholesterol_age: -0.0021387, sbp_age: -0.0004897, diabetes_age: -0.0209826, smoking_age: -0.0200822}
+  non_laboratory:
+    mi:
+      male: {age: 0.073593, bmi: 0.0337219, sbp: 0.0133937, smoking: 0.5954767,
+             bmi_age: -0.0010432, sbp_age: -0.0001837, smoking_age: -0.0200831}
+      female: {age: 0.1049418, bmi: 0.0257616, sbp: 0.016726, smoking: 1.093132,
+               bmi_age: -0.0006537, sbp_age: -0.0001966, smoking_age: -0.0343739}
+    stroke:
+      male: {age: 0.097674, bmi: 0.0159518, sbp: 0.0227294, smoking: 0.4999862,
+             bmi_age: -0.0003516, sbp_age: -0.0004374, smoking_age: -0.0153895}
+      female: {age: 0.1046105, bmi: 0.0036406, sbp: 0.0216741, smoking: 0.7399405,
+               bmi_age: -0.0000129, sbp_age: -0.0005311, smoking_age: -0.0203997}
+
+# India -> South Asia: appendix 1 country-to-region table (PDF p 40).
+# The paper does not publish the numeric rescaling factors (scale1, scale2). They were derived
+# by fitting them to the published South Asia risk charts (appendix 2, PDF pp 15 and 37) with
+# tools/who_cvd/derive_south_asia_scales.py; with them the engine reproduces all 2,100 chart
+# cells (1,400 laboratory, 700 non-laboratory) to the printed whole percent.
+recalibration:
+  south_asia:
+    laboratory:
+      mi:
+        male: {scale1: -0.18382836, scale2: 0.93699309}
+        female: {scale1: -0.48554604, scale2: 0.67232148}
+      stroke:
+        male: {scale1: -1.30686557, scale2: 0.55695523}
+        female: {scale1: -1.15089911, scale2: 0.56948246}
+    non_laboratory:
+      mi:
+        male: {scale1: -0.21052811, scale2: 0.99877115}
+        female: {scale1: -0.42031449, scale2: 0.69845246}
+      stroke:
+        male: {scale1: -1.35835936, scale2: 0.52060507}
+        female: {scale1: -1.01943418, scale2: 0.58001821}
+
+# Values that stand for each chart band when charts are computed (found by the fit above).
+chart_representative_values:
+  age_offset_from_band_start: 2.5
+  sbp: {"<120": 110, "120-139": 130, "140-159": 150, "160-179": 170, "≥180": 190}
+  total_cholesterol_mmol: {"<4": 3.5, "4-4.9": 4.5, "5-5.9": 5.5, "6-6.9": 6.5, "≥7": 7.5}
+  bmi: {"<20": 17.5, "20-24": 22.5, "25-29": 27.5, "30-35": 32.5, "≥35": 37.5}
+
+applicability:
+  age_min: 40      # charts cover 40-74; models were derived on ages 40-80
+  age_max: 74
+
+# Heart age = age at which a same-sex person with these values has the same 10-year risk.
+# Reference = Framingham heart-age "normal" profile (D'Agostino RB Sr, et al. Circulation 2008;117:743-53),
+#   as quoted in BMJ Open 2013;3:e003245 (PMC3808785), J Med Internet Res 2014 (PMC4211033) and others:
+#   non-smoker, no diabetes, untreated SBP 125 mmHg, total cholesterol 180 mg/dL (4.66 mmol/L), HDL 45 mg/dL
+#   (not a WHO input). BMI 22.5 kg/m2 for the BMI-based model (PMC9596311, PMC13411265).
+# OQ-12 approved 2026-10-12 (SBP 120, TC 4.5); corrected to the published values by the owner on 2026-10-18 (R3).
+heart_age_reference:
+  status: confirmed
+  smoker: false
+  diabetes: false
+  sbp: 125
+  total_cholesterol_mmol: 4.66
+  bmi: 22.5
+  search_age_min: 40   # heart age is only reported within the models' derivation range
+  search_age_max: 80

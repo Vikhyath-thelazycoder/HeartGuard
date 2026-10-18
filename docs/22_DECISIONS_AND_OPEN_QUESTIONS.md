@@ -1,0 +1,257 @@
+# 22 · Decisions and Open Questions
+
+> **Authority:** This is the authoritative register of HEARTWISE decisions (D-xx) and open questions (OQ-xx). Other documents cite these IDs instead of restating rationale. The same decisions are mirrored in AgyLite's machine-readable decision memory (`.agylite/decisions.yaml`, rendered into [PROJECT_DECISIONS.md](PROJECT_DECISIONS.md)); if the two ever differ, **this document wins** and the ledger must be corrected. ID mapping: ledger D-001…D-023 = document D-01…D-23; ledger D-024 = owner approval record (§2a); ledger D-025 = D-24, D-026 = D-26, D-027 = D-27, D-028 = D-25 (supersedes ledger D-019); D-029 = D-28; D-030 = D-29; D-031–D-033 = D-30 supersession entries; D-034 = D-31; D-035 = D-32. Each ledger entry's text starts with its document ID.
+
+**Status meanings**
+- **CONFIRMED** — fixed by the brief, by verified evidence, or by a non-negotiable safety rule.
+- **PROVISIONAL** — recommended and planned for; may change at the named gate or with the named evidence.
+- **OPEN** — needs a decision from the project owner/supervisor before the dependent task starts.
+
+---
+
+## 1. Decisions
+
+### D-01 · Prediction task is Task A (existing, self-reported CHD/MI classification) — PROVISIONAL (owner sign-off: OQ-01)
+- **Decision:** Model the BRFSS calculated variable `_MICHD` (ever told CHD/angina or heart attack). Outputs are described as estimates for a *reported existing condition*, never as future risk.
+- **Why it matters:** The target determines every claim the app may make.
+- **Alternatives:** Task B (future risk) on Framingham teaching data (4,434 people, not publishable), NHANES/NHIS + linked mortality (death, not incident CHD; survival methods), UK Biobank (approval + fee).
+- **Why chosen:** Only Task A has a large, free, officially documented source that fits the 500k preference and the mini-project timeline. See [02 §3, §6](02_DATASET_RESEARCH.md).
+- **Limitations:** Self-report, cross-sectional, reverse causation.
+- **Change if:** Approved access to a suitable longitudinal cohort is obtained and the team accepts time-to-event methodology.
+
+### D-02 · Development data = pooled BRFSS 2023 + 2024 (harmonized common core) — PROVISIONAL (Gate A/B)
+- **Decision:** 890,993 raw records (verified); only features with equivalent meaning in both years. Year kept as a non-feature column for analysis.
+- **Alternatives:** 2024 only (457,670); 2023 only (433,323, richer features); add 2022 (445,132).
+- **Why chosen:** Same survey, same target derivation, CDC-documented pooling, meets raw 500k preference. [02 §8–10](02_DATASET_RESEARCH.md)
+- **Limitations:** Loses BP/cholesterol awareness (not asked in 2024); unknown cross-year person overlap.
+- **Change if:** Codebook review shows non-equivalent wording/coding for core features → fall back to 2024 only.
+
+### D-03 · The 500,000-record preference is evaluated on usable labelled rows — SUPERSEDED by D-045 (2026-10-17: use all usable labelled records, 821,915 at Gate A)
+- Raw records meet it (890,993). Usable labelled count is **NOT YET VERIFIED** and will be reported at Gate A. If below 500k, the preference is recorded as **unmet**. No duplication, synthetic rows, or incompatible-source merging is permitted to reach it.
+
+### D-04 · Sources that must not be combined with the development data — CONFIRMED
+- Kaggle BRFSS derivatives (same respondents → double counting; undocumented processing), UCI Heart Disease (different target/features/population), Kaggle "cardio 70k" (unknown provenance). [02 §5](02_DATASET_RESEARCH.md)
+
+### D-05 · Split design: stratified random 70/10/10/10 + temporal check — PROVISIONAL (Gate C)
+- **Decision:** Respondent-level split stratified by `survey_year × target` into train (70 %), validation (10 %, model selection/early stopping/threshold), calibration (10 %, calibrator fitting only), test (10 %, touched once). Temporal check (P1): refit the selected configuration on the 2023 rows of train+validation, calibrate on 2023 calibration rows, evaluate on 2024 test rows. Details: [05 §3](05_ML_METHODOLOGY.md).
+- **Alternatives:** 60/20/20 with cross-validated calibration; group splits (no person IDs exist); state-level grouped splits (optional sensitivity analysis).
+- **Why chosen:** Large data makes dedicated calibration and test sets affordable and keeps every fitted step away from the test set.
+- **Change if:** Positive count in any split < 1,000 (then use cross-validation within train+validation).
+
+### D-06 · Survey weights: train unweighted; evaluate unweighted (primary) and weighted (secondary) — PROVISIONAL
+- **Decision:** Models predict for individual respondents, so training is unweighted. Evaluation reports unweighted metrics (sample performance) and survey-weighted metrics/prevalence using CDC's proportional multi-year weight adjustment. Confidence intervals come from bootstrap resampling of the test set; they are not design-based.
+- **Alternatives:** Weighted training (`sample_weight=_LLCPWT`); full design-based variance (requires survey package, e.g., `samplics`).
+- **Change if:** Supervisor requires population-representative estimates as a primary claim (OQ-06).
+
+### D-07 · Feature policy — PROVISIONAL (Gate B)
+- **Decision:** Candidate features and exclusions are listed in [04 §5–6](04_DATA_ARCHITECTURE.md). Excluded: target components, cardiac-specific follow-up items, general-health/healthcare-use items (strong reverse causation), survey administration and weight variables, state, and race/ethnicity *as a model feature* (kept for subgroup evaluation, see OQ-05). Stroke history excluded provisionally (OQ-04).
+- **Change if:** Codebook review or leakage audit finds problems; supervisor resolves OQ-04/OQ-05.
+
+### D-08 · No database in v1; file-based metadata — CONFIRMED for v1
+- **Decision:** No PostgreSQL in v1. Dataset, model and evaluation metadata are versioned JSON/YAML manifests under `artifacts/` and `reports/`. No predictions or scenarios are persisted. Extension path: SQLAlchemy + SQLite → PostgreSQL if multi-user history is ever required. [10_DATABASE_SPECIFICATION.md](10_DATABASE_SPECIFICATION.md)
+- **Why:** No requirement needs shared, concurrent or long-lived storage; a database would add credentials, migrations and privacy risk without benefit.
+
+### D-09 · No storage of user inputs; session-only processing — CONFIRMED
+- Assessment inputs live only in the browser page and in the memory of the local API request that answers them, and are discarded afterwards (originally Streamlit session state; updated for D-25). Not logged, not written to disk, not sent to external services.
+
+### D-10 · Candidate models: Logistic Regression (baseline), Random Forest, XGBoost — CONFIRMED (brief)
+- Same splits, same preprocessing contract, same metrics. XGBoost is not assumed superior.
+
+### D-11 · Primary model-selection criterion: validation log loss; report Brier, ROC-AUC, PR-AUC — PROVISIONAL
+- **Why:** The app shows probabilities, so probability quality matters more than ranking or accuracy. Accuracy is reported but never used for selection (prevalence-driven). [05 §7](05_ML_METHODOLOGY.md)
+
+### D-12 · Calibration: assess always; fit sigmoid or isotonic on the calibration split only if needed — PROVISIONAL
+- The choice (none / sigmoid / isotonic) is made on validation-set calibration error. Never fitted on test.
+
+### D-13 · Threshold is used for evaluation reporting only; the UI shows no binary verdict — PROVISIONAL
+- **Decision:** A threshold maximising Youden's J on the validation set (and a high-sensitivity alternative) is reported in the Model Laboratory. The assessment page shows a calibrated probability with context (base rate, calibration reliability), not "positive/negative".
+- **Why:** A binary label invites diagnostic interpretation that the self-reported target cannot support (medical safety).
+
+### D-14 · Reliability is reported as separate checks, never a single "confidence %" — CONFIRMED
+- Validity (blocking), plausibility (warning), distribution compatibility (warning/withhold), calibration context (model-level), uncertainty (only where supported). [06](06_RELIABILITY_AND_UNCERTAINTY.md)
+
+### D-15 · Per-prediction uncertainty intervals not provided in v1 — PROVISIONAL
+- Displayed as "not available in this version". Optional P2: bootstrap-ensemble spread, documented as model-variance only.
+
+### D-16 · SHAP: TreeExplainer for tree models, LinearExplainer for LR; log-odds scale — PROVISIONAL
+- Explanations describe the **uncalibrated** model margin; this is stated in the UI. Global summaries use a fixed validation-set sample. [07](07_EXPLAINABILITY_AND_WHAT_IF.md)
+
+### D-17 · What-If: actionable features only in "scenario" mode; non-actionable ones only in a labelled "sensitivity" mode — PROVISIONAL (Gate B)
+- Actionable set (candidate): smoking status, any leisure-time physical activity, weight (→ BMI), heavy-drinking status.
+
+### D-18 · Health guidance is curated static content with verified references; no LLM — CONFIRMED
+- Stored in `configs/guidance_references.yaml`; every reference has organisation, URL, review date, last-checked date. Guidance content is **not** conditioned on the model output beyond a fixed safety banner.
+
+### D-19 · Six Streamlit pages; "Model Monitoring" merged into Model Laboratory — PROVISIONAL
+- **Why:** No outcome feedback exists, so a standalone monitoring page would mostly be empty or misleading. The laboratory gets a "Model versions & data shift" section. [09](09_UI_UX_SPECIFICATION.md)
+
+### D-20 · Technology stack and Python version — CONFIRMED (verified at T-1.1, 2026-10-11)
+- Python 3.11 (3.11.17; all wheels native arm64; xgboost additionally needs Homebrew `libomp`). Pinned versions and licences: [19 §8](19_CONFIGURATION_AND_SETUP.md). Mandatory and optional libraries: [03 §9](03_SYSTEM_ARCHITECTURE.md). `pyarrow` added for Parquet; `PyYAML` for configs.
+
+### D-21 · Artifact trust: load only from `artifacts/` with SHA-256 manifest verification; no uploads in v1 — CONFIRMED
+- [11 §6](11_SECURITY_AND_PRIVACY.md)
+
+### D-22 · Single living implementation plan = `docs/16_IMPLEMENTATION_PLAN.md` — CONFIRMED
+- AgyLite state (`.agylite/state.yaml`) points to it; task status lives only there. [17_TASK_BACKLOG.md](17_TASK_BACKLOG.md) holds task detail without status.
+
+### D-23 · Project goal statement revised — PROVISIONAL (OQ-01)
+- **Original:** "…prototype for heart disease-related outcome assessment…"
+- **Revised:** "HEARTWISE is an explainable, data-quality-aware machine-learning prototype that estimates the probability that an adult with a given profile reports having been diagnosed with coronary heart disease or a heart attack, using CDC BRFSS 2023–2024 survey data. It combines rigorous dataset validation, leakage-resistant model development, probability calibration assessment, input-reliability checks, SHAP-based explanations and constrained What-If simulations within a Streamlit application. A separate health-guidance layer provides general educational information and safety warnings without diagnosing disease or prescribing treatment."
+- **Material change:** names the actual target and data; removes the implication of general "heart disease" and of future risk.
+
+### D-24 · Keep U.S. BRFSS data; India-localised presentation — CONFIRMED (owner, 2026-10-11)
+- **Decision:** The model stays trained on CDC BRFSS 2023–2024 (U.S.). The website is localised for India: emergency number 112, Indian/WHO guidance sources, metric units, Indian-named fictional demo profiles. Every place that describes the data says it comes from U.S. adults; the data is **never** relabelled as Indian.
+- **Alternatives:** NFHS-5 India (≈ 724k women + 102k men, measured BP/glucose, DHS registration, ~1 % self-reported heart disease, no cholesterol — secondary sources) — offered and declined by the owner for now; remains a future option (FR-FU-06).
+- **Limitation:** population shift for Indian users; shown on the site.
+
+### D-25 · Frontend = website (Vite + Three.js + GSAP ScrollTrigger + Lenis) with a FastAPI backend — CONFIRMED (owner, 2026-10-11); supersedes D-19 and the Streamlit/Plotly parts of D-20
+- **Decision:** Two-page website (Home with 3D heart, anatomy dissection, check, result, What-If, guidance; Model & Data page with all technical metrics). A local FastAPI service exposes the same Python services (assessment, scenario, reports). Both run on `localhost`.
+- **Why:** Streamlit cannot deliver smooth scroll-driven 3D. FastAPI reuses the Pydantic contracts already designed.
+- **Cost:** adds Node.js tooling, a JS test layer and an HTTP boundary (covered in [11](11_SECURITY_AND_PRIVACY.md)).
+
+### D-26 · Result-aware "next steps" nudge (amends D-18) — CONFIRMED (owner request, safety-bounded)
+- **Decision:** General guidance stays curated and identical for everyone. The only result-dependent element is the strength of the check-up suggestion (stronger wording above a documented band, e.g. above the training base rate). **No medication advice, no "healthy" verdict, no future heart-attack prediction** — these remain prohibited by the master spec §17 regardless of owner preference.
+- **Why:** owner wants actionable next steps; a doctor-visit nudge is safe and useful, medication advice is not.
+
+### D-27 · Red/white visual identity — CONFIRMED (owner, 2026-10-11)
+- Red/white gradients and frosted "red-morph" surfaces for brand; result value in neutral text; warnings/errors distinguished by icon and border, not hue. Tokens and contrast: [08 §2](08_DESIGN_SYSTEM.md).
+
+### D-28 · Indian-only design: WHO South-Asia future-risk engine + ML on NFHS-5 — CONFIRMED (owner, 2026-10-11); supersedes D-01, D-02, D-23, D-24
+- **Decision:** (1) The main user-facing result is a **10-year risk of heart attack or stroke** from the WHO 2019 CVD risk model, South Asia recalibration, using age, sex, smoking, **systolic BP**, diabetes and **total cholesterol** (BMI fallback when cholesterol is unknown) — [25](25_FUTURE_RISK_ENGINE.md). (2) HEARTWISE's own ML models (LR, RF, XGBoost) are trained on **NFHS-5 India** data to classify self-reported heart disease — [02 §11](02_DATASET_RESEARCH.md). U.S. BRFSS is retired.
+- **Why:** owner requires Indian data, BP and cholesterol, and future prediction. No public Indian follow-up cohort exists to train a future-prediction ML model, so a published, validated, regionally recalibrated risk model provides the future estimate honestly, while NFHS-5 supplies the Indian data-science work.
+- **Alternatives:** relabel U.S. data as Indian (rejected: false); train ML on NFHS-5 and call it future prediction (rejected: cross-sectional target); UK Biobank/Framingham (not Indian, access limits).
+- **Limitations:** WHO model not validated in an Indian cohort in sources read; NFHS-5 covers ages 15–54 only and has no cholesterol; two components to explain.
+
+### D-29 · Result format: 10-year risk + heart age; What-If in risk and heart-age numbers — CONFIRMED
+- **Decision:** Headline shows "Estimated 10-year risk of heart attack or stroke: N %" and "Heart age: N years"; main contributing factors named (e.g., high BP, smoking, cholesterol). What-If shows before → after risk and heart age (e.g., "18 % → 12 %, heart age 63 → 57"). **Not shown:** yes/no "will get a heart attack", life expectancy or "years of life gained" (not estimable from the model), medication advice. Supersedes the "people like you reported" wording.
+- **Note:** heart-age reference profile is PROVISIONAL (OQ-12).
+
+### D-30 · Supersessions — CONFIRMED
+- D-01, D-02, D-23, D-24 superseded by D-28. D-05 (splits), D-06 (weights), D-07 (feature policy), D-17 (What-If modes) continue but are re-applied to NFHS-5 at Gates A/B (stratify by sex/file instead of year; NFHS weights and cluster IDs). D-13 (no binary verdict) continues: risk is shown as a number, never "high/low risk" alone.
+
+### D-31 · Hero heart = owner-supplied realistic image (2.5D); anatomy = realistic 3D model — CONFIRMED (owner, 2026-10-11)
+- **Decision:** The hero uses the photorealistic heart image the owner provided, background removed, animated in 2.5D (beat, glow, scroll tilt). The anatomy dissection uses a separately sourced realistic textured 3D model with named parts.
+- **Why:** owner wants a realistic look; a single 2D image cannot be separated into parts, and the image appears artistically stylised (extra vessel stubs), so it is not used for labelled anatomy.
+- **Open:** image source and reuse rights must be recorded (OQ-13).
+
+### D-32 · One realistic 3D heart, continuous scroll scene from hero to dissection — CONFIRMED (owner, 2026-10-11); supersedes D-31
+- **Decision:** The home page uses a single photorealistic, textured 3D heart model that is animated in 3D from the first view and, with smooth Lenis + GSAP scroll animation, slowly opens part by part while each part's name and description appear, then reassembles. The owner's image is the visual reference and the no-WebGL fallback, not the hero element.
+- **Why:** owner wants the hero heart itself to be 3D and to open on scroll.
+- **Risk:** finding a realistic, licensed model with separable parts (R-27); performance with detailed textures.
+
+> **Superseded:** D-19 (six Streamlit pages) → D-25. D-01, D-02, D-23, D-24 → D-28. D-20 stack: Streamlit and Plotly replaced by the web stack in D-25; Python libraries unchanged.
+
+---
+
+### D-33 · Owner runs real model training; implementer supplies commands — CONFIRMED (owner, 2026-10-12)
+- **Decision:** All real training, tuning, calibration and evaluation runs on NFHS-5 (P5, P6) are run by the owner on their machine. The implementer builds and tests the code on synthetic fixtures and hands over exact commands, expected outputs and run times, then reviews the resulting reports.
+- **Impact:** Run-dependent tasks reach VERIFIED only after the owner's run produces reports that meet acceptance. [16 "Who runs what"](16_IMPLEMENTATION_PLAN.md)
+
+### D-34 · Train on NFHS-5 now; add NFHS-6 when its unit-level data is released — CONFIRMED (owner, 2026-10-12)
+- **Context:** NFHS-6 (2023–24) fact sheets were released on 29 May 2026; unit-level data was not found on the DHS Program or World Bank catalogues on 2026-10-12. Fact sheets are aggregates and cannot train a person-level model.
+- **Decision:** P2 proceeds on NFHS-5 (2019–21). Ingestion reads file layout and variable names from `configs/dataset_sources.yaml` and `configs/feature_schema.yaml`, so NFHS-6 can be registered as a new source.
+- **Change if:** NFHS-6 unit-level data is released and includes the heart-disease item (OQ-14) — then re-plan from T-2.2 for the new source. NFHS-6 drops waist/hip circumference and anaemia biomarkers (not used by our schema).
+
+### D-35 · South Asia recalibration factors derived from the published WHO charts — CONFIRMED (implementer, 2026-10-12)
+- **Context:** The WHO 2019 paper publishes coefficients and the recalibration method but not the numeric rescaling factors; regional incidence and risk-factor inputs appear only as graphs.
+- **Decision:** Fit scale1/scale2 (MI and stroke, per sex, lab and non-lab) to the 2,100 printed South Asia chart cells (appendix 2). The fitted factors reproduce every cell to the printed whole percent; derivation script `tools/who_cvd/derive_south_asia_scales.py`.
+- **Alternatives:** CRAN WHORiskCalculator (rejected: simplified recalibration, unsourced incidence); chart lookup only (rejected: no continuous What-If).
+- **Limitation:** Factors are not unique to the last decimals; any set that reproduces all cells differs by well under 0.5 percentage points inside the chart ranges.
+
+### D-36 · 3D heart = BodyParts3D anatomy (CC BY 4.0), glossy runtime materials — CONFIRMED (implementer, 2026-10-12)
+- **Decision:** The site's heart is built from BodyParts3D release 4.0 (real anatomy, FMA-named parts, CC BY 4.0) grouped into the 8 dissection steps; 476 KB, 94k triangles, meshopt-compressed (`frontend/ASSETS.md`).
+- **Trade-off:** Anatomically exact parts that separate cleanly, but no photographic texture maps — the wet, glossy look comes from runtime PBR materials (clearcoat, sheen, environment light). Closer to the owner's reference photo would need hand-painted textures or a paid model.
+- **Alternatives:** CC Sketchfab models (download needs an account; parts rarely separated); NIH 3D (single mesh).
+
+### D-48 · Simulated 10-lakh Indian cohort for a 10-year prediction model — CONFIRMED (owner, 2026-10-18)
+- **Context:** The NFHS-5 model can describe only *current* self-reported heart disease (D-28). No public, individual-level Indian follow-up cohort exists (LASI Wave 2 unreleased; CARRS and PURE not downloadable).
+- **Decision:** Build a simulated cohort of 10,00,000 adults aged 30–74 with visits at years 0, 1, 5 and 10 (same `person_id` at every visit).
+  - It records time-varying risk factors, first heart attack or stroke, death from other causes and dropout.
+  - It is used to develop and evaluate a 10-year prediction model (P13–P16).
+  - Parameters come from published studies ([26](26_SIMULATED_COHORT_RESEARCH.md)), not from NFHS-5.
+  - The event generator uses literature relative risks, not the WHO equations, so the WHO engine stays an independent comparator.
+- **Labelling:** one neutral line, *"Simulated cohort (10 lakh people, parameters from published Indian studies)"*, wherever its results appear (Model & Data page, report, model card). It is never presented as a real study. Merging with real records is allowed only with a `source` tag on every row (D-51, 2026-10-18).
+- **Rejected alternative:** hiding the simulated origin. Presenting invented people as real data would be data fabrication (academic misconduct, misleading health information).
+- **Supersedes:** T-11.6 (Task B time-to-event study).
+
+### D-49 · Implementer runs the cohort generation and training — CONFIRMED (owner, 2026-10-18)
+- **Decision:** Claude runs the P14–P15 generation, training and evaluation in the Claude terminal and hands over the outputs. D-33 (owner runs NFHS-5 training) is unchanged.
+
+### D-50 · Cohort size and sex ratio are configuration, default men:women 70:30 — CONFIRMED (owner, 2026-10-18)
+- **Decision:** the simulated cohort has **at least 10,00,000 people** with a **men-majority sex ratio, default 70:30** (owner allows 60:40–70:30). Size, ratio, ages and visit years live in `configs/cohort_simulation.yaml` (T-13.3), never in code.
+- **Consequence:** pooled prevalence and incidence are skewed towards men, so the validation (T-14.4) and evaluation (T-15.5) report **per-sex** figures, and any pooled figure compared with Indian population targets is sex-standardised. Amends the "~50 % women" row of [26 §3](26_SIMULATED_COHORT_RESEARCH.md).
+
+### D-51 · No hardcoding; all datasets merge into one source-tagged table — CONFIRMED (owner, 2026-10-18)
+- **Context:** more datasets will arrive (NFHS-6, LASI, the simulated cohort, others) and will be merged into one.
+- **Decision:** every dataset is a config entry (`configs/dataset_sources.yaml`, cohort config). Dataset names, sizes, ratios, age limits, feature lists and value ranges come from config or from the data, never from code. A merge step (T-14.6) harmonises all sources into **one table with a `source` column** on every row; manifests record per-source counts.
+- **Integrity rule (amends D-045, D-048):** simulated rows may be merged with real survey rows only with the `source` tag. Models trained on merged data report results **by source**, and the simulated label line (D-048) stays wherever simulated rows contribute. Simulated people are never presented as real people.
+- **Applied now (2026-10-18):** the model's per-sex age support (women 15–49, men 15–54 in NFHS-5) is read from `dataset_sources.yaml` (`sex`, `eligible_age`), as the union across sources, not hardcoded.
+
+### D-52 · The result page shows only the person's own heart — CONFIRMED (owner, 2026-10-18)
+- **Decision:** after the check, the user sees only their own heart: 10-year risk, heart age, what raises it, What-If and next steps. The NFHS-5 "people with answers like yours" card and its What-If are **removed from Home** (T-9.9). NFHS-5 data, model and evaluation stay on the **Model & Data page and in the report** only.
+- **Supersedes:** the Home part of T-9.8.
+
+### D-53 · Cohort risk-factor correlations are an explicit assumption — CONFIRMED (owner, 2026-10-18)
+- **Decision:** option (a) of [26 §5.3](26_SIMULATED_COHORT_RESEARCH.md): moderate literature-style correlations (e.g. BMI–SBP, BMI–glucose r ≈ 0.2–0.3) with sensitivity runs; not estimated from NFHS-5 (keeps D-048). All sources are listed in [27](27_REFERENCES.md).
+
+## 2. Open questions
+
+| ID | Question | Why it matters | Blocks | Recommended answer | Resolve by |
+|---|---|---|---|---|---|
+| OQ-01 | Accept the revised title and goal (D-23) and Task A framing (D-01)? | All UI copy, report title and claims | T-9.x copy, final report | Accept | Owner/supervisor before P9 |
+| OQ-02 | Is the 500k preference satisfied by raw pooled records if usable labelled rows end up < 500k? | Scope honesty | Gate A sign-off | Report both; treat usable count as the measure (D-03) | Owner at Gate A |
+| OQ-03 | Confirm CDC BRFSS public-use data terms and citation requirements | Legal/ethical use | T-2.1 | Read CDC statement; record in provenance | Implementer at T-2.1 |
+| OQ-04 | Include stroke history (`CVDSTRK3`) as a feature? | Related CVD diagnosis; may blur the problem | Gate B feature schema | Exclude in primary model; test in sensitivity analysis | Supervisor at Gate B |
+| OQ-05 | Use race/ethnicity, income, education as model features? | Fairness, proxy effects, What-If misuse | Gate B | Exclude race; include education & income only if supervisor agrees; audit subgroups either way | Supervisor at Gate B |
+| OQ-06 | Must the report include population-weighted (design-based) estimates as primary results? | Methodology and dependencies | T-6.x | No — weighted metrics as secondary (D-06) | Supervisor before P6 |
+| OQ-07 | Which emergency number(s) and region should the safety banner show? (Team appears to be outside the U.S.) | Correct emergency direction | T-8.3 | Configurable; default to the deployment country's number plus generic wording | Owner before P8 |
+| OQ-08 | Is the enriched BRFSS 2023 experiment (BP/cholesterol) in scope? | Effort vs insight | P11 | Optional P2 if time allows | Owner after Gate E |
+| OQ-09 | Final age representation: `_AGEG5YR` (categories) or `_AGE80` (top-coded years)? | Form design, What-If sensitivity mode | Gate B | `_AGEG5YR` | Implementer at T-3.2 |
+| OQ-10 | Minimum supported subgroup size for subgroup metrics display | Avoid noisy claims | T-6.4 | Show only if ≥ 100 positives, else "insufficient data" | Supervisor at Gate E |
+| OQ-11 | Owner must register at dhsprogram.com and request NFHS-5 (India 2019–21) data | Blocks all Indian ML data work | T-2.0 | Register now with a short academic project description | Owner, before P2 |
+| OQ-13 | Where did the hero heart image come from (own AI generation, stock, web)? Reuse rights? | Licence/attribution in ASSETS.md | T-9.2 | If AI-generated by the owner, record tool and date; if stock/web, obtain licence or replace | Owner before P9 |
+| OQ-14 | When is NFHS-6 (2023–24) unit-level data released, and does it keep the "currently has heart disease" item? | Switching to newer data (D-34) | Re-plan of P2/P3 for a new source | Owner checks the DHS Program data portal while logged in; recheck before Gate B | Owner, before Gate B |
+| OQ-12 | Heart-age reference profile (SBP 120, cholesterol 4.5 mmol/L, non-smoker, no diabetes?) | Heart-age numbers | T-7.0a | Use a published convention; document source | Implementer at Gate R |
+| OQ-15 | Should the cohort model's 10-year prediction appear on the Home page, or only on the Model & Data page and in the report? | Two future-risk numbers (WHO and cohort model) could confuse users | T-16.2 | Model & Data and report only; WHO stays the Home number | RESOLVED by owner 2026-10-18 (see §2a) |
+
+---
+
+## 2a. Owner approval record (2026-10-11)
+
+The project owner reviewed the documentation package and instructed: *"Everything is good. Let's go according to our recommendation only."* This resolves the open questions with the recommended answers below and authorises implementation (T-0.6).
+
+| ID | Resolution | Status now |
+|---|---|---|
+| OQ-01 | Revised title and goal (D-23) and Task A framing (D-01) accepted | CONFIRMED |
+| OQ-02 | 500k preference measured on usable labelled rows; reported honestly if unmet | CONFIRMED |
+| OQ-03 | Still to be checked by the implementer in T-2.1 (not an owner decision) | OPEN (T-2.1) |
+| OQ-04 | Stroke history excluded from the primary model; tested only in a sensitivity analysis | CONFIRMED |
+| OQ-05 | Race/ethnicity, education and wealth/income excluded as model features; used only for subgroup fairness checks (owner decision 2026-10-12) | CONFIRMED |
+| OQ-06 | Weighted metrics secondary, not primary | CONFIRMED |
+| OQ-07 | Emergency number **112** (India), with generic wording | CONFIRMED |
+| OQ-08 | Enriched 2023 experiment optional (P11), only if time allows | CONFIRMED (optional) |
+| OQ-09 | Age as `_AGEG5YR` categories | CONFIRMED |
+| OQ-10 | Subgroup metrics shown only with ≥ 100 positives | CONFIRMED |
+| OQ-11 | DHS data request submitted by the owner (2026-10-12); awaiting approval email | IN PROGRESS |
+| OQ-12 | Heart-age reference: non-smoker, no diabetes, SBP 125, cholesterol 4.66 mmol/L (180 mg/dL), BMI 22.5 — the published Framingham heart-age profile (D'Agostino 2008). Owner approved SBP 120 / 4.5 on 2026-10-12; corrected to the published values on 2026-10-18 after the R3 source check | CONFIRMED |
+| UAT-web | Owner ran the built website locally (heartwise serve) and approved the 3D scroll scene, heart look and pages ("Everything is good", 2026-10-12) | CONFIRMED |
+| OQ-13 | Owner's hero heart image is a look reference only; the site uses a separately sourced, licence-checked realistic 3D heart model (T-9.2) | CONFIRMED |
+| T-13.4 | Simulated cohort design (docs/26 §3, §8) and assumptions (§5) approved as proposed: 10 lakh, men:women 70:30, ages 30-74, 65 % rural, visits 0/1/5/10, assumptions §5.1-§5.8 with sensitivity runs (owner reply "Prove" read as "Approve", 2026-10-18) | CONFIRMED |
+| Owner sign-offs | T-8.2 references, T-8.4/S2 safety read-through, T-9.5/9.6/9.8/W4 look-and-feel, T-10.5/J7 UAT, T-10.6 academic report: approved by owner attestation 2026-10-18; no evaluator names or per-task UAT results were provided (reports/uat/uat_results.md) | CONFIRMED (attested) |
+| Gate L | 10-year cohort model (Cox, 20261018-062527-cox) and its one-time test evaluation accepted (reports/cohort/gate_l.md); owner "I approve the gate L" 2026-10-18 | CONFIRMED |
+| Gate K | Simulated cohort parameters frozen and validation accepted (reports/cohort/gate_k.md: 63 pass, 10 explained, 0 fail); owner "Approve gate K." 2026-10-18 | CONFIRMED |
+| OQ-15 | Cohort model's 10-year prediction appears only on the Model & Data page and in the report; the Home page keeps only the WHO number, so users never see two future-risk numbers (owner decision 2026-10-18) | CONFIRMED |
+
+Decisions D-01 and D-23 move from PROVISIONAL to CONFIRMED. Dataset-dependent decisions (D-02, D-05, D-07, D-17) remain PROVISIONAL until Gates A/B because they depend on the downloaded files.
+
+## 3. Dataset-dependent decisions (cannot be finalised before Gate A/B)
+
+| Item | Depends on | Where defined |
+|---|---|---|
+| Final feature schema (`configs/feature_schema.yaml`) | Codebook review, missingness, leakage audit | [04 §5](04_DATA_ARCHITECTURE.md) |
+| Input form fields and ranges | Feature schema | [09](09_UI_UX_SPECIFICATION.md) |
+| Plausibility rules | Feature definitions, observed ranges | [06](06_RELIABILITY_AND_UNCERTAINTY.md) |
+| What-If actionable set | Final features | [07](07_EXPLAINABILITY_AND_WHAT_IF.md) |
+| Class-imbalance handling | Measured prevalence | [05 §6](05_ML_METHODOLOGY.md) |
+| Usable record count / 500k verdict | Profiling | [02 §7](02_DATASET_RESEARCH.md) |
+| Final UI copy | OQ-01 + target | [15](15_MEDICAL_SAFETY_AND_GUIDANCE.md) |

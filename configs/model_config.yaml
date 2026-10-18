@@ -1,0 +1,63 @@
+# Model configuration (P4-P6, docs/05). Every number here is a design choice, not a result.
+schema_version: 1
+
+split:                      # D-05, docs/05 §3
+  seed: 20261017
+  fractions: {train: 0.70, validation: 0.10, calibration: 0.10, test: 0.10}
+  stratify_by: [respondent_file, target]
+  min_positives_per_split: 1000   # below this, selection uses CV on train+validation (D-046)
+
+heldout_states:             # geography check (T-6.5); rows stay in the main split (D-045)
+  fraction: 0.20
+  seed: 20261018
+  # Regional grouping of NFHS-5 state codes (v024 / mv024) used only to spread the
+  # held-out states across the country.
+  regions:
+    north: [1, 2, 3, 4, 5, 6, 7, 8, 37]        # J&K, HP, Punjab, Chandigarh, Uttarakhand, Haryana, Delhi, Rajasthan, Ladakh
+    central: [9, 22, 23]                        # Uttar Pradesh, Chhattisgarh, Madhya Pradesh
+    east: [10, 19, 20, 21]                      # Bihar, West Bengal, Jharkhand, Odisha
+    northeast: [11, 12, 13, 14, 15, 16, 17, 18] # Sikkim, Arunachal, Nagaland, Manipur, Mizoram, Tripura, Meghalaya, Assam
+    west: [24, 25, 27, 30]                      # Gujarat, DNH & DD, Maharashtra, Goa
+    south: [28, 29, 31, 32, 33, 34, 35, 36]     # AP, Karnataka, Lakshadweep, Kerala, TN, Puducherry, A&N, Telangana
+
+selection:                  # docs/05 §8-9, D-11, D-046
+  cv_folds: 5                 # out-of-fold comparison on train+validation
+  tuning_folds: 3             # hyperparameter search on the tuning subsample (docs/05 §8)
+  metric: log_loss
+  tie_break_relative: 0.01
+  simplicity_order: [logistic_regression, random_forest, xgboost]
+  tuning_subsample_rows: 200000
+  seed: 20261019
+
+candidates:                 # docs/05 §5 and §8; no class weights or resampling by default (§6)
+  logistic_regression:
+    scale_numeric: true
+    grid: {C: [0.01, 0.03, 0.1, 0.3, 1.0, 3.0, 10.0]}
+    fixed: {max_iter: 2000, solver: lbfgs}
+  random_forest:
+    scale_numeric: false
+    n_iter: 10
+    space:
+      max_depth: [8, 12, 16, null]
+      min_samples_leaf: [50, 100, 200, 400]
+      max_features: [sqrt, 0.5]
+    fixed: {n_estimators: 300, max_samples: 0.3, n_jobs: -1}
+  xgboost:
+    scale_numeric: false
+    n_iter: 30
+    space:
+      max_depth: [3, 4, 5, 6, 7, 8]
+      learning_rate: {log_uniform: [0.01, 0.3]}
+      subsample: {uniform: [0.6, 1.0]}
+      colsample_bytree: {uniform: [0.5, 1.0]}
+      min_child_weight: [1, 5, 10, 50]
+      reg_alpha: {log_uniform: [0.001, 10.0]}
+      reg_lambda: {log_uniform: [0.01, 10.0]}
+    fixed: {n_estimators: 2000, early_stopping_rounds: 50, tree_method: hist, eval_metric: logloss, n_jobs: -1}
+
+selected_model:                # frozen by `heartwise train select` (T-5.5)
+  name: logistic_regression
+  params: {"C": 0.3}
+  run_id: '20261017T195346Z'
+  cv_log_loss: 0.040377
+  reason: "logistic_regression: 0.040377 \u2014 within 1% of the best (0.039994), simpler"

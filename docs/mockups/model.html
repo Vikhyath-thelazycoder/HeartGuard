@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HEARTWISE Model &amp; Data Mockup</title>
+<style>
+/* Mockup of docs/09 §3 Model & Data page. "—" = filled after the pipeline runs; EXAMPLE = illustrative shape only. */
+:root{--bg:#FFF7F8;--surface:#FFFFFF;--tint:#FDE8EC;--text:#2A0E14;--text2:#6B3F48;--primary:#B4152E;--primary-strong:#8E0F24;--border:#F3D6DB;--border-strong:#B07C86;--warning:#8A5300;--success:#1E6B47;--blue:#1D4E89;
+--grad-hero:linear-gradient(135deg,#5E0A18 0%,#8E0F24 30%,#B4152E 65%,#D7263D 100%);--display:Georgia,"Times New Roman",serif;--ui:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif}
+*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--text);font:16px/1.6 var(--ui)}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:32px}
+header{background:var(--grad-hero);color:#fff;padding-block:22px 46px}
+header .top{display:flex;justify-content:space-between;align-items:center}
+.logo{font:600 22px var(--display)}.logo span{color:#FFC2CB}
+header ul{display:flex;gap:26px;list-style:none;margin:0;padding:0;color:#FFE5E9;font-size:15px}
+header ul li.on{color:#fff;border-bottom:2px solid #fff}
+header h1{font:600 46px/1.1 var(--display);margin:34px 0 8px}
+header p{color:#FFE5E9;margin:0;max-width:52em}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:-22px}
+.tabs span{background:#fff;border:1px solid var(--border);border-radius:999px;padding:7px 16px;font-size:14px;color:var(--text2);box-shadow:0 4px 14px rgba(142,15,36,.08)}
+.tabs span.on{background:var(--primary);color:#fff;border-color:var(--primary)}
+main{padding-block:36px 64px;display:flex;flex-direction:column;gap:24px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:22px;min-width:0}
+.card h2{font:600 24px var(--display);color:var(--primary-strong);margin:0 0 10px}
+.label{font:600 12px var(--ui);text-transform:uppercase;letter-spacing:.07em;color:var(--text2)}
+.metric{font:600 34px/1.2 var(--ui);font-variant-numeric:tabular-nums;margin-top:4px}
+.metric small{display:block;font-size:13px;font-weight:400;color:var(--text2)}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--border)}th{color:var(--text2);font-size:13px}
+td.n,th.n{text-align:right}
+.pill{display:inline-block;border:1px solid currentColor;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:700}
+.pill.na{color:var(--text2)}.pill.warn{color:var(--warning)}
+.ex{display:inline-block;font:700 11px/1.6 var(--ui);letter-spacing:.06em;text-transform:uppercase;color:#6B46C1;border:1px dashed #6B46C1;border-radius:4px;padding:0 6px;margin-left:8px;vertical-align:middle}
+svg text{fill:var(--text2);font-family:var(--ui)}
+.note{font-size:13px;color:var(--text2);margin:8px 0 0}
+.panel{border:2px dashed var(--warning);border-radius:12px;padding:12px 16px;font-size:14px}
+footer{background:#2A0E14;color:#E9C9CF;font-size:14px;padding-block:24px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="top"><div class="logo">HEART<span>WISE</span></div><ul><li>Home</li><li>Check</li><li class="on">Model &amp; Data</li></ul></div>
+  <h1>Model &amp; Data</h1>
+  <p>Everything behind the estimate: where the data came from, how much was used, how the models were compared, how accurate and well-calibrated they are, and their limits.</p>
+</div></header>
+<div class="wrap">
+  <div class="tabs"><span class="on">Overview</span><span>Data</span><span>Models</span><span>Calibration</span><span>Final results</span><span>Explanations</span><span>Versions</span></div>
+</div>
+<main class="wrap">
+  <div class="grid4">
+    <div class="card"><div class="label">NFHS-5 records (raw)</div><div class="metric">825,954<small>724,115 women + 101,839 men (published, to be confirmed)</small></div></div>
+    <div class="card"><div class="label">Used for training</div><div class="metric">—<small>after cleaning (Gate A)</small></div></div>
+    <div class="card"><div class="label">ML test ROC-AUC</div><div class="metric">—<small>95 % CI after final evaluation</small></div></div>
+    <div class="card"><div class="label">Risk engine check</div><div class="metric"><span class="pill na">Not yet</span><small>≥ 20 WHO chart cells reproduced (Gate R)</small></div></div>
+  </div>
+
+  <div class="grid2">
+    <div class="card"><h2>Future-risk engine</h2>
+      <table><tbody>
+        <tr><th>Model</th><td>WHO 2019 CVD risk model (Kaptoge et al., Lancet Global Health)</td></tr>
+        <tr><th>Region</th><td>South Asia recalibration</td></tr>
+        <tr><th>Predicts</th><td>10-year risk of heart attack or stroke</td></tr>
+        <tr><th>Inputs</th><td>Age, sex, smoking, systolic BP, diabetes, total cholesterol (BMI if cholesterol unknown)</td></tr>
+        <tr><th>Applies to</th><td>Adults 40–74 without existing heart disease or stroke</td></tr>
+        <tr><th>Validation</th><td>Published external validation C-index 0.685–0.833; no Indian cohort in sources read</td></tr>
+      </tbody></table>
+    </div>
+    <div class="card"><h2>Indian-data ML model</h2>
+      <table><tbody>
+        <tr><th>Data</th><td>NFHS-5 India 2019–21 (IIPS / DHS Program)</td></tr>
+        <tr><th>Target</th><td>Self-reported heart disease (existing condition)</td></tr>
+        <tr><th>Features</th><td>Measured BP, random glucose, BMI; tobacco, alcohol; history</td></tr>
+        <tr><th>Split</th><td>70 / 10 / 10 / 10 train · validation · calibration · test, plus held-out states</td></tr>
+        <tr><th>Selected model</th><td>— (chosen by validation log loss)</td></tr>
+        <tr><th>Status</th><td><span class="pill warn">Waiting for DHS data approval</span></td></tr>
+      </tbody></table>
+    </div>
+  </div>
+
+  <div class="card"><h2>Model comparison <span class="note" style="font-size:14px">validation set · same split for all</span></h2>
+    <table>
+      <thead><tr><th>Model</th><th class="n">Log loss ↓</th><th class="n">Brier ↓</th><th class="n">ROC-AUC</th><th class="n">PR-AUC</th><th class="n">Accuracy</th><th class="n">Train time</th></tr></thead>
+      <tbody>
+        <tr><td>Always "no" (baseline)</td><td class="n">—</td><td class="n">—</td><td class="n">0.500</td><td class="n">—</td><td class="n">—</td><td class="n">—</td></tr>
+        <tr><td>Logistic Regression</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td></tr>
+        <tr><td>Random Forest</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td></tr>
+        <tr><td>XGBoost</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td></tr>
+      </tbody>
+    </table>
+    <p class="note">Only about 1 in 100 respondents report heart disease, so "always no" already scores about 99 % accuracy. That is why accuracy is never used to choose the model.</p>
+  </div>
+
+  <div class="grid2">
+    <div class="card"><h2>Calibration <span class="ex">Example shape</span></h2>
+      <svg viewBox="0 0 420 270" role="img" aria-label="Example calibration curve">
+        <g stroke="#F3D6DB"><line x1="50" y1="20" x2="50" y2="220"/><line x1="50" y1="220" x2="400" y2="220"/><line x1="50" y1="120" x2="400" y2="120"/><line x1="225" y1="20" x2="225" y2="220"/></g>
+        <line x1="50" y1="220" x2="400" y2="20" stroke="#6B3F48" stroke-dasharray="5 5"/>
+        <polyline fill="none" stroke="#1D4E89" stroke-width="2" points="62,216 100,206 140,190 190,170 240,140 300,112 370,80"/>
+        <polyline fill="none" stroke="#B4152E" stroke-width="3" points="62,214 100,198 140,176 190,146 240,116 300,82 370,42"/>
+        <g fill="#B4152E"><circle cx="62" cy="214" r="4"/><circle cx="100" cy="198" r="4"/><circle cx="140" cy="176" r="4"/><circle cx="190" cy="146" r="4"/><circle cx="240" cy="116" r="4"/><circle cx="300" cy="82" r="4"/><circle cx="370" cy="42" r="4"/></g>
+        <text x="46" y="238" font-size="12">0</text><text x="216" y="238" font-size="12">0.5</text><text x="392" y="238" font-size="12">1</text>
+        <text x="34" y="224" font-size="12">0</text><text x="22" y="124" font-size="12">0.5</text><text x="34" y="24" font-size="12">1</text>
+        <text x="150" y="262" font-size="12">Predicted probability</text>
+      </svg>
+      <p class="note">Red: after calibration · blue: before · dashed: perfect agreement.</p>
+    </div>
+    <div class="card"><h2>What the ML model relies on <span class="ex">Example shape</span></h2>
+      <svg viewBox="0 0 420 250" role="img" aria-label="Example global feature importance">
+        <g font-size="13">
+          <text x="0" y="34">Systolic BP</text><rect x="150" y="22" width="240" height="16" rx="4" fill="#B4152E"/>
+          <text x="0" y="74">Age</text><rect x="150" y="62" width="200" height="16" rx="4" fill="#B4152E"/>
+          <text x="0" y="114">Random glucose</text><rect x="150" y="102" width="160" height="16" rx="4" fill="#B4152E"/>
+          <text x="0" y="154">Tobacco use</text><rect x="150" y="142" width="120" height="16" rx="4" fill="#B4152E"/>
+          <text x="0" y="194">BMI</text><rect x="150" y="182" width="90" height="16" rx="4" fill="#B4152E"/>
+          <text x="0" y="234">Alcohol</text><rect x="150" y="222" width="50" height="16" rx="4" fill="#B4152E"/>
+        </g>
+      </svg>
+      <p class="note">Mean |SHAP| on a validation sample. These show what the model uses, not causes.</p>
+    </div>
+  </div>
+
+  <div class="panel">No live monitoring: the website never receives real health outcomes, so this page only shows results from the stored evaluation reports.</div>
+</main>
+<footer><div class="wrap">Educational prototype, not a medical device · NFHS-5 India · WHO 2019 risk model (South Asia)</div></footer>
+</body>
+</html>

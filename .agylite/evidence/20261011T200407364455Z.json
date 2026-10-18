@@ -1,0 +1,85 @@
+{
+ "schema_version": 1,
+ "mode": "local-test-first",
+ "task": "T-9.3",
+ "result": "PASSED",
+ "impact": null,
+ "checks": [
+  {
+   "command": [
+    "/Users/vikhyathmgowda007/Developer/mini project/.venv/bin/python",
+    "-m",
+    "pytest",
+    "-q"
+   ],
+   "exit_code": 0,
+   "result": "PASSED",
+   "duration_ms": 1327,
+   "passed": 188,
+   "failed": 0,
+   "skipped": 1,
+   "diagnosis": [],
+   "kind": "test",
+   "name": "pytest",
+   "reason": "full suite: full suite requested",
+   "tests": [],
+   "at": "2026-10-11T20:04:07Z"
+  },
+  {
+   "command": [
+    "/Users/vikhyathmgowda007/Developer/mini project/.venv/bin/python",
+    "-m",
+    "mypy",
+    "."
+   ],
+   "exit_code": 0,
+   "result": "PASSED",
+   "duration_ms": 103,
+   "diagnosis": [],
+   "kind": "typecheck",
+   "name": "mypy",
+   "reason": "typecheck check for the project",
+   "tests": [],
+   "at": "2026-10-11T20:04:07Z"
+  },
+  {
+   "command": [
+    "/Users/vikhyathmgowda007/Developer/mini project/.venv/bin/python",
+    "-m",
+    "ruff",
+    "check",
+    "."
+   ],
+   "exit_code": 0,
+   "result": "PASSED",
+   "duration_ms": 21,
+   "diagnosis": [],
+   "kind": "lint",
+   "name": "ruff",
+   "reason": "lint check for the project",
+   "tests": [],
+   "at": "2026-10-11T20:04:07Z"
+  },
+  {
+   "command": [
+    "/Users/vikhyathmgowda007/Developer/mini project/.venv/bin/python",
+    "-m",
+    "compileall",
+    "-q",
+    "-x",
+    "(^|/)(\\.|node_modules|venv)",
+    "."
+   ],
+   "exit_code": 0,
+   "result": "PASSED",
+   "duration_ms": 89,
+   "diagnosis": [],
+   "kind": "build",
+   "name": "compileall",
+   "reason": "build check for the project",
+   "tests": [],
+   "at": "2026-10-11T20:04:07Z"
+  }
+ ],
+ "at": "2026-10-11T20:04:07Z"
+}

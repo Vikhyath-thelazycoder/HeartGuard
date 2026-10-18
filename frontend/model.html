@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0b0809" />
+    <meta name="color-scheme" content="dark" />
+    <title>HEARTWISE · Model &amp; Data</title>
+    <meta name="description" content="Where HEARTWISE's data comes from, how the models were compared and checked, and their limits." />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script type="module" src="/src/model-page/main.js"></script>
+  </head>
+  <body class="model-page">
+    <a class="skip-link" href="#overview">Skip to content</a>
+    <header class="model-hero">
+      <div class="container">
+        <div class="model-nav">
+          <a class="brand" href="/" aria-label="HEARTWISE home">HEART<span>WISE</span></a>
+          <nav aria-label="Main">
+            <ul>
+              <li><a href="/">Home</a></li>
+              <li><a href="/#check">Check</a></li>
+              <li><a href="/model.html" aria-current="page">Model &amp; Data</a></li>
+            </ul>
+          </nav>
+        </div>
+        <h1>Model &amp; Data</h1>
+        <p class="model-lede">Everything behind the estimate: where the data came from, how much was used, how the models were compared, how accurate and well-calibrated they are, and their limits.</p>
+        <nav class="tabs" aria-label="Sections">
+          <a href="#overview">Overview</a><a href="#data">Data</a><a href="#models">Models</a><a href="#calibration">Calibration</a><a href="#final">Final results</a><a href="#explanations">Explanations</a><a href="#versions">Versions</a><a href="#cohort">10-year cohort</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container model-main">
+      <section id="overview" aria-labelledby="overview-title">
+        <h2 id="overview-title" class="visually-hidden">Overview</h2>
+        <div class="tiles" data-tiles></div>
+        <div class="two-col">
+          <article class="card">
+            <h3 class="card-title">Future-risk engine</h3>
+            <table class="kv">
+              <tr><th scope="row">Model</th><td>WHO 2019 cardiovascular disease risk model (Kaptoge et al., Lancet Global Health 2019)</td></tr>
+              <tr><th scope="row">Region</th><td>South Asia recalibration (India is in the South Asia region)</td></tr>
+              <tr><th scope="row">Predicts</th><td>10-year risk of heart attack or stroke</td></tr>
+              <tr><th scope="row">Inputs</th><td>Age, sex, smoking, systolic blood pressure, diabetes, total cholesterol (BMI when cholesterol is unknown)</td></tr>
+              <tr><th scope="row">Applies to</th><td>Adults aged 40–74 without existing heart disease or stroke</td></tr>
+              <tr><th scope="row">Check</th><td data-risk-check>Loading…</td></tr>
+              <tr><th scope="row">Validation</th><td>Published external validation C-index 0.685–0.833; no Indian cohort in the sources read</td></tr>
+            </table>
+          </article>
+          <article class="card">
+            <h3 class="card-title">Indian-data ML model</h3>
+            <table class="kv">
+              <tr><th scope="row">Data</th><td>NFHS-5 India 2019–21 (IIPS / MoHFW, distributed by The DHS Program)</td></tr>
+              <tr><th scope="row">Target</th><td>Self-reported current heart disease (an existing condition, not a future event)</td></tr>
+              <tr><th scope="row">Features</th><td>Measured blood pressure, random glucose, BMI, tobacco and alcohol use, health history. Education and wealth are used only to check fairness, not as inputs.</td></tr>
+              <tr><th scope="row">Split</th><td>70 / 10 / 10 / 10 train · validation · calibration · test, plus held-out states</td></tr>
+              <tr><th scope="row">Status</th><td data-ml-status>Waiting for DHS data approval</td></tr>
+            </table>
+          </article>
+        </div>
+      </section>
+
+      <section id="data" class="report-section" aria-labelledby="data-title">
+        <h2 id="data-title" class="section-title">Data</h2>
+        <div data-report="data-sources"></div>
+        <div data-report="data-quality"></div>
+      </section>
+      <section id="models" class="report-section" aria-labelledby="models-title">
+        <h2 id="models-title" class="section-title">Models</h2>
+        <p class="small">Only about 1 in 100 respondents report heart disease, so a model that always says "no" is already about 99% accurate. That is why accuracy is never used to choose the model; validation log loss is.</p>
+        <div data-report="model-comparison"></div>
+      </section>
+      <section id="calibration" class="report-section" aria-labelledby="calibration-title">
+        <h2 id="calibration-title" class="section-title">Calibration &amp; thresholds</h2>
+        <div data-report="calibration"></div>
+      </section>
+      <section id="final" class="report-section" aria-labelledby="final-title">
+        <h2 id="final-title" class="section-title">Final test results</h2>
+        <div data-report="final-evaluation"></div>
+      </section>
+      <section id="explanations" class="report-section" aria-labelledby="explanations-title">
+        <h2 id="explanations-title" class="section-title">What the ML model relies on</h2>
+        <div data-report="explanations"></div>
+      </section>
+      <section id="cohort" class="report-section" aria-labelledby="cohort-title">
+        <h2 id="cohort-title" class="section-title">10-year cohort model</h2>
+        <p class="small">Simulated cohort (10 lakh people, parameters from published Indian studies). No Indian 10-year follow-up data can be downloaded, so a cohort was simulated from published figures (SRS, NCD-RisC, INTERHEART, INTERSTROKE, PURE, Million Death Study) and stated assumptions. A 10-year model was then built on it and checked against each simulated person's known true risk and against the WHO engine. These results describe simulated people. They are never shown as a personal prediction.</p>
+        <div data-report="cohort-validation"></div>
+        <div data-report="cohort-model-comparison"></div>
+        <div data-report="cohort-evaluation"></div>
+        <div data-report="cohort-landmarks"></div>
+      </section>
+      <section id="versions" class="report-section" aria-labelledby="versions-title">
+        <h2 id="versions-title" class="section-title">Versions &amp; data shift</h2>
+        <div data-report="versions"></div>
+        <p class="monitoring-note">No live monitoring: the website never receives real health outcomes, so this page only shows results from the stored evaluation reports.</p>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p>Educational prototype — not a medical device and not a diagnosis.</p>
+        <p>Risk model: WHO 2019 CVD risk charts, South Asia (Kaptoge et al., Lancet Global Health 2019; CC BY 4.0) · ML data: NFHS-5 India (IIPS / The DHS Program) · 3D heart: BodyParts3D, © The Database Center for Life Science, CC BY 4.0</p>
+        <p><a href="/">← Home</a> · v0.1.0</p>
+      </div>
+    </footer>
+  </body>
+</html>

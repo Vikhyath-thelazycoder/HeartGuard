@@ -1,0 +1,556 @@
+{
+ "landmarks": [
+  {
+   "label": "Simulated cohort (1,000,000 people, parameters from published Indian studies)",
+   "landmark": 1,
+   "window_years": 9,
+   "model_version": "20261018-063924-cox-L1",
+   "selected": "cox",
+   "recalibrated": false,
+   "test_people": 88104,
+   "test_cvd_events": 5177,
+   "true_risk": {
+    "mean": 0.0667,
+    "paths_per_person": 20,
+    "median_monte_carlo_se": 0.00303
+   },
+   "selected_model": {
+    "c_index": {
+     "estimate": 0.7776,
+     "bootstrap_se": 0.0027,
+     "ci_low": 0.772,
+     "ci_high": 0.7818
+    },
+    "auc_10y": {
+     "estimate": 0.7827,
+     "bootstrap_se": 0.0029,
+     "ci_low": 0.777,
+     "ci_high": 0.7875
+    },
+    "o_e": {
+     "estimate": 1.0005,
+     "bootstrap_se": 0.0132,
+     "ci_low": 0.9775,
+     "ci_high": 1.0256
+    },
+    "calibration_slope": {
+     "estimate": 1.0093,
+     "bootstrap_se": 0.0144,
+     "ci_low": 0.9764,
+     "ci_high": 1.0319
+    },
+    "mae_vs_true_risk": {
+     "estimate": 0.0102,
+     "bootstrap_se": 0.0,
+     "ci_low": 0.0101,
+     "ci_high": 0.0102
+    },
+    "integrated_brier": 0.031919
+   },
+   "dummy_mae_vs_true_risk": 0.0537,
+   "calibration": {
+    "observed": 0.06663,
+    "predicted": 0.0666,
+    "o_e": 1.0005,
+    "intercept": 0.0151,
+    "slope": 1.0093,
+    "by_group": [
+     {
+      "group": 1,
+      "people": 8811,
+      "predicted": 0.00691,
+      "observed": 0.00472
+     },
+     {
+      "group": 2,
+      "people": 8810,
+      "predicted": 0.01197,
+      "observed": 0.00865
+     },
+     {
+      "group": 3,
+      "people": 8810,
+      "predicted": 0.0175,
+      "observed": 0.01493
+     },
+     {
+      "group": 4,
+      "people": 8811,
+      "predicted": 0.02471,
+      "observed": 0.02261
+     },
+     {
+      "group": 5,
+      "people": 8810,
+      "predicted": 0.03443,
+      "observed": 0.03744
+     },
+     {
+      "group": 6,
+      "people": 8810,
+      "predicted": 0.0475,
+      "observed": 0.04952
+     },
+     {
+      "group": 7,
+      "people": 8811,
+      "predicted": 0.06465,
+      "observed": 0.0716
+     },
+     {
+      "group": 8,
+      "people": 8810,
+      "predicted": 0.08866,
+      "observed": 0.08794
+     },
+     {
+      "group": 9,
+      "people": 8810,
+      "predicted": 0.1278,
+      "observed": 0.12809
+     },
+     {
+      "group": 10,
+      "people": 8811,
+      "predicted": 0.24185,
+      "observed": 0.23813
+     }
+    ]
+   },
+   "who_comparison": null,
+   "subgroups": [
+    {
+     "by": "sex",
+     "group": "female",
+     "people": 26721,
+     "cvd_events": 1198,
+     "c_index": 0.7818,
+     "auc_10y": 0.7866,
+     "o_e": 0.9933,
+     "calibration_slope": 1.0245,
+     "mae_vs_true_risk": 0.0083
+    },
+    {
+     "by": "sex",
+     "group": "male",
+     "people": 61383,
+     "cvd_events": 3979,
+     "c_index": 0.7727,
+     "auc_10y": 0.778,
+     "o_e": 1.003,
+     "calibration_slope": 1.0039,
+     "mae_vs_true_risk": 0.011
+    },
+    {
+     "by": "residence",
+     "group": "rural",
+     "people": 57277,
+     "cvd_events": 3564,
+     "c_index": 0.78,
+     "auc_10y": 0.7868,
+     "o_e": 0.9906,
+     "calibration_slope": 1.0364,
+     "mae_vs_true_risk": 0.01
+    },
+    {
+     "by": "residence",
+     "group": "urban",
+     "people": 30827,
+     "cvd_events": 1613,
+     "c_index": 0.7717,
+     "auc_10y": 0.7728,
+     "o_e": 1.0206,
+     "calibration_slope": 0.955,
+     "mae_vs_true_risk": 0.0105
+    },
+    {
+     "by": "age_band",
+     "group": "30-49",
+     "people": 37590,
+     "cvd_events": 609,
+     "c_index": 0.7391,
+     "auc_10y": 0.7382,
+     "o_e": 0.9166,
+     "calibration_slope": 1.2036,
+     "mae_vs_true_risk": 0.0038
+    },
+    {
+     "by": "age_band",
+     "group": "50-59",
+     "people": 19603,
+     "cvd_events": 1049,
+     "c_index": 0.6907,
+     "auc_10y": 0.6914,
+     "o_e": 1.0807,
+     "calibration_slope": 1.0582,
+     "mae_vs_true_risk": 0.0094
+    },
+    {
+     "by": "age_band",
+     "group": "60+",
+     "people": 30911,
+     "cvd_events": 3519,
+     "c_index": 0.6758,
+     "auc_10y": 0.6838,
+     "o_e": 0.9893,
+     "calibration_slope": 0.9414,
+     "mae_vs_true_risk": 0.0183
+    },
+    {
+     "by": "source",
+     "group": "simulated_cohort",
+     "people": 88104,
+     "cvd_events": 5177,
+     "c_index": 0.7776,
+     "auc_10y": 0.7827,
+     "o_e": 1.0005,
+     "calibration_slope": 1.0093,
+     "mae_vs_true_risk": 0.0102
+    }
+   ],
+   "illustrative_thresholds": [
+    {
+     "threshold": 0.1,
+     "share_flagged": 0.2121,
+     "sensitivity": 0.5671,
+     "specificity": 0.8119
+    },
+    {
+     "threshold": 0.2,
+     "share_flagged": 0.0602,
+     "sensitivity": 0.2523,
+     "specificity": 0.9534
+    }
+   ],
+   "explanation": [
+    {
+     "feature": "age",
+     "mean_abs_contribution": 0.7333,
+     "direction": "raises risk"
+    },
+    {
+     "feature": "current_smoker",
+     "mean_abs_contribution": 0.2019,
+     "direction": "raises risk"
+    },
+    {
+     "feature": "sbp",
+     "mean_abs_contribution": 0.197,
+     "direction": "raises risk"
+    },
+    {
+     "feature": "hdl_mmol",
+     "mean_abs_contribution": 0.1914,
+     "direction": "lowers risk"
+    },
+    {
+     "feature": "diabetes",
+     "mean_abs_contribution": 0.1565,
+     "direction": "raises risk"
+    },
+    {
+     "feature": "urban",
+     "mean_abs_contribution": 0.1445,
+     "direction": "lowers risk"
+    },
+    {
+     "feature": "total_cholesterol_mmol",
+     "mean_abs_contribution": 0.1148,
+     "direction": "raises risk"
+    },
+    {
+     "feature": "male",
+     "mean_abs_contribution": 0.0981,
+     "direction": "raises risk"
+    },
+    {
+     "feature": "bp_treated",
+     "mean_abs_contribution": 0.0511,
+     "direction": "raises risk"
+    },
+    {
+     "feature": "statin",
+     "mean_abs_contribution": 0.0003,
+     "direction": "raises risk"
+    }
+   ],
+   "evaluated_at": "2026-10-18T06:40:02.589685+00:00"
+  },
+  {
+   "label": "Simulated cohort (1,000,000 people, parameters from published Indian studies)",
+   "landmark": 5,
+   "window_years": 5,
+   "model_version": "20261018-064036-cox-L5",
+   "selected": "cox",
+   "recalibrated": false,
+   "test_people": 71682,
+   "test_cvd_events": 2824,
+   "true_risk": {
+    "mean": 0.0423,
+    "paths_per_person": 20,
+    "median_monte_carlo_se": 0.00117
+   },
+   "selected_model": {
+    "c_index": {
+     "estimate": 0.7844,
+     "bootstrap_se": 0.004,
+     "ci_low": 0.7768,
+     "ci_high": 0.7919
+    },
+    "auc_10y": {
+     "estimate": 0.7893,
+     "bootstrap_se": 0.0042,
+     "ci_low": 0.7816,
+     "ci_high": 0.7971
+    },
+    "o_e": {
+     "estimate": 0.9919,
+     "bootstrap_se": 0.0158,
+     "ci_low": 0.9599,
+     "ci_high": 1.0191
+    },
+    "calibration_slope": {
+     "estimate": 1.0218,
+     "bootstrap_se": 0.0201,
+     "ci_low": 0.9888,
+     "ci_high": 1.0584
+    },
+    "mae_vs_true_risk": {
+     "estimate": 0.0079,
+     "bootstrap_se": 0.0,
+     "ci_low": 0.0078,
+     "ci_high": 0.0079
+    },
+    "integrated_brier": 0.022696
+   },
+   "dummy_mae_vs_true_risk": 0.0358,
+   "calibration": {
+    "observed": 0.04193,
+    "predicted": 0.04227,
+    "o_e": 0.9919,
+    "intercept": 0.0473,
+    "slope": 1.0218,
+    "by_group": [
+     {
+      "group": 1,
+      "people": 7169,
+      "predicted": 0.00408,
+      "observed": 0.00278
+     },
+     {
+      "group": 2,
+      "people": 7168,
+      "predicted": 0.0072,
+      "observed": 0.00552
+     },
+     {
+      "group": 3,
+      "people": 7168,
+      "predicted": 0.01055,
+      "observed": 0.00822
+     },
+     {
+      "group": 4,
+      "people": 7168,
+      "predicted": 0.01476,
+      "observed": 0.01486
+     },
+     {
+      "group": 5,
+      "people": 7168,
+      "predicted": 0.02043,
+      "observed": 0.01843
+     },
+     {
+      "group": 6,
+      "people": 7168,
+      "predicted": 0.02825,
+      "observed": 0.02926
+     },
+     {
+      "group": 7,
+      "people": 7168,
+      "predicted": 0.03901,
+      "observed": 0.04087
+     },
+     {
+      "group": 8,
+      "people": 7168,
+      "predicted": 0.05446,
+      "observed": 0.05688
+     },
+     {
+      "group": 9,
+      "people": 7168,
+      "predicted": 0.08091,
+      "observed": 0.08147
+     },
+     {
+      "group": 10,
+      "people": 7169,
+      "predicted": 0.16299,
+      "observed": 0.16072
+     }
+    ]
+   },
+   "who_comparison": null,
+   "subgroups": [
+    {
+     "by": "sex",
+     "group": "female",
+     "people": 22077,
+     "cvd_events": 685,
+     "c_index": 0.7919,
+     "auc_10y": 0.7961,
+     "o_e": 1.0055,
+     "calibration_slope": 1.0493,
+     "mae_vs_true_risk": 0.0066
+    },
+    {
+     "by": "sex",
+     "group": "male",
+     "people": 49605,
+     "cvd_events": 2139,
+     "c_index": 0.7791,
+     "auc_10y": 0.7845,
+     "o_e": 0.9879,
+     "calibration_slope": 1.0157,
+     "mae_vs_true_risk": 0.0084
+    },
+    {
+     "by": "residence",
+     "group": "rural",
+     "people": 46595,
+     "cvd_events": 1982,
+     "c_index": 0.787,
+     "auc_10y": 0.7932,
+     "o_e": 1.0017,
+     "calibration_slope": 1.0506,
+     "mae_vs_true_risk": 0.0079
+    },
+    {
+     "by": "residence",
+     "group": "urban",
+     "people": 25087,
+     "cvd_events": 842,
+     "c_index": 0.7758,
+     "auc_10y": 0.778,
+     "o_e": 0.9685,
+     "calibration_slope": 0.9547,
+     "mae_vs_true_risk": 0.0078
+    },
+    {
+     "by": "age_band",
+     "group": "30-49",
+     "people": 25469,
+     "cvd_events": 231,
+     "c_index": 0.7315,
+     "auc_10y": 0.7301,
+     "o_e": 0.8541,
+     "calibration_slope": 1.1818,
+     "mae_vs_true_risk": 0.0026
+    },
+    {
+     "by": "age_band",
+     "group": "50-59",
+     "people": 16868,
+     "cvd_events": 463,
+     "c_index": 0.7133,
+     "auc_10y": 0.7135,
+     "o_e": 1.031,
+     "calibration_slope": 1.1052,
+     "mae_vs_true_risk": 0.0052
+    },
+    {
+     "by": "age_band",
+     "group": "60+",
+     "people": 29345,
+     "cvd_events": 2130,
+     "c_index": 0.694,
+     "auc_10y": 0.7013,
+     "o_e": 1.0001,
+     "calibration_slope": 0.9577,
+     "mae_vs_true_risk": 0.014
+    },
+    {
+     "by": "source",
+     "group": "simulated_cohort",
+     "people": 71682,
+     "cvd_events": 2824,
+     "c_index": 0.7844,
+     "auc_10y": 0.7893,
+     "o_e": 0.9919,
+     "calibration_slope": 1.0218,
+     "mae_vs_true_risk": 0.0079
+    }
+   ],
+   "illustrative_thresholds": [
+    {
+     "threshold": 0.1,
+     "share_flagged": 0.1039,
+     "sensitivity": 0.3927,
+     "specificity": 0.9087
+    },
+    {
+     "threshold": 0.2,
+     "share_flagged": 0.0198,
+     "sensitivity": 0.1249,
+     "specificity": 0.985
+    }
+   ],
+   "explanation": [
+    {
+     "feature": "age",
+     "mean_abs_contribution": 0.7085,
+     "direction": "raises risk"
+    },
+    {
+     "feature": "hdl_mmol",
+     "mean_abs_contribution": 0.268,
+     "direction": "lowers risk"
+    },
+    {
+     "feature": "diabetes",
+     "mean_abs_contribution": 0.2155,
+     "direction": "raises risk"
+    },
+    {
+     "feature": "sbp",
+     "mean_abs_contribution": 0.19,
+     "direction": "raises risk"
+    },
+    {
+     "feature": "current_smoker",
+     "mean_abs_contribution": 0.1859,
+     "direction": "raises risk"
+    },
+    {
+     "feature": "urban",
+     "mean_abs_contribution": 0.1513,
+     "direction": "lowers risk"
+    },
+    {
+     "feature": "total_cholesterol_mmol",
+     "mean_abs_contribution": 0.1139,
+     "direction": "raises risk"
+    },
+    {
+     "feature": "male",
+     "mean_abs_contribution": 0.1099,
+     "direction": "raises risk"
+    },
+    {
+     "feature": "bp_treated",
+     "mean_abs_contribution": 0.0576,
+     "direction": "raises risk"
+    },
+    {
+     "feature": "statin",
+     "mean_abs_contribution": 0.0013,
+     "direction": "raises risk"
+    }
+   ],
+   "evaluated_at": "2026-10-18T06:41:05.240653+00:00"
+  }
+ ]
+}

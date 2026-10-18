@@ -1,0 +1,330 @@
+# Feature schema v1 (T-3.2) — which raw NFHS-5 variables are extracted, how each is
+# cleaned, and which canonical features the model uses.
+#
+# Variable names and labels: public data dictionary (World Bank Microdata Library,
+# catalog 4482, checked 2026-10-12) and the value labels inside the delivered DHS
+# Stata files (read 2026-10-17). `verified: false` marks a standard DHS name not yet
+# seen in a delivered file; extraction fails clearly if it is absent.
+#
+# cleaning (per field, docs/04 §8):
+#   kind           numeric | binary | category
+#   missing_codes  documented non-answer codes -> reason (set to missing, counted)
+#   scale          multiply after removing codes (DHS stores 1 or 2 implied decimals)
+#   valid_range    physiologically possible range after scaling; outside -> missing
+#                  with reason "implausible" (no statistical outlier removal)
+#   top_code       value meaning "this much or more"; kept and counted
+#   recode         per source: raw code -> canonical value (harmonizes women/men)
+#   categories     for kind=category: code -> label
+schema_version: 1
+status: approved  # Gate B, owner 2026-10-17 (reports/data_quality/gate_b.md)
+dictionary_source: https://microdata.worldbank.org/index.php/catalog/4482/data-dictionary
+dictionary_checked: "2026-10-17"
+
+target:
+  name: heart_disease_current
+  sources:
+    nfhs5_women_ir: {variable: s728e, label: "Currently has heart disease"}
+    nfhs5_men_mr: {variable: sm627e, label: "Do you currently have Any heart disease?"}
+  positive: 1
+  negative: 0
+  exclude_codes: {8: target_dont_know}
+
+fields:
+  # --- keys and survey design (analysis only, never model inputs) ---
+  - name: record_id
+    role: key
+    sources:
+      nfhs5_women_ir: {variable: caseid, label: "Case Identification"}
+      nfhs5_men_mr: {variable: mcaseid, label: "Case Identification"}
+  - name: cluster
+    role: design
+    sources:
+      nfhs5_women_ir: {variable: v001, label: "Cluster number"}
+      nfhs5_men_mr: {variable: mv001, label: "Cluster number"}
+      nfhs5_household_pr: {variable: hv001, label: "Cluster number", verified: false}
+  - name: household
+    role: design
+    sources:
+      nfhs5_women_ir: {variable: v002, label: "Household number"}
+      nfhs5_men_mr: {variable: mv002, label: "Household number"}
+      nfhs5_household_pr: {variable: hv002, label: "Household number", verified: false}
+  - name: line_number
+    role: design
+    sources:
+      nfhs5_women_ir: {variable: v003, label: "Respondent's line number"}
+      nfhs5_men_mr: {variable: mv003, label: "Respondent's line number"}
+      nfhs5_household_pr: {variable: hvidx, label: "Line number", verified: false}
+  - name: sample_weight
+    role: design
+    sources:
+      nfhs5_women_ir: {variable: v005, label: "Women's individual sample weight (6 decimals)"}
+      nfhs5_men_mr: {variable: mv005, label: "Men's sample weight (6 decimals)"}
+  - name: psu
+    role: design
+    sources:
+      nfhs5_women_ir: {variable: v021, label: "Primary sampling unit"}
+      nfhs5_men_mr: {variable: mv021, label: "Primary sampling unit"}
+  - name: strata
+    role: design
+    sources:
+      nfhs5_women_ir: {variable: v022, label: "Sample strata for sampling errors"}
+      nfhs5_men_mr: {variable: mv022, label: "Sample stratum number"}
+  - name: interview_result
+    role: design
+    sources:
+      nfhs5_women_ir: {variable: v015, label: "Result of individual interview"}
+      nfhs5_men_mr: {variable: mv015, label: "Result of interview"}
+  - name: interview_date_cmc
+    role: design
+    sources:
+      nfhs5_women_ir: {variable: v008, label: "Date of interview (CMC)"}
+      nfhs5_men_mr: {variable: mv008, label: "Date of interview (CMC)"}
+
+  # --- subgroup analysis only (OQ-05: never model features) ---
+  - name: state
+    role: analysis
+    sources:
+      nfhs5_women_ir: {variable: v024, label: "State"}
+      nfhs5_men_mr: {variable: mv024, label: "State"}
+  - name: residence
+    role: analysis
+    cleaning: {kind: category, categories: {1: urban, 2: rural}}
+    sources:
+      nfhs5_women_ir: {variable: v025, label: "Type of place of residence"}
+      nfhs5_men_mr: {variable: mv025, label: "Type of place of residence"}
+  - name: education_level
+    role: analysis
+    cleaning: {kind: category, categories: {0: no education, 1: primary, 2: secondary, 3: higher}}
+    sources:
+      nfhs5_women_ir: {variable: v106, label: "Highest educational level"}
+      nfhs5_men_mr: {variable: mv106, label: "Educational level"}
+  - name: wealth_index
+    role: analysis
+    cleaning: {kind: category, categories: {1: poorest, 2: poorer, 3: middle, 4: richer, 5: richest}}
+    sources:
+      nfhs5_women_ir: {variable: v190, label: "Wealth index"}
+      nfhs5_men_mr: {variable: mv190, label: "Wealth index"}
+  - name: bp_smoked_30min_before
+    role: analysis
+    note: Measurement context for BP readings; profiled, not a feature.
+    cleaning: {kind: binary}
+    sources:
+      nfhs5_women_ir: {variable: sb14c, label: "30 minutes prior to BP measure: smoked any tobacco product"}
+      nfhs5_men_mr: {variable: smb14c, label: "30 minutes prior to BP measure: smoked any tobacco product"}
+
+  # --- measured and reported inputs (cleaned; features derived from them below) ---
+  - name: age_years
+    role: candidate
+    cleaning: {kind: numeric, valid_range: [15, 54]}
+    sources:
+      nfhs5_women_ir: {variable: v012, label: "Respondent's current age"}
+      nfhs5_men_mr: {variable: mv012, label: "Current age"}
+  - name: systolic_bp_1
+    role: candidate
+    cleaning: &systolic {kind: numeric, missing_codes: {994: refused, 995: technical_problem, 996: other}, valid_range: [70, 270]}
+    sources:
+      nfhs5_women_ir: {variable: sb18s, label: "First SYSTOLIC reading"}
+      nfhs5_men_mr: {variable: smb18s, label: "First SYSTOLIC reading"}
+  - name: diastolic_bp_1
+    role: candidate
+    cleaning: &diastolic {kind: numeric, missing_codes: {994: refused, 995: technical_problem, 996: other}, valid_range: [40, 150]}
+    sources:
+      nfhs5_women_ir: {variable: sb18d, label: "First DIASTOLIC reading"}
+      nfhs5_men_mr: {variable: smb18d, label: "First DIASTOLIC reading"}
+  - name: systolic_bp_2
+    role: candidate
+    cleaning: *systolic
+    sources:
+      nfhs5_women_ir: {variable: sb25s, label: "Second SYSTOLIC reading"}
+      nfhs5_men_mr: {variable: smb25s, label: "Second SYSTOLIC reading"}
+  - name: diastolic_bp_2
+    role: candidate
+    cleaning: *diastolic
+    sources:
+      nfhs5_women_ir: {variable: sb25d, label: "Second DIASTOLIC reading"}
+      nfhs5_men_mr: {variable: smb25d, label: "Second DIASTOLIC reading"}
+  - name: systolic_bp_3
+    role: candidate
+    cleaning: *systolic
+    sources:
+      nfhs5_women_ir: {variable: sb29s, label: "Third SYSTOLIC reading"}
+      nfhs5_men_mr: {variable: smb29s, label: "Third SYSTOLIC reading"}
+  - name: diastolic_bp_3
+    role: candidate
+    cleaning: *diastolic
+    sources:
+      nfhs5_women_ir: {variable: sb29d, label: "Third DIASTOLIC reading"}
+      nfhs5_men_mr: {variable: smb29d, label: "Third DIASTOLIC reading"}
+  - name: random_glucose
+    role: feature
+    note: Random (non-fasting) capillary glucose, mg/dL; 499 means 499 or more.
+    cleaning: {kind: numeric, missing_codes: {995: refused, 996: other, 998: not_tested}, valid_range: [40, 499], top_code: 499}
+    sources:
+      nfhs5_women_ir: {variable: sb74, label: "Glucose level"}
+      nfhs5_men_mr: {variable: smb74, label: "Glucose level"}
+  - name: weight_kg
+    role: candidate
+    note: Men's anthropometry is in the household member file (linked below).
+    cleaning: &anthro {kind: numeric, missing_codes: {9994: not_present, 9995: refused, 9996: other}, scale: 0.1, valid_range: [20, 200]}
+    sources:
+      nfhs5_women_ir: {variable: v437, label: "Respondent's weight in kilograms (1 decimal)"}
+      nfhs5_men_mr: null
+      nfhs5_household_pr: {variable: hb2, label: "Man's weight in kilograms (1 decimal)", verified: false}
+  - name: height_cm
+    role: candidate
+    cleaning: {kind: numeric, missing_codes: {9994: not_present, 9995: refused, 9996: other}, scale: 0.1, valid_range: [100, 220]}
+    sources:
+      nfhs5_women_ir: {variable: v438, label: "Respondent's height in centimeters (1 decimal)"}
+      nfhs5_men_mr: null
+      nfhs5_household_pr: {variable: hb3, label: "Man's height in centimeters (1 decimal)", verified: false}
+  - name: bmi
+    role: feature
+    cleaning: {kind: numeric, missing_codes: {9998: flagged}, scale: 0.01, valid_range: [12, 60]}
+    sources:
+      nfhs5_women_ir: {variable: v445, label: "Body Mass Index"}
+      nfhs5_men_mr: null
+      nfhs5_household_pr: {variable: hb40, label: "Man's Body Mass Index", verified: false}
+  - name: smokes_cigarettes
+    role: candidate
+    cleaning: {kind: binary, recode: {nfhs5_men_mr: {0: 0, 1: 1, 2: 1}}}
+    sources:
+      nfhs5_women_ir: {variable: v463a, label: "Smokes cigarettes"}
+      nfhs5_men_mr: {variable: sm604, label: "Currently smokes cigarettes (0 not at all, 1 every day, 2 some days)"}
+  - name: smokes_bidis
+    role: candidate
+    cleaning: {kind: binary, recode: {nfhs5_women_ir: {1: 1, 2: 1, 3: 0}, nfhs5_men_mr: {0: 0, 1: 1, 2: 1}}}
+    sources:
+      nfhs5_women_ir: {variable: s708, label: "Do you currently smoke bidis (1 every day, 2 some days, 3 not at all)"}
+      nfhs5_men_mr: {variable: sm607, label: "Do you currently smoke bidis (0 not at all, 1 every day, 2 some days)"}
+  - name: uses_khaini
+    role: candidate
+    cleaning: {kind: binary}
+    sources:
+      nfhs5_women_ir: {variable: v463k, label: "Smokes/uses Khaini"}
+      nfhs5_men_mr: {variable: sm611e, label: "Uses KHAINI"}
+  - name: uses_paan_with_tobacco
+    role: candidate
+    cleaning: {kind: binary}
+    sources:
+      nfhs5_women_ir: {variable: v463l, label: "Smokes/uses Paan with tobacco"}
+      nfhs5_men_mr: {variable: sm611f, label: "Uses PAN WITH TOBACCO"}
+  - name: uses_gutkha
+    role: candidate
+    cleaning: {kind: binary}
+    sources:
+      nfhs5_women_ir: {variable: v463j, label: "Smokes/uses Gutkha / paan masala with tobacco"}
+      nfhs5_men_mr: {variable: mv463g, label: "Smokes gutkha/paan masala with tobacco"}
+  - name: drinks_alcohol
+    role: feature
+    cleaning: {kind: binary}
+    sources:
+      nfhs5_women_ir: {variable: s720, label: "Do you drink alcohol"}
+      nfhs5_men_mr: {variable: sm619, label: "Do you drink alcohol"}
+  - name: has_diabetes
+    role: feature
+    cleaning: &condition {kind: binary, missing_codes: {8: dont_know}}
+    sources:
+      nfhs5_women_ir: {variable: s728a, label: "Currently has diabetes"}
+      nfhs5_men_mr: {variable: sm627a, label: "Do you currently have diabetes"}
+  - name: has_hypertension
+    role: feature
+    cleaning: *condition
+    sources:
+      nfhs5_women_ir: {variable: s728b, label: "Currently has hypertension"}
+      nfhs5_men_mr: {variable: sm627b, label: "Do you currently have hypertension"}
+  - name: told_high_bp
+    role: candidate
+    note: Overlaps has_hypertension; kept for sensitivity analysis.
+    cleaning: {kind: binary}
+    sources:
+      nfhs5_women_ir: {variable: sb20, label: "Told had high BP on two or more occasions by doctor or other health professional"}
+      nfhs5_men_mr: {variable: smb20, label: "Told had high BP on two or more occasions by doctor or other health professional"}
+  - name: told_high_glucose
+    role: candidate
+    note: Overlaps has_diabetes; kept for sensitivity analysis.
+    cleaning: {kind: binary}
+    sources:
+      nfhs5_women_ir: {variable: sb56, label: "Told high blood glucose on two or more occasions by doctor or other health professional"}
+      nfhs5_men_mr: {variable: smb56, label: "Told high blood glucose on two or more occasions by doctor or other health professional"}
+  - name: has_chronic_respiratory
+    role: candidate
+    note: Other conditions — comorbidity and reverse-causation risk; not in the primary model.
+    cleaning: *condition
+    sources:
+      nfhs5_women_ir: {variable: s728c, label: "Currently has a chronic respiratory disease including asthma"}
+      nfhs5_men_mr: {variable: sm627c, label: "Do you currently have Chronic respiratory diseases including Asthma"}
+  - name: has_thyroid_disorder
+    role: candidate
+    cleaning: *condition
+    sources:
+      nfhs5_women_ir: {variable: s728d, label: "Currently has thyroid disorder"}
+      nfhs5_men_mr: {variable: sm627d, label: "Do you currently have Goitre or any other thyroid disorder?"}
+  - name: has_cancer
+    role: candidate
+    cleaning: *condition
+    sources:
+      nfhs5_women_ir: {variable: s728f, label: "Currently has cancer"}
+      nfhs5_men_mr: {variable: sm627f, label: "Do you currently have cancer"}
+  - name: has_kidney_disease
+    role: candidate
+    cleaning: *condition
+    sources:
+      nfhs5_women_ir: {variable: s728g, label: "Currently has chronic kidney disorder"}
+      nfhs5_men_mr: {variable: sm627g, label: "Do you currently have chronic kidney disease"}
+
+# Men's height, weight and BMI come from the household member file, matched on the
+# household roster line of each interviewed man.
+links:
+  - source: nfhs5_household_pr
+    into: nfhs5_men_mr
+    match_on: [cluster, household, line_number]
+    fields: [weight_kg, height_cm, bmi]
+
+# Features computed from cleaned fields (implemented in heartwise.data.harmonization).
+derived:
+  - name: sex
+    description: "female for the women's file, male for the men's file"
+  - name: systolic_bp_mean
+    description: Mean of the 2nd and 3rd valid systolic readings; if either is missing, mean of all valid readings
+  - name: diastolic_bp_mean
+    description: Same rule as systolic_bp_mean, for diastolic readings
+  - name: smokes_tobacco
+    description: 1 if currently smokes cigarettes or bidis, 0 if neither, missing if both unknown
+  - name: uses_smokeless_tobacco
+    description: 1 if uses khaini, paan with tobacco or gutkha, 0 if none, missing if all unknown
+
+# The model's inputs, in order (approved at Gate B). Everything else is analysis,
+# design or sensitivity-only. Sex and age are kept as values the website asks for.
+model_features:
+  - {name: sex, kind: category}
+  - {name: age_years, kind: numeric}
+  - {name: systolic_bp_mean, kind: numeric}
+  - {name: diastolic_bp_mean, kind: numeric}
+  - {name: random_glucose, kind: numeric}
+  - {name: bmi, kind: numeric}
+  - {name: smokes_tobacco, kind: binary}
+  - {name: uses_smokeless_tobacco, kind: binary}
+  - {name: drinks_alcohol, kind: binary}
+  - {name: has_diabetes, kind: binary}
+  - {name: has_hypertension, kind: binary}
+
+# Row-exclusion rules that remove more than 5% of rows must be acknowledged here (AC-DQ-04).
+acknowledged_exclusions: {}
+
+# Never extracted. Listing them here makes the exclusion explicit and testable.
+excluded:
+  - reason: Asked only about treatment for heart disease — post-outcome information (target leakage).
+    variables:
+      nfhs5_women_ir: [s728eb]
+      nfhs5_men_mr: [sm627eb]
+  - reason: Treatment sought for other conditions — care-use items, a consequence of diagnosis (docs/04 §5.2).
+    variables:
+      nfhs5_women_ir: [s728ab, s728bb, s728cb, s728db, s728fb, s728gb]
+      nfhs5_men_mr: [sm627ab, sm627bb, sm627cb, sm627db, sm627fb, sm627gb]
+  - reason: Current medication to lower BP or glucose — treatment items must not drive the model or medication messaging (docs/04 §5.2).
+    variables:
+      nfhs5_women_ir: [sb21, sb57]
+      nfhs5_men_mr: [smb21, smb57]
+  - reason: District identifier — site effect and re-identification risk; the app does not ask location.
+    variables:
+      nfhs5_men_mr: [smdist]

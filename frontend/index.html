@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0b0809" />
+    <meta name="color-scheme" content="dark" />
+    <title>HEARTWISE · Know your heart</title>
+    <meta name="description" content="Explore the heart in 3D, then estimate your 10-year risk of heart attack or stroke with the WHO risk model for South Asia. Educational tool, not a medical test." />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script type="module" src="/src/main.js"></script>
+  </head>
+  <body class="home">
+    <a class="skip-link" href="#check">Skip to the check</a>
+
+    <header class="site-nav" data-nav>
+      <div class="nav-inner">
+        <a class="brand" href="/" aria-label="HEARTWISE home">HEART<span>WISE</span></a>
+        <nav aria-label="Main">
+          <ul>
+            <li><a href="#anatomy">Anatomy</a></li>
+            <li><a href="#check">Check</a></li>
+            <li><a href="#guidance">Guidance</a></li>
+            <li><a href="/model.html">Model &amp; Data</a></li>
+          </ul>
+        </nav>
+        <div class="nav-actions">
+          <button type="button" class="sound-toggle" data-sound-toggle aria-pressed="false" aria-label="Heartbeat sound" hidden>
+            <span class="sound-icon" aria-hidden="true"></span><span data-sound-label>Heartbeat sound</span>
+          </button>
+          <a class="nav-cta" href="#check">Start the check</a>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- Hero video, skeleton, the heart, the heart problem and the open heart: one scroll scene (D-042) -->
+      <div class="journey" id="journey" data-journey>
+        <div class="stage" data-stage>
+          <video class="hero-video" data-hero-video autoplay muted loop playsinline preload="auto" poster="/assets/hero_poster.jpg" aria-hidden="true" tabindex="-1">
+            <source src="/assets/hero.webm" type="video/webm" />
+            <source src="/assets/hero.mp4" type="video/mp4" />
+          </video>
+          <canvas class="heart-canvas" data-heart-canvas aria-hidden="true"></canvas>
+          <div class="stage-vignette" aria-hidden="true"></div>
+          <div class="stage-labels" data-stage-labels aria-hidden="true"></div>
+          <figure class="heart-fallback" data-heart-fallback hidden>
+            <img src="/assets/heart_static.png" width="720" height="720" alt="Front view of a 3D model of the human heart with its chambers, great vessels and coronary arteries." />
+            <figcaption>3D view unavailable on this device. The parts of the heart are listed below.</figcaption>
+          </figure>
+          <p class="stage-loading" data-heart-loading>Loading the 3D anatomy…</p>
+        </div>
+
+        <div class="journey-content">
+          <section class="hero" id="hero" aria-labelledby="hero-title" data-hero>
+            <div class="hero-copy">
+              <p class="eyebrow">Heart health · India</p>
+              <h1 id="hero-title">Know your heart.<br />See your next 10 years.</h1>
+              <p class="hero-lede">
+                Explore how the heart works, then enter your blood pressure, cholesterol and habits
+                to see your estimated 10-year risk of heart attack or stroke, and what could lower it.
+              </p>
+              <div class="hero-card glass">
+                <a class="btn btn-primary" href="#check">Start the check ↓</a>
+                <p class="hero-note">Uses the WHO 2019 risk model for South Asia · Educational tool, not a medical test</p>
+              </div>
+            </div>
+            <p class="scroll-cue" aria-hidden="true">Scroll to go inside the body ↓</p>
+          </section>
+
+          <section class="chapter chapter-skeleton" aria-labelledby="skeleton-title">
+            <div class="chapter-card glass" data-chapter="skeleton">
+              <p class="eyebrow">Inside the body</p>
+              <h2 id="skeleton-title" class="chapter-title">Behind the breastbone, one muscle never rests</h2>
+              <p>The heart sits in the middle of the chest, between the lungs and protected by the ribs. It is about the size of a fist and beats around 100,000 times a day.</p>
+            </div>
+          </section>
+          <div class="chapter chapter-dive" aria-hidden="true"></div>
+          <section class="chapter chapter-emerge" aria-labelledby="emerge-title">
+            <div class="chapter-card glass" data-chapter="emerge">
+              <p class="eyebrow">The heart</p>
+              <h2 id="emerge-title" class="chapter-title">A pump in two beats</h2>
+              <p>With every beat the two upper chambers squeeze first. A moment later the two lower chambers contract, pushing blood out to the lungs and to the whole body.</p>
+            </div>
+          </section>
+          <section class="chapter chapter-problem" aria-labelledby="problem-title">
+            <div class="chapter-card glass" data-chapter="problem">
+              <p class="eyebrow eyebrow-alert">When it goes wrong</p>
+              <h2 id="problem-title" class="chapter-title">A heart attack starts in an artery</h2>
+              <p>Fatty plaque builds up inside a coronary artery and narrows it. If a blood clot forms on the plaque and blocks the artery, the heart muscle it feeds runs out of oxygen and starts to die. That is a heart attack.</p>
+              <p class="small">High blood pressure, high cholesterol, diabetes and tobacco all speed up plaque build-up. The check below looks at exactly these.</p>
+            </div>
+          </section>
+
+          <section class="anatomy" id="anatomy" aria-labelledby="anatomy-title">
+            <header class="anatomy-intro" data-chapter="intro">
+              <p class="eyebrow">Inside the heart</p>
+              <h2 id="anatomy-title" class="section-title">Open the heart through all four chambers</h2>
+              <p class="section-lede">The heart is cut the way anatomists view it, through both atria and both ventricles. Scroll to light up each part and see what it does.</p>
+              <div class="step-controls" data-step-controls hidden>
+                <button type="button" class="btn btn-secondary" data-step-prev>Previous part</button>
+                <button type="button" class="btn btn-secondary" data-step-next>Next part</button>
+              </div>
+            </header>
+            <ol class="steps" data-steps>
+              <li class="step" data-step="venae_cavae"><span class="step-count">1 of 8</span><h3>Superior and inferior vena cava</h3><p>Two large veins that bring oxygen-poor blood from the body back to the heart.</p></li>
+              <li class="step" data-step="right_atrium"><span class="step-count">2 of 8</span><h3>Right atrium</h3><p>Collects the blood returning from the body and passes it to the right ventricle.</p></li>
+              <li class="step" data-step="right_ventricle"><span class="step-count">3 of 8</span><h3>Right ventricle</h3><p>Pumps blood to the lungs to pick up oxygen.</p></li>
+              <li class="step" data-step="pulmonary_artery"><span class="step-count">4 of 8</span><h3>Pulmonary artery</h3><p>Carries oxygen-poor blood from the heart to the lungs.</p></li>
+              <li class="step" data-step="left_atrium"><span class="step-count">5 of 8</span><h3>Left atrium</h3><p>Receives oxygen-rich blood from the lungs and passes it to the left ventricle.</p></li>
+              <li class="step" data-step="left_ventricle"><span class="step-count">6 of 8</span><h3>Left ventricle</h3><p>The strongest chamber: it creates the high pressure that pumps blood to the whole body.</p></li>
+              <li class="step" data-step="aorta"><span class="step-count">7 of 8</span><h3>Aorta</h3><p>The main artery that carries oxygen-rich blood out of the heart to the body.</p></li>
+              <li class="step" data-step="coronary_arteries"><span class="step-count">8 of 8</span><h3>Coronary arteries</h3><p>Small arteries on the surface that supply blood to the heart muscle itself. When one is blocked, part of the heart muscle loses its blood supply: this is a heart attack.</p></li>
+            </ol>
+            <p class="source-note">Descriptions checked against “How Blood Flows through the Heart”, National Heart, Lung, and Blood Institute (NIH), updated 25 June 2025.</p>
+          </section>
+          <div class="journey-outro" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <!-- The check -->
+      <section class="section check" id="check" aria-labelledby="check-title">
+        <div class="container">
+          <p class="eyebrow">The check</p>
+          <h2 id="check-title" class="section-title">Know your heart numbers</h2>
+          <p class="section-lede">
+            Enter your details and your latest blood-pressure and cholesterol readings. HEARTWISE
+            estimates your chance of a heart attack or stroke in the next 10 years, using the WHO risk
+            model for South Asia.
+          </p>
+
+          <aside class="emergency" role="note" aria-label="Emergency" data-emergency>
+            <p class="emergency-label"><span aria-hidden="true">⚠</span> Emergency</p>
+            <p class="emergency-text">Chest pain or discomfort, pain spreading to the arms, jaw or back, shortness of breath, a cold sweat, nausea or light-headedness? <strong>Call 112 now</strong> or go to the nearest hospital emergency department. Do not use this tool to decide whether to get help.</p>
+          </aside>
+
+          <p class="india-notice">
+            <strong>About the data:</strong> the 10-year estimate uses the WHO 2019 model, built mostly from
+            cohorts outside India and recalibrated for South Asia. HEARTWISE's own models learn from India's
+            NFHS-5 survey (see Model &amp; Data).
+          </p>
+
+          <p class="service-state" data-service-state role="status" hidden></p>
+
+          <form class="card check-form" data-check-form novalidate aria-describedby="form-help">
+            <div class="error-summary" data-error-summary role="alert" tabindex="-1" hidden></div>
+            <div class="fieldsets">
+              <fieldset>
+                <legend>About you <span class="example-tag" data-example-tag hidden></span></legend>
+                <div class="field">
+                  <label for="age">Age (years) <span class="req">(required)</span></label>
+                  <input id="age" name="age" type="number" inputmode="numeric" min="18" max="110" step="1" required />
+                  <p class="field-error" data-error-for="age" hidden></p>
+                </div>
+                <div class="field">
+                  <label for="sex">Sex <span class="req">(required)</span></label>
+                  <select id="sex" name="sex" required>
+                    <option value="">Choose…</option>
+                    <option value="male">Male</option>
+                    <option value="female">Female</option>
+                  </select>
+                  <p class="field-error" data-error-for="sex" hidden></p>
+                </div>
+                <div class="field field-pair">
+                  <div>
+                    <label for="height_cm">Height (cm)</label>
+                    <input id="height_cm" name="height_cm" type="number" inputmode="decimal" min="100" max="230" step="0.1" />
+                    <p class="field-error" data-error-for="height_cm" hidden></p>
+                  </div>
+                  <div>
+                    <label for="weight_kg">Weight (kg)</label>
+                    <input id="weight_kg" name="weight_kg" type="number" inputmode="decimal" min="25" max="250" step="0.1" />
+                    <p class="field-error" data-error-for="weight_kg" hidden></p>
+                  </div>
+                </div>
+                <p class="field-help" data-bmi aria-live="polite"></p>
+              </fieldset>
+
+              <fieldset>
+                <legend>Your numbers</legend>
+                <div class="field">
+                  <label for="sbp">Systolic blood pressure, the top number (mmHg) <span class="req">(required)</span></label>
+                  <input id="sbp" name="sbp" type="number" inputmode="numeric" min="70" max="270" step="1" required />
+                  <p class="field-error" data-error-for="sbp" hidden></p>
+                </div>
+                <div class="field">
+                  <label for="cholesterol_mg_dl">Total cholesterol (mg/dL)</label>
+                  <input id="cholesterol_mg_dl" name="cholesterol_mg_dl" type="number" inputmode="numeric" min="70" max="500" step="1" />
+                  <label class="check-inline"><input type="checkbox" data-chol-unknown /> I don't know my cholesterol</label>
+                  <p class="field-error" data-error-for="cholesterol_mg_dl" hidden></p>
+                </div>
+                <p class="field-help" id="form-help">Don't know your numbers? Get your blood pressure and cholesterol checked at a clinic or pharmacy. Without cholesterol, the estimate uses height and weight instead.</p>
+              </fieldset>
+
+              <fieldset>
+                <legend>Habits &amp; history</legend>
+                <div class="field">
+                  <label for="smoking">Smoking (cigarettes, bidis)</label>
+                  <select id="smoking" name="smoking" required>
+                    <option value="never">Never smoked</option>
+                    <option value="former">Used to smoke</option>
+                    <option value="current">Smoke now</option>
+                  </select>
+                  <p class="field-error" data-error-for="smoking" hidden></p>
+                </div>
+                <div class="field">
+                  <label for="smokeless_tobacco">Smokeless tobacco (gutka, khaini, paan with tobacco)</label>
+                  <select id="smokeless_tobacco" name="smokeless_tobacco">
+                    <option value="">Prefer not to say</option>
+                    <option value="false">No</option>
+                    <option value="true">Yes</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="diabetes">Diabetes</label>
+                  <select id="diabetes" name="diabetes">
+                    <option value="unknown">Don't know</option>
+                    <option value="no">No</option>
+                    <option value="yes">Yes</option>
+                  </select>
+                  <p class="field-error" data-error-for="diabetes" hidden></p>
+                </div>
+              </fieldset>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" data-submit>Predict my 10-year risk</button>
+              <button type="button" class="btn btn-secondary" data-example>Try an example person</button>
+              <button type="reset" class="btn btn-ghost" data-clear>Clear</button>
+              <p class="privacy-note">Your answers stay on this computer and are not saved.</p>
+            </div>
+          </form>
+
+          <div class="results" data-results hidden>
+            <article class="card result-card" aria-live="polite" data-result></article>
+          </div>
+        </div>
+      </section>
+
+      <!-- What-If -->
+      <section class="section what-if" id="what-if" aria-labelledby="whatif-title" data-whatif-section hidden>
+        <div class="container">
+          <p class="eyebrow">What if?</p>
+          <h2 id="whatif-title" class="section-title">What if you change something?</h2>
+          <div class="whatif-grid">
+            <div class="card whatif-controls" data-whatif-controls></div>
+            <article class="card whatif-output" aria-live="polite" data-whatif-output></article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Guidance -->
+      <section class="section guidance" id="guidance" aria-labelledby="guidance-title">
+        <div class="container">
+          <p class="eyebrow">Next steps</p>
+          <h2 id="guidance-title" class="section-title">Looking after your heart</h2>
+          <p class="section-lede">General advice for everyone, from WHO and Indian health sources.</p>
+          <div class="checkup" data-checkup hidden></div>
+          <div class="topics" data-topics>
+            <p class="small">Loading guidance…</p>
+          </div>
+          <aside class="emergency" role="note" aria-label="Emergency">
+            <p class="emergency-label"><span aria-hidden="true">⚠</span> Emergency</p>
+            <p class="emergency-text">Chest pain or discomfort, pain spreading to the arms, jaw or back, shortness of breath, a cold sweat, nausea or light-headedness? <strong>Call 112 now</strong> or go to the nearest hospital emergency department. Do not use this tool to decide whether to get help.</p>
+          </aside>
+          <p class="small">Only a doctor can decide whether you need any medicine.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p>Educational prototype — not a medical device and not a diagnosis.</p>
+        <p>Risk model: WHO 2019 CVD risk charts, South Asia (Kaptoge et al., Lancet Global Health 2019; CC BY 4.0) · ML data: NFHS-5 India (IIPS / The DHS Program) · 3D heart and skeleton: BodyParts3D, © The Database Center for Life Science, CC BY 4.0 (heart muscle, cut and heartbeat modelled by HEARTWISE)</p>
+        <p><a href="/model.html">Model &amp; Data →</a> · <span data-version>v0.1.0</span></p>
+      </div>
+    </footer>
+  </body>
+</html>

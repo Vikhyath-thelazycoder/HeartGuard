@@ -1,0 +1,82 @@
+{
+ "request": {
+  "age": 57,
+  "sex": "male",
+  "smoking": "current",
+  "sbp": 152,
+  "cholesterol_mg_dl": 248,
+  "diabetes": "no",
+  "height_cm": 170,
+  "weight_kg": 82,
+  "smokeless_tobacco": false
+ },
+ "response": {
+  "result": {
+   "applicable": true,
+   "region": "south_asia",
+   "model": "laboratory",
+   "ten_year_risk": 0.14846947831282842,
+   "risk_percent": 15,
+   "risk_band": "10% to <20%",
+   "outcome_risks": {
+    "mi": 0.10838751868849927,
+    "stroke": 0.04495446224055921
+   },
+   "contributions": {
+    "mi": {
+     "cholesterol": 0.42469825291854146,
+     "sbp": 0.36965970000000004,
+     "diabetes": 0.0,
+     "smoking": 0.6185744
+    },
+    "stroke": {
+     "cholesterol": 0.04429736785104733,
+     "sbp": 0.6346890000000001,
+     "diabetes": 0.0,
+     "smoking": 0.54329
+    }
+   },
+   "notes": []
+  },
+  "heart_age": {
+   "years": 73.91643524169922,
+   "bound": "exact",
+   "reference_status": "confirmed"
+  },
+  "age": 57,
+  "factors": [
+   {
+    "factor": "smoking",
+    "label": "Smoking",
+    "changeable": true,
+    "impact_percentage_points": 5.489529342720223
+   },
+   {
+    "factor": "sbp",
+    "label": "Blood pressure",
+    "changeable": true,
+    "impact_percentage_points": 4.122857366908916
+   },
+   {
+    "factor": "cholesterol",
+    "label": "Cholesterol",
+    "changeable": true,
+    "impact_percentage_points": 3.3674895736436783
+   },
+   {
+    "factor": "age",
+    "label": "Age",
+    "changeable": false,
+    "impact_percentage_points": null
+   }
+  ],
+  "messages": [],
+  "checkup": {
+   "level": "higher",
+   "text": "Your estimate is on the higher side. Please see a doctor soon to discuss your heart health, and take your blood pressure and cholesterol readings with you."
+  },
+  "estimate_disclaimer": "This is an estimate for people with values like yours, not a diagnosis or a certainty.",
+  "medicine_disclaimer": "Only a doctor can decide whether you need any medicine.",
+  "emergency": "Chest pain or discomfort, pain spreading to the arms, jaw or back, shortness of breath, a cold sweat, nausea or light-headedness? Call 112 now or go to the nearest hospital emergency department. Do not use this tool to decide whether to get help."
+ }
+}

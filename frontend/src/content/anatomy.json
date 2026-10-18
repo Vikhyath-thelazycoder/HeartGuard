@@ -1,0 +1,109 @@
+{
+  "source": {
+    "organisation": "National Heart, Lung, and Blood Institute (NIH)",
+    "title": "How Blood Flows through the Heart",
+    "url": "https://www.nhlbi.nih.gov/health/heart/blood-flow",
+    "last_updated": "2025-06-25",
+    "last_checked": "2026-10-12"
+  },
+  "model": {
+    "file": "assets/heart.glb",
+    "skeleton": "assets/skeleton.glb",
+    "credit": "Heart and skeleton geometry: BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International"
+  },
+  "problem": {
+    "labels": [
+      {
+        "id": "plaque",
+        "name": "Plaque narrowing the artery"
+      },
+      {
+        "id": "infarct",
+        "name": "Heart muscle short of oxygen"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "venae_cavae",
+      "meshes": [
+        "venae_cavae_back",
+        "venae_cavae_front"
+      ],
+      "name": "Superior and inferior vena cava",
+      "label": "Vena cava",
+      "function": "Two large veins that bring oxygen-poor blood from the body back to the heart."
+    },
+    {
+      "id": "right_atrium",
+      "meshes": [
+        "right_atrium_back",
+        "right_atrium_front"
+      ],
+      "name": "Right atrium",
+      "label": "Right atrium",
+      "function": "Collects the blood returning from the body and passes it to the right ventricle."
+    },
+    {
+      "id": "right_ventricle",
+      "meshes": [
+        "right_ventricle_back",
+        "right_ventricle_front"
+      ],
+      "name": "Right ventricle",
+      "label": "Right ventricle",
+      "function": "Pumps blood to the lungs to pick up oxygen."
+    },
+    {
+      "id": "pulmonary_artery",
+      "meshes": [
+        "pulmonary_artery_back",
+        "pulmonary_artery_front"
+      ],
+      "name": "Pulmonary artery",
+      "label": "Pulmonary artery",
+      "function": "Carries oxygen-poor blood from the heart to the lungs."
+    },
+    {
+      "id": "left_atrium",
+      "meshes": [
+        "left_atrium_back",
+        "left_atrium_front"
+      ],
+      "name": "Left atrium",
+      "label": "Left atrium",
+      "function": "Receives oxygen-rich blood from the lungs and passes it to the left ventricle."
+    },
+    {
+      "id": "left_ventricle",
+      "meshes": [
+        "left_ventricle_back",
+        "left_ventricle_front"
+      ],
+      "name": "Left ventricle",
+      "label": "Left ventricle",
+      "function": "The strongest chamber: it creates the high pressure that pumps blood to the whole body."
+    },
+    {
+      "id": "aorta",
+      "meshes": [
+        "aorta_front"
+      ],
+      "name": "Aorta",
+      "label": "Aorta",
+      "function": "The main artery that carries oxygen-rich blood out of the heart to the body."
+    },
+    {
+      "id": "coronary_arteries",
+      "meshes": [
+        "coronary_arteries_back",
+        "coronary_arteries_front",
+        "cardiac_veins_back",
+        "cardiac_veins_front"
+      ],
+      "name": "Coronary arteries",
+      "label": "Coronary arteries",
+      "function": "Small arteries on the surface that supply blood to the heart muscle itself. When one is blocked, part of the heart muscle loses its blood supply: this is a heart attack."
+    }
+  ]
+}

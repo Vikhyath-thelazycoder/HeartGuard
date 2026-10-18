@@ -1,0 +1,711 @@
+{
+ "label": "Simulated cohort (1,000,000 people, parameters from published Indian studies)",
+ "cohort": "main",
+ "sample": false,
+ "people": 1000000,
+ "tolerance": 0.1,
+ "checks": [
+  {
+   "name": "current_smoking",
+   "group": "male",
+   "target": 0.19,
+   "generated": 0.19018,
+   "relative_difference": 0.0009,
+   "status": "pass",
+   "note": ""
+  },
+  {
+   "name": "current_smoking",
+   "group": "female",
+   "target": 0.02,
+   "generated": 0.01954,
+   "relative_difference": -0.0231,
+   "status": "pass",
+   "note": ""
+  },
+  {
+   "name": "diabetes_prevalence_30_74",
+   "group": "all",
+   "target": 0.15,
+   "generated": 0.15076,
+   "relative_difference": 0.0051,
+   "status": "pass",
+   "note": ""
+  },
+  {
+   "name": "sbp_mean",
+   "group": "male 30-34",
+   "target": 123.2,
+   "generated": 123.13196,
+   "relative_difference": -0.0006,
+   "status": "pass",
+   "note": ""
+  },
+  {
+   "name": "total_cholesterol_mean",
+   "group": "male 30-34",
+   "target": 4.176,
+   "generated": 4.18987,
+   "relative_difference": 0.0033,
+   "status": "pass",
+   "note": ""
+  },
+  {
+   "name": "hypertension_prevalence",
+   "group": "male 30-34",
+   "target": 0.191,
+   "generated": 0.17524,
+   "relative_difference": -0.0825,
+   "status": "pass",
+   "note": ""
+  },
+  {
+   "name": "sbp_mean",
+   "group": "male 35-39",
+   "target": 124.2,
+   "generated": 123.88646,
+   "relative_difference": -0.0025,
+   "status": "pass",
+   "note": ""
+  },
+  {
+   "name": "total_cholesterol_mean",
+   "group": "male 35-39",
+   "target": 4.295,
+   "generated": 4.28377,
+   "relative_difference": -0.0026,
+   "status": "pass",
+   "note": ""
+  },
+  {
+   "name": "hypertension_prevalence",
+   "group": "male 35-39",
+   "target": 0.219,
+   "generated": 0.18642,
+   "relative_difference": -0.1488,
+   "status": "explained",
+   "note": "target also counts diastolic \u2265 90 mmHg, which the cohort does not simulate"
+  },
+  {
+   "name": "sbp_mean",
+   "group": "male 40-44",
+   "target": 125.5,
+   "generated": 125.16683,
+   "relative_difference": -0.0027,
+   "status": "pass",
+   "note": ""
+  },
+  {
+   "name": "total_cholesterol_mean",
+   "group": "male 40-44",
+   "target": 4.375,
+   "generated": 4.36683,
+   "relative_difference": -0.0019,
+   "status": "pass",
+   "note": ""
+  },
+  {
+   "name": "hypertension_prevalence",
+   "group": "male 40-44",
+   "target": 0.256,
+   "generated": 0.20927,
+   "relative_difference": -0.1825,
+   "status": "explained",
+   "note": "target also counts diastolic \u2265 90 mmHg, which the cohort does not simulate"
+  },
+  {
+   "name": "sbp_mean",
+   "group": "male 45-49",
+   "target": 127.6,
+   "generated": 126.94919,
+   "relative_difference": -0.0051,
+   "status": "pass",
+   "note": ""
+  },
+  {
+   "name": "total_cholesterol_mean",
+   "group": "male 45-49",
+   "target": 4.412,
+   "generated": 4.40327,
+   "relative_difference": -0.002,
+   "status": "pass",
+   "note": ""
+  },
+  {
+   "name": "hypertension_prevalence",
+   "group": "male 45-49",
+   "target": 0.299,
+   "generated": 0.24374,
+   "relative_difference": -0.1848,
+   "status": "explained",
+   "note": "target also counts diastolic \u2265 90 mmHg, which the cohort does not simulate"
+  },
+  {
+   "name": "sbp_mean",
+   "group": "male 50-54",
+   "target": 130.4,
+   "generated": 129.53596,
+   "relative_difference": -0.0066,
+   "status": "pass",
+   "note": ""
+  },
+  {
+   "name": "total_cholesterol_mean",
+   "group": "male 50-54",
+   "target": 4.409,
+   "generated": 4.4097,
+   "relative_difference": 0.0002,
+   "status": "pass",
+   "note": ""
+  },
+  {
+   "name": "hypertension_prevalence",
+   "group": "male 50-54",
+   "target": 0.345,
+   "generated": 0.2942,
+   "relative_difference": -0.1472,
+   "status": "explained",
+   "note": "target also counts diastolic \u2265 90 mmHg, which the cohort does not simulate"
+  },
+  {
+   "name": "sbp_mean",
+   "group": "male 55-59",
+   "target": 133.3,
+   "generated": 131.91506,
+   "relative_difference": -0.0104,
+   "status": "pass",
+   "note": ""
+  },
+  {
+   "name": "total_cholesterol_mean",
+   "group": "male 55-59",
+   "target": 4.378,
+   "generated": 4.37675,
+   "relative_difference": -0.0003,
+   "status": "pass",
+   "note": ""
+  },
+  {
+   "name": "hypertension_prevalence",
+   "group": "male 55-59",
+   "target": 0.392,
+   "generated": 0.34878,
+   "relative_difference": -0.1103,
+   "status": "explained",
+   "note": "target also counts diastolic \u2265 90 mmHg, which the cohort does not simulate"
+  },
+  {
+   "name": "sbp_mean",
+   "group": "male 60-64",
+   "target": 135.8,
+   "generated": 134.11917,
+   "relative_difference": -0.0124,
+   "status": "pass",
+   "note": ""
+  },
+  {
+   "name": "total_cholesterol_mean",
+   "group": "male 60-64",
+   "target": 4.331,
+   "generated": 4.33356,
+   "relative_difference": 0.0006,
+   "status": "pass",
+   "note": ""
+  },
+  {
+   "name": "hypertension_prevalence",
+   "group": "male 60-64",
+   "target": 0.435,
+   "generated": 0.40109,
+   "relative_difference": -0.078,
+   "status": "pass",
+   "note": ""
+  },
+  {
+   "name": "sbp_mean",
+   "group": "male 65-69",
+   "target": 137.8,
+   "generated": 135.79425,
+   "relative_difference": -0.0146,
+   "status": "pass",
+   "note": ""
+  },
+  {
+   "name": "total_cholesterol_mean",
+   "group": "male 65-69",
+   "target": 4.279,
+   "generated": 4.28646,
+   "relative_difference": 0.0017,
+   "status": "pass",
+   "note": ""
+  },
+  {
+   "name": "hypertension_prevalence",
+   "group": "male 65-69",
+   "target": 0.474,
+   "generated": 0.44852,
+   "relative_difference": -0.0538,
+   "status": "pass",
+   "note": ""
+  },
+  {
+   "name": "sbp_mean",
+   "group": "male 70-74",
+   "target": 139.2,
+   "generated": 137.07418,
+   "relative_difference": -0.0153,
+   "status": "pass",
+   "note": ""
+  },
+  {
+   "name": "total_cholesterol_mean",
+   "group": "male 70-74",
+   "target": 4.225,
+   "generated": 4.23026,
+   "relative_difference": 0.0012,
+   "status": "pass",
+   "note": ""
+  },
+  {
+   "name": "hypertension_prevalence",
+   "group": "male 70-74",
+   "target": 0.508,
+   "generated": 0.4775,
+   "relative_difference": -0.06,
+   "status": "pass",
+   "note": ""
+  },
+  {
+   "name": "sbp_mean",
+   "group": "female 30-34",
+   "target": 117.2,
+   "generated": 117.56966,
+   "relative_difference": 0.0032,
+   "status": "pass",
+   "note": ""
+  },
+  {
+   "name": "total_cholesterol_mean",
+   "group": "female 30-34",
+   "target": 4.069,
+   "generated": 4.09202,
+   "relative_difference": 0.0057,
+   "status": "pass",
+   "note": ""
+  },
+  {
+   "name": "hypertension_prevalence",
+   "group": "female 30-34",
+   "target": 0.113,
+   "generated": 0.105,
+   "relative_difference": -0.0708,
+   "status": "pass",
+   "note": ""
+  },
+  {
+   "name": "sbp_mean",
+   "group": "female 35-39",
+   "target": 119.8,
+   "generated": 119.49093,
+   "relative_difference": -0.0026,
+   "status": "pass",
+   "note": ""
+  },
+  {
+   "name": "total_cholesterol_mean",
+   "group": "female 35-39",
+   "target": 4.191,
+   "generated": 4.17927,
+   "relative_difference": -0.0028,
+   "status": "pass",
+   "note": ""
+  },
+  {
+   "name": "hypertension_prevalence",
+   "group": "female 35-39",
+   "target": 0.161,
+   "generated": 0.13053,
+   "relative_difference": -0.1893,
+   "status": "explained",
+   "note": "target also counts diastolic \u2265 90 mmHg, which the cohort does not simulate"
+  },
+  {
+   "name": "sbp_mean",
+   "group": "female 40-44",
+   "target": 122.9,
+   "generated": 122.09576,
+   "relative_difference": -0.0065,
+   "status": "pass",
+   "note": ""
+  },
+  {
+   "name": "total_cholesterol_mean",
+   "group": "female 40-44",
+   "target": 4.308,
+   "generated": 4.28855,
+   "relative_difference": -0.0045,
+   "status": "pass",
+   "note": ""
+  },
+  {
+   "name": "hypertension_prevalence",
+   "group": "female 40-44",
+   "target": 0.22,
+   "generated": 0.16622,
+   "relative_difference": -0.2445,
+   "status": "explained",
+   "note": "target also counts diastolic \u2265 90 mmHg, which the cohort does not simulate"
+  },
+  {
+   "name": "sbp_mean",
+   "group": "female 45-49",
+   "target": 126.6,
+   "generated": 125.46941,
+   "relative_difference": -0.0089,
+   "status": "pass",
+   "note": ""
+  },
+  {
+   "name": "total_cholesterol_mean",
+   "group": "female 45-49",
+   "target": 4.428,
+   "generated": 4.42497,
+   "relative_difference": -0.0007,
+   "status": "pass",
+   "note": ""
+  },
+  {
+   "name": "hypertension_prevalence",
+   "group": "female 45-49",
+   "target": 0.287,
+   "generated": 0.22144,
+   "relative_difference": -0.2284,
+   "status": "explained",
+   "note": "target also counts diastolic \u2265 90 mmHg, which the cohort does not simulate"
+  },
+  {
+   "name": "sbp_mean",
+   "group": "female 50-54",
+   "target": 130.5,
+   "generated": 129.17601,
+   "relative_difference": -0.0101,
+   "status": "pass",
+   "note": ""
+  },
+  {
+   "name": "total_cholesterol_mean",
+   "group": "female 50-54",
+   "target": 4.541,
+   "generated": 4.53183,
+   "relative_difference": -0.002,
+   "status": "pass",
+   "note": ""
+  },
+  {
+   "name": "hypertension_prevalence",
+   "group": "female 50-54",
+   "target": 0.355,
+   "generated": 0.29384,
+   "relative_difference": -0.1723,
+   "status": "explained",
+   "note": "target also counts diastolic \u2265 90 mmHg, which the cohort does not simulate"
+  },
+  {
+   "name": "sbp_mean",
+   "group": "female 55-59",
+   "target": 134.2,
+   "generated": 132.39893,
+   "relative_difference": -0.0134,
+   "status": "pass",
+   "note": ""
+  },
+  {
+   "name": "total_cholesterol_mean",
+   "group": "female 55-59",
+   "target": 4.617,
+   "generated": 4.59592,
+   "relative_difference": -0.0046,
+   "status": "pass",
+   "note": ""
+  },
+  {
+   "name": "hypertension_prevalence",
+   "group": "female 55-59",
+   "target": 0.418,
+   "generated": 0.36634,
+   "relative_difference": -0.1236,
+   "status": "explained",
+   "note": "target also counts diastolic \u2265 90 mmHg, which the cohort does not simulate"
+  },
+  {
+   "name": "sbp_mean",
+   "group": "female 60-64",
+   "target": 137.3,
+   "generated": 135.3354,
+   "relative_difference": -0.0143,
+   "status": "pass",
+   "note": ""
+  },
+  {
+   "name": "total_cholesterol_mean",
+   "group": "female 60-64",
+   "target": 4.628,
+   "generated": 4.62488,
+   "relative_difference": -0.0007,
+   "status": "pass",
+   "note": ""
+  },
+  {
+   "name": "hypertension_prevalence",
+   "group": "female 60-64",
+   "target": 0.472,
+   "generated": 0.43971,
+   "relative_difference": -0.0684,
+   "status": "pass",
+   "note": ""
+  },
+  {
+   "name": "sbp_mean",
+   "group": "female 65-69",
+   "target": 139.7,
+   "generated": 137.23816,
+   "relative_difference": -0.0176,
+   "status": "pass",
+   "note": ""
+  },
+  {
+   "name": "total_cholesterol_mean",
+   "group": "female 65-69",
+   "target": 4.584,
+   "generated": 4.58664,
+   "relative_difference": 0.0006,
+   "status": "pass",
+   "note": ""
+  },
+  {
+   "name": "hypertension_prevalence",
+   "group": "female 65-69",
+   "target": 0.522,
+   "generated": 0.492,
+   "relative_difference": -0.0575,
+   "status": "pass",
+   "note": ""
+  },
+  {
+   "name": "sbp_mean",
+   "group": "female 70-74",
+   "target": 141.4,
+   "generated": 138.92937,
+   "relative_difference": -0.0175,
+   "status": "pass",
+   "note": ""
+  },
+  {
+   "name": "total_cholesterol_mean",
+   "group": "female 70-74",
+   "target": 4.531,
+   "generated": 4.54428,
+   "relative_difference": 0.0029,
+   "status": "pass",
+   "note": ""
+  },
+  {
+   "name": "hypertension_prevalence",
+   "group": "female 70-74",
+   "target": 0.574,
+   "generated": 0.53132,
+   "relative_difference": -0.0744,
+   "status": "pass",
+   "note": ""
+  },
+  {
+   "name": "cvd_incidence_per_1000py",
+   "group": "male",
+   "target": 6.42,
+   "generated": 6.2974,
+   "relative_difference": -0.0191,
+   "status": "pass",
+   "note": ""
+  },
+  {
+   "name": "mi_share_of_first_events",
+   "group": "male",
+   "target": 0.74,
+   "generated": 0.74213,
+   "relative_difference": 0.0029,
+   "status": "pass",
+   "note": ""
+  },
+  {
+   "name": "cvd_incidence_per_1000py",
+   "group": "female",
+   "target": 3.91,
+   "generated": 3.82785,
+   "relative_difference": -0.021,
+   "status": "pass",
+   "note": ""
+  },
+  {
+   "name": "mi_share_of_first_events",
+   "group": "female",
+   "target": 0.65,
+   "generated": 0.65653,
+   "relative_difference": 0.01,
+   "status": "pass",
+   "note": ""
+  },
+  {
+   "name": "rural_to_urban_incidence_ratio",
+   "group": "all",
+   "target": 1.14376,
+   "generated": 1.12287,
+   "relative_difference": -0.0183,
+   "status": "pass",
+   "note": ""
+  },
+  {
+   "name": "cvd_incidence_sex_standardised_per_1000py",
+   "group": "50:50 men:women",
+   "target": null,
+   "generated": 5.06263,
+   "relative_difference": null,
+   "status": "info",
+   "note": "crude pooled 5.54 (cohort is 70% men, D-050)"
+  },
+  {
+   "name": "non_cvd_death_year_1",
+   "group": "male",
+   "target": 0.01119,
+   "generated": 0.01109,
+   "relative_difference": -0.0093,
+   "status": "pass",
+   "note": ""
+  },
+  {
+   "name": "non_cvd_death_year_1",
+   "group": "female",
+   "target": 0.00906,
+   "generated": 0.00898,
+   "relative_difference": -0.0097,
+   "status": "pass",
+   "note": ""
+  },
+  {
+   "name": "dropout_year_1",
+   "group": "all",
+   "target": 0.10408,
+   "generated": 0.10424,
+   "relative_difference": 0.0016,
+   "status": "pass",
+   "note": ""
+  },
+  {
+   "name": "relative_risk_mi",
+   "group": "smoking",
+   "target": 2.87,
+   "generated": 2.7487,
+   "relative_difference": -0.0423,
+   "status": "pass",
+   "note": ""
+  },
+  {
+   "name": "relative_risk_mi",
+   "group": "hypertension",
+   "target": 1.91,
+   "generated": 1.9795,
+   "relative_difference": 0.0364,
+   "status": "pass",
+   "note": ""
+  },
+  {
+   "name": "relative_risk_mi",
+   "group": "diabetes",
+   "target": 2.37,
+   "generated": 2.40282,
+   "relative_difference": 0.0138,
+   "status": "pass",
+   "note": ""
+  },
+  {
+   "name": "relative_risk_mi",
+   "group": "lipid_top_vs_bottom_quintile",
+   "target": 3.25,
+   "generated": 2.98152,
+   "relative_difference": -0.0826,
+   "status": "pass",
+   "note": ""
+  },
+  {
+   "name": "relative_risk_stroke",
+   "group": "smoking",
+   "target": 1.67,
+   "generated": 1.62563,
+   "relative_difference": -0.0266,
+   "status": "pass",
+   "note": ""
+  },
+  {
+   "name": "relative_risk_stroke",
+   "group": "hypertension",
+   "target": 2.98,
+   "generated": 3.07106,
+   "relative_difference": 0.0306,
+   "status": "pass",
+   "note": ""
+  },
+  {
+   "name": "relative_risk_stroke",
+   "group": "diabetes",
+   "target": 1.16,
+   "generated": 1.12911,
+   "relative_difference": -0.0266,
+   "status": "pass",
+   "note": ""
+  },
+  {
+   "name": "relative_risk_stroke",
+   "group": "lipid_top_vs_bottom_tertile",
+   "target": 1.84,
+   "generated": 1.84072,
+   "relative_difference": 0.0004,
+   "status": "pass",
+   "note": ""
+  }
+ ],
+ "sensitivity": [
+  {
+   "run": "corr x0.5",
+   "incidence_male": 6.36,
+   "incidence_female": 4.06,
+   "mi_share_male": 0.743,
+   "mi_share_female": 0.667
+  },
+  {
+   "run": "corr x1.5",
+   "incidence_male": 6.35,
+   "incidence_female": 3.95,
+   "mi_share_male": 0.736,
+   "mi_share_female": 0.667
+  },
+  {
+   "run": "mi share -0.10",
+   "incidence_male": 6.2,
+   "incidence_female": 3.84,
+   "mi_share_male": 0.656,
+   "mi_share_female": 0.557
+  },
+  {
+   "run": "mi share +0.10",
+   "incidence_male": 6.44,
+   "incidence_female": 3.87,
+   "mi_share_male": 0.849,
+   "mi_share_female": 0.762
+  }
+ ],
+ "summary": {
+  "pass": 63,
+  "explained": 10,
+  "fail": 0,
+  "info": 1
+ }
+}

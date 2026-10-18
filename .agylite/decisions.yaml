@@ -1,0 +1,696 @@
+schema_version: 1
+decisions:
+- decision_id: D-001
+  date: '2026-10-11'
+  kind: architecture
+  topic: prediction-task
+  decision: 'D-01 (PROVISIONAL): Task A — classify self-reported ever-diagnosed CHD/angina or MI (BRFSS _MICHD); never described
+    as future risk'
+  reason: Only large, free, officially documented source; cross-sectional self-report cannot support future-risk claims (docs/02
+    §3,§6)
+  alternatives:
+  - Task B on Framingham teaching / NHANES-LMF / UK Biobank
+  impact: Title, UI copy, metrics framing
+  supersedes: null
+  status: SUPERSEDED
+  tags:
+  - dataset
+- decision_id: D-002
+  date: '2026-10-11'
+  kind: data
+  topic: dataset-strategy
+  decision: 'D-02 (PROVISIONAL): pooled BRFSS 2023+2024 LLCP (890,993 raw records), harmonized common-core features; year
+    kept for analysis'
+  reason: Same survey/target derivation; CDC documents multi-year pooling; meets raw 500k preference (docs/02 §8-10)
+  alternatives: []
+  impact: ''
+  supersedes: null
+  status: SUPERSEDED
+  tags:
+  - heartwise
+- decision_id: D-003
+  date: '2026-10-11'
+  kind: data
+  topic: record-count-rule
+  decision: 'D-03 (CONFIRMED): 500k preference judged on usable labelled rows; no duplication, synthetic rows or incompatible
+    merges'
+  reason: Scientific validity over record-count targets (spec §4.8)
+  alternatives: []
+  impact: ''
+  supersedes: null
+  status: SUPERSEDED
+  tags:
+  - heartwise
+- decision_id: D-004
+  date: '2026-10-11'
+  kind: data
+  topic: excluded-sources
+  decision: 'D-04 (CONFIRMED): do not combine Kaggle BRFSS derivatives, UCI Heart Disease or Kaggle cardio-70k'
+  reason: Double counting, different target/population, unknown provenance (docs/02 §5)
+  alternatives: []
+  impact: ''
+  supersedes: null
+  status: ACTIVE
+  tags:
+  - heartwise
+- decision_id: D-005
+  date: '2026-10-11'
+  kind: architecture
+  topic: split-design
+  decision: 'D-05 (PROVISIONAL): stratified 70/10/10/10 train/validation/calibration/test by year x target; temporal check
+    2023->2024'
+  reason: Dedicated calibration and once-only test sets affordable at this size (docs/05 §3)
+  alternatives: []
+  impact: ''
+  supersedes: null
+  status: ACTIVE
+  tags:
+  - heartwise
+- decision_id: D-006
+  date: '2026-10-11'
+  kind: data
+  topic: survey-weights
+  decision: 'D-06 (PROVISIONAL): train unweighted; report unweighted (primary) and survey-weighted (secondary) metrics; bootstrap
+    CIs'
+  reason: Respondent-level prediction; weighted results describe population (docs/05 §7)
+  alternatives: []
+  impact: ''
+  supersedes: null
+  status: ACTIVE
+  tags:
+  - heartwise
+- decision_id: D-007
+  date: '2026-10-11'
+  kind: data
+  topic: feature-policy
+  decision: 'D-07 (PROVISIONAL): candidate features and exclusions per docs/04 §5; exclude target components, self-rated health,
+    care use, admin/weights, state, race as feature, stroke (OQ-04)'
+  reason: Leakage and reverse-causation control
+  alternatives: []
+  impact: ''
+  supersedes: null
+  status: ACTIVE
+  tags:
+  - heartwise
+- decision_id: D-008
+  date: '2026-10-11'
+  kind: architecture
+  topic: persistence
+  decision: 'D-08 (CONFIRMED v1): no database; versioned JSON/YAML manifests; SQLite/PostgreSQL extension path'
+  reason: No requirement needs shared storage; avoids credentials/privacy risk (docs/10)
+  alternatives: []
+  impact: ''
+  supersedes: null
+  status: ACTIVE
+  tags:
+  - heartwise
+- decision_id: D-009
+  date: '2026-10-11'
+  kind: security
+  topic: input-storage
+  decision: 'D-09 (CONFIRMED): user inputs session-only; never logged, persisted or transmitted'
+  reason: Data minimisation for health-related inputs
+  alternatives: []
+  impact: ''
+  supersedes: null
+  status: ACTIVE
+  tags:
+  - heartwise
+- decision_id: D-010
+  date: '2026-10-11'
+  kind: architecture
+  topic: candidate-models
+  decision: 'D-10 (CONFIRMED): Logistic Regression baseline, Random Forest, XGBoost on identical splits'
+  reason: Brief requirement; fair comparison
+  alternatives: []
+  impact: ''
+  supersedes: null
+  status: ACTIVE
+  tags:
+  - heartwise
+- decision_id: D-011
+  date: '2026-10-11'
+  kind: architecture
+  topic: selection-metric
+  decision: 'D-11 (PROVISIONAL): select by validation log loss; report Brier, ROC-AUC, PR-AUC'
+  reason: App shows probabilities; accuracy misleading under imbalance
+  alternatives: []
+  impact: ''
+  supersedes: null
+  status: ACTIVE
+  tags:
+  - heartwise
+- decision_id: D-012
+  date: '2026-10-11'
+  kind: architecture
+  topic: calibration
+  decision: 'D-12 (PROVISIONAL): assess calibration; fit sigmoid/isotonic on calibration split only if it improves validation
+    log loss/ECE'
+  reason: Never fit on test
+  alternatives: []
+  impact: ''
+  supersedes: null
+  status: ACTIVE
+  tags:
+  - heartwise
+- decision_id: D-013
+  date: '2026-10-11'
+  kind: design
+  topic: no-binary-verdict
+  decision: 'D-13 (PROVISIONAL): thresholds for evaluation reporting only; UI shows calibrated probability with context, no
+    positive/negative label'
+  reason: Medical safety; self-reported target
+  alternatives: []
+  impact: ''
+  supersedes: null
+  status: ACTIVE
+  tags:
+  - heartwise
+- decision_id: D-014
+  date: '2026-10-11'
+  kind: design
+  topic: no-confidence-score
+  decision: 'D-14 (CONFIRMED): reliability shown as separate checks; no composite confidence percentage'
+  reason: Spec §11; uninterpretable composite
+  alternatives: []
+  impact: ''
+  supersedes: null
+  status: ACTIVE
+  tags:
+  - heartwise
+- decision_id: D-015
+  date: '2026-10-11'
+  kind: architecture
+  topic: uncertainty
+  decision: 'D-15 (PROVISIONAL): no per-prediction uncertainty in v1; optional bootstrap ensemble P2'
+  reason: Avoid unsupported uncertainty claims
+  alternatives: []
+  impact: ''
+  supersedes: null
+  status: ACTIVE
+  tags:
+  - heartwise
+- decision_id: D-016
+  date: '2026-10-11'
+  kind: architecture
+  topic: shap
+  decision: 'D-16 (PROVISIONAL): TreeExplainer/LinearExplainer on uncalibrated log-odds; one-hot aggregation; global on validation
+    sample'
+  reason: Correctness and readability (docs/07)
+  alternatives: []
+  impact: ''
+  supersedes: null
+  status: ACTIVE
+  tags:
+  - heartwise
+- decision_id: D-017
+  date: '2026-10-11'
+  kind: design
+  topic: what-if-modes
+  decision: 'D-17 (PROVISIONAL): intervention mode with achievable directions only; separate sensitivity mode for non-actionable
+    features'
+  reason: Spec §5.5, §13
+  alternatives: []
+  impact: ''
+  supersedes: null
+  status: ACTIVE
+  tags:
+  - heartwise
+- decision_id: D-018
+  date: '2026-10-11'
+  kind: security
+  topic: guidance-content
+  decision: 'D-18 (CONFIRMED): curated static guidance with verified references; no LLM; not conditioned on model output'
+  reason: Medical safety (docs/15)
+  alternatives: []
+  impact: ''
+  supersedes: null
+  status: ACTIVE
+  tags:
+  - heartwise
+- decision_id: D-019
+  date: '2026-10-11'
+  kind: design
+  topic: page-structure
+  decision: 'D-19 (PROVISIONAL): six pages; Model Monitoring merged into Model Laboratory'
+  reason: No outcome feedback; avoid implying live monitoring
+  alternatives: []
+  impact: ''
+  supersedes: null
+  status: SUPERSEDED
+  tags:
+  - heartwise
+- decision_id: D-020
+  date: '2026-10-11'
+  kind: architecture
+  topic: stack
+  decision: 'D-20 (PROVISIONAL): Python 3.11, pandas, numpy, pyarrow, scikit-learn, xgboost, shap, pandera, pydantic, PyYAML,
+    streamlit, plotly, joblib; pytest, ruff, pip-audit; versions verified at T-1.1'
+  reason: Minimal stack satisfying requirements (docs/03 §9)
+  alternatives: []
+  impact: ''
+  supersedes: null
+  status: ACTIVE
+  tags:
+  - heartwise
+- decision_id: D-021
+  date: '2026-10-11'
+  kind: security
+  topic: artifact-trust
+  decision: 'D-21 (CONFIRMED): load artifacts only from artifacts/ after SHA-256 manifest verification; no uploads in v1'
+  reason: joblib/pickle load executes code
+  alternatives: []
+  impact: ''
+  supersedes: null
+  status: ACTIVE
+  tags:
+  - heartwise
+- decision_id: D-022
+  date: '2026-10-11'
+  kind: architecture
+  topic: living-plan
+  decision: 'D-22 (CONFIRMED): single living plan docs/16_IMPLEMENTATION_PLAN.md; statuses only there'
+  reason: AgyLite one-plan rule; avoid contradictory task states
+  alternatives: []
+  impact: ''
+  supersedes: null
+  status: ACTIVE
+  tags:
+  - heartwise
+- decision_id: D-023
+  date: '2026-10-11'
+  kind: design
+  topic: goal-statement
+  decision: 'D-23 (PROVISIONAL, OQ-01): goal and title revised to name the self-reported CHD/MI target and BRFSS 2023-2024
+    data'
+  reason: Original wording implied future heart-disease risk
+  alternatives: []
+  impact: ''
+  supersedes: null
+  status: SUPERSEDED
+  tags:
+  - heartwise
+- decision_id: D-024
+  date: '2026-10-11'
+  kind: architecture
+  topic: owner-approval
+  decision: Owner approved documentation package 2026-10-11 and authorised implementation; OQ-01,02,04,06,07(112),08,09,10
+    resolved per recommendations; OQ-05 race excluded, education/income default excluded pending supervisor at Gate B; D-01
+    and D-23 now CONFIRMED
+  reason: 'Owner instruction: ''Everything is good. Let''s go according to our recommendation only.'' (docs/22 §2a)'
+  alternatives: []
+  impact: ''
+  supersedes: null
+  status: ACTIVE
+  tags:
+  - heartwise
+- decision_id: D-025
+  date: '2026-10-11'
+  kind: data
+  topic: india-presentation
+  decision: 'D-24 (CONFIRMED): keep U.S. BRFSS data; India-localised site (112, Indian/WHO sources, metric units, Indian demo
+    names); data never relabelled as Indian'
+  reason: Owner chose BRFSS over NFHS-5; relabelling would misrepresent provenance
+  alternatives: []
+  impact: ''
+  supersedes: null
+  status: SUPERSEDED
+  tags:
+  - heartwise
+- decision_id: D-026
+  date: '2026-10-11'
+  kind: security
+  topic: next-steps-nudge
+  decision: 'D-26 (CONFIRMED): only result-dependent guidance is check-up nudge strength; no medication advice, no healthy
+    verdict, no future prediction (amends D-18)'
+  reason: Owner wants actionable steps; spec §17 forbids prescriptions
+  alternatives: []
+  impact: ''
+  supersedes: null
+  status: ACTIVE
+  tags:
+  - heartwise
+- decision_id: D-027
+  date: '2026-10-11'
+  kind: design
+  topic: red-identity
+  decision: 'D-27 (CONFIRMED): red/white gradient identity with frosted surfaces; result in neutral text; status by icon+border'
+  reason: Owner request; preserves D-13
+  alternatives: []
+  impact: ''
+  supersedes: null
+  status: SUPERSEDED
+  tags:
+  - heartwise
+- decision_id: D-028
+  date: '2026-10-11'
+  kind: architecture
+  topic: web-frontend
+  decision: 'D-25 (CONFIRMED): two-page website (Vite + Three.js + GSAP ScrollTrigger + Lenis) + local FastAPI backend; supersedes
+    D-19 six Streamlit pages and Streamlit/Plotly in D-20 stack'
+  reason: Owner wants scroll-driven 3D heart; Streamlit cannot deliver it
+  alternatives: []
+  impact: ''
+  supersedes: D-019
+  status: ACTIVE
+  tags:
+  - heartwise
+- decision_id: D-029
+  date: '2026-10-11'
+  kind: architecture
+  topic: india-hybrid
+  decision: 'D-28 (CONFIRMED): Indian-only design — WHO 2019 South-Asia CVD risk model (age, sex, smoking, SBP, diabetes,
+    total cholesterol; BMI fallback) for 10-year future risk + own LR/RF/XGBoost on NFHS-5 India for self-reported heart disease;
+    BRFSS retired; supersedes D-01, D-02, D-23, D-24'
+  reason: Owner requires Indian data, BP/cholesterol and future prediction; no public Indian follow-up cohort to train a future
+    ML model
+  alternatives: []
+  impact: ''
+  supersedes: D-001
+  status: ACTIVE
+  tags:
+  - heartwise
+- decision_id: D-030
+  date: '2026-10-11'
+  kind: design
+  topic: result-format
+  decision: 'D-29 (CONFIRMED): headline = 10-year risk + heart age + main factors; What-If shows risk and heart-age before/after;
+    no yes/no heart-attack verdict, no life-expectancy, no medication advice'
+  reason: Owner wants concrete numbers; life expectancy not estimable
+  alternatives: []
+  impact: ''
+  supersedes: null
+  status: ACTIVE
+  tags:
+  - heartwise
+- decision_id: D-031
+  date: '2026-10-11'
+  kind: architecture
+  topic: supersede-D-002
+  decision: 'D-30: D-002 superseded by D-28 (Indian-only hybrid design)'
+  reason: Owner requirement 2026-10-11
+  alternatives: []
+  impact: ''
+  supersedes: D-002
+  status: ACTIVE
+  tags:
+  - heartwise
+- decision_id: D-032
+  date: '2026-10-11'
+  kind: architecture
+  topic: supersede-D-023
+  decision: 'D-30: D-023 superseded by D-28 (Indian-only hybrid design)'
+  reason: Owner requirement 2026-10-11
+  alternatives: []
+  impact: ''
+  supersedes: D-023
+  status: ACTIVE
+  tags:
+  - heartwise
+- decision_id: D-033
+  date: '2026-10-11'
+  kind: architecture
+  topic: supersede-D-025
+  decision: 'D-30: D-025 superseded by D-28 (Indian-only hybrid design)'
+  reason: Owner requirement 2026-10-11
+  alternatives: []
+  impact: ''
+  supersedes: D-025
+  status: ACTIVE
+  tags:
+  - heartwise
+- decision_id: D-034
+  date: '2026-10-11'
+  kind: design
+  topic: hero-heart
+  decision: 'D-31 (CONFIRMED): hero uses owner-supplied photorealistic heart image (background removed, 2.5D beat/glow/scroll
+    tilt); anatomy dissection uses a realistic textured 3D GLB with named parts'
+  reason: Owner wants realism; 2D image cannot be dissected and is stylised
+  alternatives: []
+  impact: ''
+  supersedes: null
+  status: SUPERSEDED
+  tags:
+  - heartwise
+- decision_id: D-035
+  date: '2026-10-11'
+  kind: design
+  topic: hero-3d-scroll
+  decision: 'D-32 (CONFIRMED): one photorealistic textured 3D heart from hero through dissection; Lenis + GSAP ScrollTrigger
+    scrubbed scene opens 8 parts in order with fading labels, then reassembles; owner image = look reference + no-WebGL fallback'
+  reason: Owner wants the hero heart itself 3D and opening on scroll
+  alternatives: []
+  impact: ''
+  supersedes: D-034
+  status: SUPERSEDED
+  tags:
+  - heartwise
+- decision_id: D-036
+  date: '2026-10-12'
+  kind: process
+  topic: owner-runs-training
+  decision: 'D-33: owner runs all real training/calibration/evaluation commands (P5, P6); implementer supplies tested code
+    + command blocks and reviews reports'
+  reason: Owner instruction 2026-10-12
+  alternatives: []
+  impact: ''
+  supersedes: null
+  status: ACTIVE
+  tags:
+  - P5
+  - P6
+- decision_id: D-037
+  date: '2026-10-12'
+  kind: data
+  topic: nfhs5-now-nfhs6-later
+  decision: 'D-34: P2 uses NFHS-5 (2019-21); config-driven ingestion so NFHS-6 can be added once its unit-level data is released
+    (OQ-14)'
+  reason: NFHS-6 fact sheets out 2026-05-29 but no unit-level data found 2026-10-12
+  alternatives:
+  - Wait for NFHS-6
+  impact: ''
+  supersedes: null
+  status: ACTIVE
+  tags:
+  - P2
+- decision_id: D-038
+  date: '2026-10-12'
+  kind: architecture
+  topic: who-south-asia-scales
+  decision: 'D-35: South Asia rescaling factors derived by fitting the 2,100 published WHO chart cells; reproduces all exactly;
+    CRAN WHORiskCalculator not used'
+  reason: Paper publishes coefficients and method but not numeric regional factors
+  alternatives:
+  - CRAN WHORiskCalculator simplified recalibration
+  impact: ''
+  supersedes: null
+  status: ACTIVE
+  tags:
+  - P7
+- decision_id: D-039
+  date: '2026-10-12'
+  kind: data
+  topic: socioeconomic-features
+  decision: 'OQ-05: education and wealth/income are not model features; subgroup fairness audit only'
+  reason: 'Owner decision 2026-10-12: avoid rating risk by wealth or schooling'
+  alternatives: []
+  impact: ''
+  supersedes: null
+  status: ACTIVE
+  tags:
+  - P3
+- decision_id: D-040
+  date: '2026-10-12'
+  kind: design
+  topic: heart-model-asset
+  decision: 'D-36: 3D heart from BodyParts3D (CC BY 4.0), 9 named parts, 476 KB; glossy runtime PBR, no photographic textures'
+  reason: Only licensed, downloadable model with anatomically separate parts
+  alternatives: []
+  impact: ''
+  supersedes: null
+  status: SUPERSEDED
+  tags:
+  - P9
+- decision_id: D-041
+  date: '2026-10-17'
+  kind: design
+  topic: clinical-dark-theme
+  decision: 'P12 (owner, 2026-10-17): realistic dark clinical theme — near-black tissue-tinted surfaces, warm bone-white text,
+    deep blood-red accents, fine film grain; replaces the red/white identity. Result still in neutral text, status by icon+border
+    (D-13 kept)'
+  reason: Owner asked for the whole site and theme to look realistic to match the anatomy
+  alternatives: []
+  impact: ''
+  supersedes: D-027
+  status: ACTIVE
+  tags: []
+- decision_id: D-042
+  date: '2026-10-17'
+  kind: design
+  topic: anatomy-scroll-journey
+  decision: 'P12 (owner, 2026-10-17): home scroll journey = hero video -> real skeleton -> camera dives into the chest ->
+    beating heart comes out of the ribcage -> heart problem (LAD plaque, downstream muscle darkens) -> heart opens along the
+    four-chamber plane -> 8 labelled structures on the open heart -> heart closes and shrinks into the check'
+  reason: 'Owner request: skeleton, heart comes out, heart problem, realistic dissection'
+  alternatives: []
+  impact: ''
+  supersedes: D-035
+  status: ACTIVE
+  tags: []
+- decision_id: D-043
+  date: '2026-10-17'
+  kind: design
+  topic: anatomy-assets
+  decision: 'P12: heart + skeleton built in Blender from BodyParts3D (CC BY 4.0) by tools/anatomy_model/build_anatomy.py:
+    ventricular muscle grown from the cavities, four-chamber cut halves, systole/atrial morph targets, COLOR_0 masks (fat,
+    shading, infarct). Budgets: heart <=3 MB / 220k triangles, skeleton <=2 MB / 150k triangles'
+  reason: BodyParts3D has no ventricular wall; one source keeps the heart aligned inside the chest
+  alternatives: []
+  impact: ''
+  supersedes: D-040
+  status: ACTIVE
+  tags: []
+- decision_id: D-044
+  date: '2026-10-17'
+  kind: design
+  topic: hero-video
+  decision: 'P12: home hero plays a muted, looping 8 s heartbeat video rendered in Blender from our own model (MP4 + WebM,
+    poster image, <=3 MB), paused for reduced motion; no stock footage'
+  reason: Owner wants a heart video on the homepage; own render keeps licence clean and no external URLs
+  alternatives: []
+  impact: ''
+  supersedes: null
+  status: ACTIVE
+  tags: []
+- decision_id: D-045
+  date: '2026-10-17'
+  kind: data
+  topic: use-all-records
+  decision: 'Owner 2026-10-17: no fixed record-count target. Use ALL usable labelled NFHS-5 records (Gate A count: 821,915
+    = 720,556 women + 101,359 men). Exclude only rows whose heart-disease answer is missing or ''don''t know''; never sample
+    down, duplicate or add synthetic or other-source rows'
+  reason: 'Owner: use as much data as we have; the 500k figure was a minimum preference, now replaced by an all-records rule'
+  alternatives: []
+  impact: ''
+  supersedes: D-003
+  status: ACTIVE
+  tags: []
+- decision_id: D-046
+  date: '2026-10-17'
+  kind: data
+  topic: selection-by-cv
+  decision: 'Split guard triggered (docs/05 §3): ~612 positives per 10 % split (< 1,000). Model selection and tuning use 5-fold
+    stratified CV on train+validation (80 %); the calibration split fits the calibrator only; the test split is used once.
+    Held-out states (~20 %) are marked, not removed: the geography check refits without them (D-045 keeps all rows in the
+    main model)'
+  reason: D-05 change condition met at Gate B; keeps every usable record in the main model
+  alternatives: []
+  impact: ''
+  supersedes: null
+  status: ACTIVE
+  tags: []
+- decision_id: D-047
+  date: '2026-10-18'
+  kind: architecture
+  topic: ml-assessment-contract
+  decision: 'P7: the ML model reuses the check form (RiskRequest) plus optional fields diastolic BP, random glucose, alcohol
+    (yes/no) and diagnosed hypertension (yes/no/unknown); unanswered optional fields reach the model as ''not reported'' /
+    missing. Smoking maps current -> 1, former/never -> 0. Outside-support rule: a numeric input outside the training cleaning
+    range (e.g. age > 54) withholds the ML probability; outside the 0.5-99.5 training percentiles or a rare answer combination
+    (< 20 training rows) only warns. Global SHAP uses a 5,000-row calibration-split sample (validation rows trained the final
+    model, D-046). ML What-If is a new /api/assess/scenario; the WHO What-If (/api/scenario) is unchanged'
+  reason: Model features differ from the WHO form (Gate B); docs/06 §4 min/max support would publish single respondent values,
+    so cleaning ranges and percentiles are used instead
+  alternatives: []
+  impact: ''
+  supersedes: null
+  status: ACTIVE
+  tags: []
+- decision_id: D-048
+  date: '2026-10-18'
+  kind: data
+  topic: simulated-indian-cohort
+  decision: 'Owner 2026-10-18: build a simulated cohort of 10,00,000 Indian adults (ages 30-74) with visits at years 0, 1,
+    5 and 10, time-varying risk factors, first MI/stroke, competing non-CVD death and dropout, to develop a 10-year cardiovascular
+    prediction model (P13-P16). Parameters come from published studies (ICMR-INDIAB, GATS-2, CARRS, PURE, INTERHEART, SRS
+    life tables; docs/26), not from NFHS-5. The event generator uses literature relative risks, not the WHO equations, so
+    the WHO engine is an independent comparator. Labelling: one neutral line ''Simulated cohort (10 lakh people, parameters
+    from published Indian studies)'' wherever its results appear (Model & Data, report, model card); never presented as a
+    real study, never merged with NFHS-5 records (D-045). Supersedes T-11.6'
+  reason: No public individual-level Indian follow-up cohort exists (LASI Wave 2 unreleased); a simulation study with known
+    truth is the accepted way to build and test a future-risk pipeline; presenting invented people as real data would be fabrication
+  alternatives:
+  - 'Wait for LASI Wave 2; hide the simulated origin (refused: data fabrication)'
+  impact: ''
+  supersedes: null
+  status: ACTIVE
+  tags: []
+- decision_id: D-049
+  date: '2026-10-18'
+  kind: process
+  topic: implementer-runs-cohort
+  decision: 'Owner 2026-10-18: Claude runs cohort generation, training and evaluation for P14-P15 in the Claude terminal and
+    hands over outputs; D-033 (owner runs NFHS-5 training) is unchanged for the NFHS-5 model'
+  reason: 'Owner instruction: ''The training and everything will be done by you only'''
+  alternatives: []
+  impact: ''
+  supersedes: null
+  status: ACTIVE
+  tags: []
+- decision_id: D-050
+  date: '2026-10-18'
+  kind: data
+  topic: cohort-size-sex-ratio
+  decision: 'Owner 2026-10-18: simulated cohort has at least 10,00,000 people, men:women 70:30 by default (60:40-70:30 allowed);
+    size, ratio, ages and visits are config keys in configs/cohort_simulation.yaml, never code. Validation and evaluation
+    report per-sex and sex-standardised figures. See docs/22 D-50.'
+  reason: Owner request; skewed ratio needs per-sex reporting to stay comparable with Indian targets
+  alternatives:
+  - 60:40 default; census-like 50:50
+  impact: T-13.3, T-14.1, T-14.4, T-15.5
+  supersedes: null
+  status: ACTIVE
+  tags: []
+- decision_id: D-051
+  date: '2026-10-18'
+  kind: architecture
+  topic: no-hardcoding-source-tagged-merge
+  decision: 'Owner 2026-10-18: nothing dataset-specific is hardcoded; every dataset is a config entry and all sources merge
+    into one table with a source column on every row (T-14.6); models and reports split results by source; simulated rows
+    keep the D-048 label. Amends D-045/D-048 ''never merged''. Applied: per-sex age support read from dataset_sources.yaml
+    (sex, eligible_age). See docs/22 D-51.'
+  reason: More datasets (NFHS-6, LASI, simulated cohort) will be added and merged
+  alternatives:
+  - 'Merge without tags (rejected: real and simulated people indistinguishable)'
+  impact: T-14.6, T-15.2, T-15.5, reliability checks
+  supersedes: null
+  status: ACTIVE
+  tags: []
+- decision_id: D-052
+  date: '2026-10-18'
+  kind: product
+  topic: result-shows-only-own-heart
+  decision: 'Owner 2026-10-18: the result page shows only the person''s own heart (10-year risk, heart age, factors, What-If,
+    next steps). NFHS-5 ''answers like yours'' card and its What-If leave Home (T-9.9); NFHS-5 stays on Model & Data and in
+    the report. See docs/22 D-52.'
+  reason: Owner does not want population patterns shown to the user
+  alternatives:
+  - 'Remove NFHS-5 everywhere (rejected: P2-P6 work belongs in the report)'
+  impact: T-9.8, T-9.9
+  supersedes: null
+  status: ACTIVE
+  tags: []
+- decision_id: D-053
+  date: '2026-10-18'
+  kind: data
+  topic: cohort-risk-factor-correlations
+  decision: 'Owner 2026-10-18: risk-factor correlations in the simulated cohort use option (a): moderate literature-style
+    values (e.g. BMI-SBP and BMI-glucose r about 0.2-0.3) as an explicit assumption, with sensitivity runs at weaker and stronger
+    correlations; not estimated from NFHS-5 (keeps D-048). See docs/26 section 5.3.'
+  reason: No published Indian correlation matrix exists; keeps the cohort independent of NFHS-5
+  alternatives:
+  - '(b) estimate from NFHS-5 measured values (rejected: breaks D-048, no lipids)'
+  impact: T-13.3, T-14.1, T-14.4
+  supersedes: null
+  status: ACTIVE
+  tags: []

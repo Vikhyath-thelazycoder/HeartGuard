@@ -1,0 +1,91 @@
+{
+ "schema_version": 1,
+ "mode": "local-test-first",
+ "task": "T-7.0b",
+ "result": "FAILED",
+ "impact": null,
+ "checks": [
+  {
+   "command": [
+    "/Users/vikhyathmgowda007/Developer/mini project/.venv/bin/python",
+    "-m",
+    "pytest",
+    "-q"
+   ],
+   "exit_code": 0,
+   "result": "PASSED",
+   "duration_ms": 1439,
+   "passed": 139,
+   "failed": 0,
+   "skipped": 1,
+   "diagnosis": [],
+   "kind": "test",
+   "name": "pytest",
+   "reason": "full suite: full suite requested",
+   "tests": [],
+   "at": "2026-10-11T19:17:01Z"
+  },
+  {
+   "command": [
+    "/Users/vikhyathmgowda007/Developer/mini project/.venv/bin/python",
+    "-m",
+    "mypy",
+    "."
+   ],
+   "exit_code": 1,
+   "result": "FAILED",
+   "duration_ms": 235,
+   "passed": 0,
+   "failed": 2,
+   "skipped": 0,
+   "diagnosis": [
+    "tools/who_cvd/derive_south_asia_scales.py:23: error: Library stubs not installed for \"scipy.optimize\"  [import-untyped]",
+    "tools/who_cvd/derive_south_asia_scales.py:68: error: Returning Any from function declared to return \"ndarray[tuple[Any, ...], dtype[Any]]\"  [no-any-return]"
+   ],
+   "kind": "typecheck",
+   "name": "mypy",
+   "reason": "typecheck check for the project",
+   "tests": [],
+   "at": "2026-10-11T19:17:01Z"
+  },
+  {
+   "command": [
+    "/Users/vikhyathmgowda007/Developer/mini project/.venv/bin/python",
+    "-m",
+    "ruff",
+    "check",
+    "."
+   ],
+   "exit_code": 0,
+   "result": "PASSED",
+   "duration_ms": 44,
+   "diagnosis": [],
+   "kind": "lint",
+   "name": "ruff",
+   "reason": "lint check for the project",
+   "tests": [],
+   "at": "2026-10-11T19:17:01Z"
+  },
+  {
+   "command": [
+    "/Users/vikhyathmgowda007/Developer/mini project/.venv/bin/python",
+    "-m",
+    "compileall",
+    "-q",
+    "-x",
+    "(^|/)(\\.|node_modules|venv)",
+    "."
+   ],
+   "exit_code": 0,
+   "result": "PASSED",
+   "duration_ms": 135,
+   "diagnosis": [],
+   "kind": "build",
+   "name": "compileall",
+   "reason": "build check for the project",
+   "tests": [],
+   "at": "2026-10-11T19:17:02Z"
+  }
+ ],
+ "at": "2026-10-11T19:17:02Z"
+}

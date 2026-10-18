@@ -1,0 +1,205 @@
+"""Local HTTP API for the website (T-7.6, docs/03, docs/11).
+
+Thin layer: validation, routing and safety headers only; logic lives in services.
+Binds to 127.0.0.1 (configs/app_config.yaml), accepts only allow-listed origins,
+rejects bodies over the configured size and never logs request bodies or values.
+"""
+
+from __future__ import annotations
+
+import json
+from datetime import date
+from pathlib import Path
+from typing import Any
+
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, JSONResponse, Response
+from fastapi.staticfiles import StaticFiles
+from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
+
+from heartwise import __version__
+from heartwise.config import Settings
+from heartwise.config.datasets import load_feature_schema
+from heartwise.contracts.assessment import (
+    AssessmentResponse,
+    MlScenarioRequest,
+    MlScenarioResponse,
+)
+from heartwise.errors import DataValidationError, HeartwiseError, ScenarioValidationError
+from heartwise.guidance.references import load_guidance, stale_references
+from heartwise.guidance.safety import emergency_message, load_safety_config
+from heartwise.risk.who_cvd import WhoCvdEngine, load_who_cvd_config
+from heartwise.services.assessment_service import AssessmentService
+from heartwise.services.reports import ReportService
+from heartwise.services.risk_service import (
+    RiskRequest,
+    RiskResponse,
+    RiskService,
+    ScenarioRequest,
+    ScenarioResponse,
+)
+
+FRONTEND_DIST = Path("frontend") / "dist"
+SECURITY_HEADERS = {
+    "Content-Security-Policy": (
+        "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; "
+        "img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; "
+        "worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+    ),
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "no-referrer",
+    "Cross-Origin-Opener-Policy": "same-origin",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+}
+
+
+class _BodyLimit(BaseHTTPMiddleware):
+    """Reject request bodies above ``max_bytes`` before they are parsed."""
+
+    def __init__(self, app: Any, max_bytes: int) -> None:
+        super().__init__(app)
+        self.max_bytes = max_bytes
+
+    async def dispatch(self, request: Request, call_next: RequestResponseEndpoint) -> Response:
+        declared = request.headers.get("content-length")
+        if declared is not None and (not declared.isdigit() or int(declared) > self.max_bytes):
+            return JSONResponse({"error": "request_too_large"}, status_code=413)
+        if request.method in {"POST", "PUT", "PATCH"} and declared is None:
+            body = await request.body()
+            if len(body) > self.max_bytes:
+                return JSONResponse({"error": "request_too_large"}, status_code=413)
+        response = await call_next(request)
+        for name, value in SECURITY_HEADERS.items():
+            response.headers.setdefault(name, value)
+        return response
+
+
+def create_app(settings: Settings) -> FastAPI:
+    """Build the API around one validated settings object."""
+    safety = load_safety_config(settings)
+    guidance = load_guidance(settings)
+    engine = WhoCvdEngine(load_who_cvd_config(settings))
+    number = settings.app.locale.emergency_number
+    risk_service = RiskService(engine, safety, number)
+    reports = ReportService(settings, engine)
+    assessment = AssessmentService(settings, load_feature_schema(settings))
+    unavailable = {
+        "state": "model_unavailable",
+        "message": (
+            "The Indian-data model is not available yet, so no survey-based estimate is shown."
+        ),
+    }
+
+    app = FastAPI(title="HEARTWISE", version=__version__, docs_url=None, redoc_url=None)
+    app.add_middleware(_BodyLimit, max_bytes=settings.app.api.max_body_bytes)
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=list(settings.app.api.cors_allow_origins),
+        allow_methods=["GET", "POST"],
+        allow_headers=["Content-Type"],
+    )
+
+    @app.exception_handler(RequestValidationError)
+    async def _invalid(_request: Request, exc: RequestValidationError) -> JSONResponse:
+        # Field names and rules only — never echo the submitted values.
+        errors = [
+            {"field": ".".join(str(p) for p in e["loc"][1:]) or "body", "message": e["msg"]}
+            for e in exc.errors()
+        ]
+        return JSONResponse({"error": "invalid_input", "fields": errors}, status_code=422)
+
+    @app.exception_handler(ScenarioValidationError)
+    async def _scenario(_request: Request, exc: ScenarioValidationError) -> JSONResponse:
+        return JSONResponse({"error": "invalid_scenario", "message": str(exc)}, status_code=422)
+
+    @app.exception_handler(DataValidationError)
+    async def _bad_values(_request: Request, exc: DataValidationError) -> JSONResponse:
+        return JSONResponse({"error": "invalid_input", "message": str(exc)}, status_code=422)
+
+    @app.exception_handler(HeartwiseError)
+    async def _failure(_request: Request, exc: HeartwiseError) -> JSONResponse:
+        return JSONResponse(
+            {"error": "estimate_failed", "type": type(exc).__name__}, status_code=500
+        )
+
+    @app.get("/api/health")
+    def health() -> dict[str, object]:
+        return {
+            "status": "ok",
+            "version": __version__,
+            "risk_engine": "who_2019_south_asia",
+            "ml_model": assessment.version() or "unavailable",
+        }
+
+    @app.get("/api/schema")
+    def schema() -> dict[str, object]:
+        return {
+            "risk_request": RiskRequest.model_json_schema(),
+            "demo_profiles": [p.model_dump() for p in settings.app.demo_profiles],
+            "emergency_number": number,
+            "units": {"cholesterol": "mg/dL", "blood_pressure": "mmHg"},
+        }
+
+    @app.post("/api/risk")
+    def risk(request: RiskRequest) -> RiskResponse:
+        return risk_service.assess(request)
+
+    @app.post("/api/scenario")
+    def scenario(request: ScenarioRequest) -> ScenarioResponse:
+        return risk_service.scenario(request)
+
+    @app.post("/api/assess", response_model=None)
+    def assess(request: RiskRequest) -> AssessmentResponse | JSONResponse:
+        # Fail closed: without an active, hash-verified model there is never a number.
+        if assessment.version() is None:
+            return JSONResponse(unavailable, status_code=503)
+        return assessment.assess(request)
+
+    @app.post("/api/assess/scenario", response_model=None)
+    def assess_scenario(request: MlScenarioRequest) -> MlScenarioResponse | JSONResponse:
+        if assessment.version() is None:
+            return JSONResponse(unavailable, status_code=503)
+        return assessment.scenario(request)
+
+    @app.get("/api/guidance")
+    def guidance_route() -> dict[str, object]:
+        refs = {ref.ref_id: ref.model_dump() for ref in guidance.references}
+        return {
+            "emergency": {
+                "title": safety.emergency.title,
+                "message": emergency_message(safety, number),
+                "number": number,
+                "source": refs[safety.emergency.source_ref],
+            },
+            "topics": [
+                {**topic.model_dump(), "sources": [refs[r] for r in topic.references]}
+                for topic in guidance.topics
+            ],
+            "disclaimers": safety.disclaimers.model_dump(),
+            "stale_references": [r.ref_id for r in stale_references(guidance, date.today())],
+        }
+
+    @app.get("/api/reports/{name}")
+    def report(name: str) -> JSONResponse:
+        payload = reports.get(name)
+        if payload is None:
+            return JSONResponse({"state": "not_available", "report": name}, status_code=404)
+        return JSONResponse(payload)
+
+    dist = settings.project_root / FRONTEND_DIST
+    if (dist / "index.html").is_file():
+
+        @app.get("/model", include_in_schema=False)
+        def model_page() -> FileResponse:
+            return FileResponse(dist / "model.html")
+
+        app.mount("/", StaticFiles(directory=dist, html=True), name="site")
+
+    return app
+
+
+def dump_openapi(settings: Settings) -> str:
+    """OpenAPI document as JSON (for docs and tests)."""
+    return json.dumps(create_app(settings).openapi(), indent=2)

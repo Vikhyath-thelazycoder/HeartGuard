@@ -1,0 +1,298 @@
+{
+ "retrieved": "2026-10-18",
+ "note": "India rows only, ages 30-84 (hypertension file ends at 75-79), extracted by script from the NCD-RisC public CSVs (no manual typing). Values are modelled national estimates (posterior means); uncertainty intervals are in the source files.",
+ "cholesterol": {
+  "source": "NCD Risk Factor Collaboration. Repositioning of the global epicentre of non-optimal cholesterol. Nature 2020;582:73-77",
+  "url": "https://www.ncdrisc.org/downloads/chol/NCD_RisC_Nature_2020_Cholesterol_age_specific_countries.csv",
+  "file_sha256": "c7a7e5caff8a9e0356d21e98453e41111f3f54d9bbc359bfbaa05314bf80cc97",
+  "year": 2018,
+  "unit": "mmol/L",
+  "values": {
+   "men": {
+    "30-34": {
+     "tc": 4.176,
+     "hdl": 0.941,
+     "non_hdl": 3.257
+    },
+    "35-39": {
+     "tc": 4.295,
+     "hdl": 0.944,
+     "non_hdl": 3.368
+    },
+    "40-44": {
+     "tc": 4.375,
+     "hdl": 0.946,
+     "non_hdl": 3.437
+    },
+    "45-49": {
+     "tc": 4.412,
+     "hdl": 0.949,
+     "non_hdl": 3.464
+    },
+    "50-54": {
+     "tc": 4.409,
+     "hdl": 0.954,
+     "non_hdl": 3.451
+    },
+    "55-59": {
+     "tc": 4.378,
+     "hdl": 0.959,
+     "non_hdl": 3.409
+    },
+    "60-64": {
+     "tc": 4.331,
+     "hdl": 0.964,
+     "non_hdl": 3.349
+    },
+    "65-69": {
+     "tc": 4.279,
+     "hdl": 0.969,
+     "non_hdl": 3.281
+    },
+    "70-74": {
+     "tc": 4.225,
+     "hdl": 0.972,
+     "non_hdl": 3.216
+    },
+    "75-79": {
+     "tc": 4.175,
+     "hdl": 0.975,
+     "non_hdl": 3.161
+    },
+    "80-84": {
+     "tc": 4.134,
+     "hdl": 0.976,
+     "non_hdl": 3.128
+    }
+   },
+   "women": {
+    "30-34": {
+     "tc": 4.069,
+     "hdl": 1.045,
+     "non_hdl": 3.005
+    },
+    "35-39": {
+     "tc": 4.191,
+     "hdl": 1.041,
+     "non_hdl": 3.117
+    },
+    "40-44": {
+     "tc": 4.308,
+     "hdl": 1.038,
+     "non_hdl": 3.228
+    },
+    "45-49": {
+     "tc": 4.428,
+     "hdl": 1.039,
+     "non_hdl": 3.347
+    },
+    "50-54": {
+     "tc": 4.541,
+     "hdl": 1.043,
+     "non_hdl": 3.461
+    },
+    "55-59": {
+     "tc": 4.617,
+     "hdl": 1.049,
+     "non_hdl": 3.532
+    },
+    "60-64": {
+     "tc": 4.628,
+     "hdl": 1.054,
+     "non_hdl": 3.521
+    },
+    "65-69": {
+     "tc": 4.584,
+     "hdl": 1.057,
+     "non_hdl": 3.441
+    },
+    "70-74": {
+     "tc": 4.531,
+     "hdl": 1.06,
+     "non_hdl": 3.353
+    },
+    "75-79": {
+     "tc": 4.516,
+     "hdl": 1.065,
+     "non_hdl": 3.318
+    },
+    "80-84": {
+     "tc": 4.586,
+     "hdl": 1.073,
+     "non_hdl": 3.4
+    }
+   }
+  }
+ },
+ "systolic_bp": {
+  "source": "NCD Risk Factor Collaboration. Worldwide trends in blood pressure from 1975 to 2015. Lancet 2017;389:37-55",
+  "url": "https://ncdrisc.org/downloads/bp/NCD-RisC_Lancet_2017_{Men,Women}_Agespecific_Mean_SBP_by_Country.csv",
+  "file_sha256": {
+   "men": "02c09c8be20e9062539ef6f87917d88e3627f8aa1e5812a1672b680b4f1670c7",
+   "women": "2ec4307fe9d8e15dcb5cc3422b156521e7158910165e64787d850120e676b200"
+  },
+  "year": 2015,
+  "unit": "mmHg",
+  "values": {
+   "men": {
+    "30-34": 123.2,
+    "35-39": 124.2,
+    "40-44": 125.5,
+    "45-49": 127.6,
+    "50-54": 130.4,
+    "55-59": 133.3,
+    "60-64": 135.8,
+    "65-69": 137.8,
+    "70-74": 139.2,
+    "75-79": 140.2,
+    "80-84": 140.8
+   },
+   "women": {
+    "30-34": 117.2,
+    "35-39": 119.8,
+    "40-44": 122.9,
+    "45-49": 126.6,
+    "50-54": 130.5,
+    "55-59": 134.2,
+    "60-64": 137.3,
+    "65-69": 139.7,
+    "70-74": 141.4,
+    "75-79": 142.5,
+    "80-84": 143.2
+   }
+  }
+ },
+ "hypertension_cascade": {
+  "source": "NCD Risk Factor Collaboration. Worldwide trends in hypertension prevalence and progress in treatment and control from 1990 to 2019. Lancet 2021;398:957-80",
+  "url": "https://ncdrisc.org/downloads/hypertension/NCD-RisC_Lancet_2021_Hypertension_age_specific_estimates_by_country.csv",
+  "file_sha256": "28e4487bb0337663fc909cb7acce3d043b793d65feb0496e770c2a025edf74ea",
+  "year": 2019,
+  "definition": "hypertension = SBP>=140 or DBP>=90 or on medication; diagnosed/treated/controlled are proportions of all hypertension",
+  "values": {
+   "men": {
+    "30-34": {
+     "prevalence": 0.191,
+     "diagnosed": 0.126,
+     "treated": 0.076,
+     "controlled": 0.042
+    },
+    "35-39": {
+     "prevalence": 0.219,
+     "diagnosed": 0.163,
+     "treated": 0.106,
+     "controlled": 0.054
+    },
+    "40-44": {
+     "prevalence": 0.256,
+     "diagnosed": 0.21,
+     "treated": 0.145,
+     "controlled": 0.07
+    },
+    "45-49": {
+     "prevalence": 0.299,
+     "diagnosed": 0.263,
+     "treated": 0.194,
+     "controlled": 0.089
+    },
+    "50-54": {
+     "prevalence": 0.345,
+     "diagnosed": 0.318,
+     "treated": 0.247,
+     "controlled": 0.111
+    },
+    "55-59": {
+     "prevalence": 0.392,
+     "diagnosed": 0.37,
+     "treated": 0.3,
+     "controlled": 0.132
+    },
+    "60-64": {
+     "prevalence": 0.435,
+     "diagnosed": 0.416,
+     "treated": 0.347,
+     "controlled": 0.151
+    },
+    "65-69": {
+     "prevalence": 0.474,
+     "diagnosed": 0.454,
+     "treated": 0.386,
+     "controlled": 0.167
+    },
+    "70-74": {
+     "prevalence": 0.508,
+     "diagnosed": 0.485,
+     "treated": 0.416,
+     "controlled": 0.182
+    },
+    "75-79": {
+     "prevalence": 0.535,
+     "diagnosed": 0.509,
+     "treated": 0.436,
+     "controlled": 0.196
+    }
+   },
+   "women": {
+    "30-34": {
+     "prevalence": 0.113,
+     "diagnosed": 0.205,
+     "treated": 0.136,
+     "controlled": 0.105
+    },
+    "35-39": {
+     "prevalence": 0.161,
+     "diagnosed": 0.266,
+     "treated": 0.188,
+     "controlled": 0.123
+    },
+    "40-44": {
+     "prevalence": 0.22,
+     "diagnosed": 0.323,
+     "treated": 0.243,
+     "controlled": 0.147
+    },
+    "45-49": {
+     "prevalence": 0.287,
+     "diagnosed": 0.374,
+     "treated": 0.298,
+     "controlled": 0.172
+    },
+    "50-54": {
+     "prevalence": 0.355,
+     "diagnosed": 0.417,
+     "treated": 0.349,
+     "controlled": 0.194
+    },
+    "55-59": {
+     "prevalence": 0.418,
+     "diagnosed": 0.452,
+     "treated": 0.391,
+     "controlled": 0.208
+    },
+    "60-64": {
+     "prevalence": 0.472,
+     "diagnosed": 0.479,
+     "treated": 0.424,
+     "controlled": 0.213
+    },
+    "65-69": {
+     "prevalence": 0.522,
+     "diagnosed": 0.502,
+     "treated": 0.449,
+     "controlled": 0.212
+    },
+    "70-74": {
+     "prevalence": 0.574,
+     "diagnosed": 0.524,
+     "treated": 0.468,
+     "controlled": 0.213
+    },
+    "75-79": {
+     "prevalence": 0.63,
+     "diagnosed": 0.548,
+     "treated": 0.485,
+     "controlled": 0.22
+    }
+   }
+  }
+ }
+}

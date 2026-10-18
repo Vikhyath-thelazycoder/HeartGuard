@@ -1,0 +1,32 @@
+schema_version: 1
+project:
+  name: mini project
+  project_id: db19225e49b244e3
+  created: '2026-10-11T15:40:42+00:00'
+  stage: new
+stack: []
+plan:
+  path: docs/16_IMPLEMENTATION_PLAN.md
+  current_phase: P10
+answers:
+  product-goal: 'Users: students demonstrating, faculty evaluating methodology, developers, researchers, and users exploring
+    a clearly labelled educational prototype (not a clinical tool). First release outcome: a reproducible, explainable, data-quality-aware
+    heart-disease-related outcome assessment prototype (Streamlit) with documented dataset governance, leakage-resistant training,
+    calibration assessment, input-reliability checks, SHAP explanations and constrained What-If analysis. Source: HEARTWISE
+    master spec §1.5, §2.'
+  frontend: 'Web only: Vite + Three.js + GSAP ScrollTrigger + Lenis website (D-25, docs/03, docs/09)'
+  backend: Python 3.11 + FastAPI/Uvicorn local API over the heartwise package (D-20, D-25)
+  deployment: Local only on the reference Mac; API bound to 127.0.0.1, no cloud hosting in v1 (docs/19 §4)
+verification:
+  mode: local-test-first
+  browser_visual_verification: disabled
+  chrome_devtools: disabled
+  screenshot_verification: disabled
+  last: &id001
+    task: P9
+    result: VERIFIED
+    evidence: all tasks verified 2026-10-18 (owner attestation)
+    at: '2026-10-18T06:53:05+00:00'
+  last_task: *id001
+updated: '2026-10-18T06:53:05+00:00'
+pending_questions: []

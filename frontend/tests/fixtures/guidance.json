@@ -1,0 +1,172 @@
+{
+ "emergency": {
+  "title": "Emergency",
+  "message": "Chest pain or discomfort, pain spreading to the arms, jaw or back, shortness of breath, a cold sweat, nausea or light-headedness? Call 112 now or go to the nearest hospital emergency department. Do not use this tool to decide whether to get help.",
+  "number": "112",
+  "source": {
+   "ref_id": "who_cvd_factsheet",
+   "organisation": "World Health Organization",
+   "title": "Cardiovascular diseases (CVDs) — fact sheet",
+   "url": "https://www.who.int/news-room/fact-sheets/detail/cardiovascular-diseases-(cvds)",
+   "publication_or_review_date": "2025-07-31",
+   "last_checked": "2026-10-12",
+   "topic": "warning_signs",
+   "intended_use": "Heart-attack and stroke warning signs; main behavioural risk factors.",
+   "limitations": "Global fact sheet, not India-specific."
+  }
+ },
+ "topics": [
+  {
+   "topic_id": "warning_signs",
+   "title": "Know the warning signs",
+   "summary": "Pain or discomfort in the centre of the chest, or in the arms, left shoulder, elbows, jaw or back; difficulty breathing; nausea; feeling light-headed; a cold sweat. Sudden weakness or numbness on one side, trouble speaking, seeing or walking can be a stroke. Get medical help immediately.",
+   "references": [
+    "who_cvd_factsheet"
+   ],
+   "sources": [
+    {
+     "ref_id": "who_cvd_factsheet",
+     "organisation": "World Health Organization",
+     "title": "Cardiovascular diseases (CVDs) — fact sheet",
+     "url": "https://www.who.int/news-room/fact-sheets/detail/cardiovascular-diseases-(cvds)",
+     "publication_or_review_date": "2025-07-31",
+     "last_checked": "2026-10-12",
+     "topic": "warning_signs",
+     "intended_use": "Heart-attack and stroke warning signs; main behavioural risk factors.",
+     "limitations": "Global fact sheet, not India-specific."
+    }
+   ]
+  },
+  {
+   "topic_id": "physical_activity",
+   "title": "Move more",
+   "summary": "WHO recommends that adults do at least 150 minutes of moderate-intensity physical activity every week, such as brisk walking, and sit less.",
+   "references": [
+    "who_physical_activity_factsheet"
+   ],
+   "sources": [
+    {
+     "ref_id": "who_physical_activity_factsheet",
+     "organisation": "World Health Organization",
+     "title": "Physical activity — fact sheet",
+     "url": "https://www.who.int/news-room/fact-sheets/detail/physical-activity",
+     "publication_or_review_date": "2024-06-26",
+     "last_checked": "2026-10-12",
+     "topic": "physical_activity",
+     "intended_use": "Weekly activity recommendation for adults.",
+     "limitations": "Full detail is in the linked WHO guidelines."
+    }
+   ]
+  },
+  {
+   "topic_id": "tobacco",
+   "title": "Quit tobacco in every form",
+   "summary": "Cigarettes, bidis, gutka, khaini and other smokeless tobacco all harm the heart; there is no safe level of tobacco. Support more than doubles the chance of quitting: the free national quit line is 1800 11 2356.",
+   "references": [
+    "who_tobacco_factsheet",
+    "ntcp_quitline"
+   ],
+   "sources": [
+    {
+     "ref_id": "who_tobacco_factsheet",
+     "organisation": "World Health Organization",
+     "title": "Tobacco and nicotine — fact sheet",
+     "url": "https://www.who.int/news-room/fact-sheets/detail/tobacco",
+     "publication_or_review_date": "2026-06-26",
+     "last_checked": "2026-10-12",
+     "topic": "tobacco",
+     "intended_use": "All forms of tobacco, including smokeless, are harmful; support improves quitting.",
+     "limitations": "Does not list national quit lines."
+    },
+    {
+     "ref_id": "ntcp_quitline",
+     "organisation": "National Tobacco Control Programme, MoHFW, Government of India",
+     "title": "National Tobacco Control Programme — home page (quit line)",
+     "url": "https://ntcp.mohfw.gov.in/",
+     "publication_or_review_date": "not stated",
+     "last_checked": "2026-10-12",
+     "topic": "tobacco",
+     "intended_use": "Free national quit line 1800 11 2356 and mCessation missed-call number 011 22901701.",
+     "limitations": "Service details may change; check the page."
+    }
+   ]
+  },
+  {
+   "topic_id": "know_your_numbers",
+   "title": "Know your numbers",
+   "summary": "High blood pressure usually has no symptoms; the only way to know is to have it measured. Ask a health worker to check your blood pressure, blood sugar and cholesterol regularly.",
+   "references": [
+    "who_hypertension_factsheet"
+   ],
+   "sources": [
+    {
+     "ref_id": "who_hypertension_factsheet",
+     "organisation": "World Health Organization",
+     "title": "Hypertension — fact sheet",
+     "url": "https://www.who.int/news-room/fact-sheets/detail/hypertension",
+     "publication_or_review_date": "2025-09-25",
+     "last_checked": "2026-10-12",
+     "topic": "know_your_numbers",
+     "intended_use": "Why blood pressure must be measured and general prevention habits.",
+     "limitations": "General information; diagnosis and treatment are for a health professional."
+    }
+   ]
+  },
+  {
+   "topic_id": "diet",
+   "title": "Eat for your heart",
+   "summary": "Keep salt below 5 grams a day (about one teaspoon), eat at least 400 grams of fruit and vegetables a day, and limit fried foods, saturated fat and added sugar.",
+   "references": [
+    "who_healthy_diet_factsheet"
+   ],
+   "sources": [
+    {
+     "ref_id": "who_healthy_diet_factsheet",
+     "organisation": "World Health Organization",
+     "title": "Healthy diet — fact sheet",
+     "url": "https://www.who.int/news-room/fact-sheets/detail/healthy-diet",
+     "publication_or_review_date": "2026-01-26",
+     "last_checked": "2026-10-12",
+     "topic": "diet",
+     "intended_use": "Salt, fruit and vegetables, fats and sugars for adults.",
+     "limitations": "Global guidance; not tailored to individual conditions."
+    }
+   ]
+  },
+  {
+   "topic_id": "alcohol",
+   "title": "Less alcohol is better",
+   "summary": "No amount of alcohol is risk-free, and drinking is linked with heart disease. Drinking less, or not at all, is better for the heart.",
+   "references": [
+    "who_alcohol_factsheet"
+   ],
+   "sources": [
+    {
+     "ref_id": "who_alcohol_factsheet",
+     "organisation": "World Health Organization",
+     "title": "Alcohol — fact sheet",
+     "url": "https://www.who.int/news-room/fact-sheets/detail/alcohol",
+     "publication_or_review_date": "2024-06-28",
+     "last_checked": "2026-10-12",
+     "topic": "alcohol",
+     "intended_use": "No level of alcohol is risk-free; links with heart disease.",
+     "limitations": "Global fact sheet."
+    }
+   ]
+  }
+ ],
+ "disclaimers": {
+  "site": "Educational prototype — not a medical device and not a diagnosis.",
+  "estimate": "This is an estimate for people with values like yours, not a diagnosis or a certainty.",
+  "medicine": "Only a doctor can decide whether you need any medicine.",
+  "privacy": "Your answers stay on this computer and are not saved.",
+  "what_if": [
+   "These are model estimates, not a guarantee of what will happen.",
+   "Real change depends on many things the model does not include.",
+   "The model was built from groups of people, so it cannot predict one person exactly.",
+   "Some changes (like lowering blood pressure or cholesterol) may need a doctor's help.",
+   "Changing or starting any medicine is only for a doctor to decide."
+  ]
+ },
+ "stale_references": []
+}

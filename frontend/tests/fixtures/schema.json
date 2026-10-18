@@ -1,0 +1,215 @@
+{
+  "risk_request": {
+    "additionalProperties": false,
+    "description": "Answers from the check form.",
+    "properties": {
+      "age": {
+        "description": "Age in years",
+        "maximum": 110,
+        "minimum": 18,
+        "title": "Age",
+        "type": "integer"
+      },
+      "sex": {
+        "enum": [
+          "male",
+          "female"
+        ],
+        "title": "Sex",
+        "type": "string"
+      },
+      "smoking": {
+        "enum": [
+          "current",
+          "former",
+          "never"
+        ],
+        "title": "Smoking",
+        "type": "string"
+      },
+      "sbp": {
+        "description": "Systolic blood pressure (top number), mmHg",
+        "maximum": 270,
+        "minimum": 70,
+        "title": "Sbp",
+        "type": "number"
+      },
+      "cholesterol_mg_dl": {
+        "anyOf": [
+          {
+            "maximum": 500,
+            "minimum": 70,
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Total cholesterol, mg/dL",
+        "title": "Cholesterol Mg Dl"
+      },
+      "diabetes": {
+        "default": "unknown",
+        "enum": [
+          "yes",
+          "no",
+          "unknown"
+        ],
+        "title": "Diabetes",
+        "type": "string"
+      },
+      "height_cm": {
+        "anyOf": [
+          {
+            "maximum": 230,
+            "minimum": 100,
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Height Cm"
+      },
+      "weight_kg": {
+        "anyOf": [
+          {
+            "maximum": 250,
+            "minimum": 25,
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Weight Kg"
+      },
+      "smokeless_tobacco": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Smokeless Tobacco"
+      },
+      "dbp": {
+        "anyOf": [
+          {
+            "maximum": 150,
+            "minimum": 40,
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Diastolic blood pressure (bottom number), mmHg",
+        "title": "Dbp"
+      },
+      "glucose_mg_dl": {
+        "anyOf": [
+          {
+            "maximum": 499,
+            "minimum": 40,
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Random (non-fasting) blood glucose, mg/dL",
+        "title": "Glucose Mg Dl"
+      },
+      "alcohol": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Alcohol"
+      },
+      "hypertension": {
+        "default": "unknown",
+        "enum": [
+          "yes",
+          "no",
+          "unknown"
+        ],
+        "title": "Hypertension",
+        "type": "string"
+      }
+    },
+    "required": [
+      "age",
+      "sex",
+      "smoking",
+      "sbp"
+    ],
+    "title": "RiskRequest",
+    "type": "object"
+  },
+  "demo_profiles": [
+    {
+      "name": "Ravi",
+      "description": "57, smokes, high blood pressure",
+      "values": {
+        "age": 57,
+        "sex": "male",
+        "smoking": "current",
+        "sbp": 152,
+        "cholesterol_mg_dl": 248,
+        "diabetes": "no",
+        "height_cm": 170,
+        "weight_kg": 82,
+        "smokeless_tobacco": false
+      }
+    },
+    {
+      "name": "Meena",
+      "description": "47, has diabetes, cholesterol not known",
+      "values": {
+        "age": 47,
+        "sex": "female",
+        "smoking": "never",
+        "sbp": 134,
+        "diabetes": "yes",
+        "height_cm": 156,
+        "weight_kg": 64,
+        "smokeless_tobacco": false
+      }
+    },
+    {
+      "name": "Arjun",
+      "description": "32, uses gutka (too young for the 10-year model)",
+      "values": {
+        "age": 32,
+        "sex": "male",
+        "smoking": "never",
+        "sbp": 124,
+        "cholesterol_mg_dl": 182,
+        "diabetes": "no",
+        "height_cm": 175,
+        "weight_kg": 71,
+        "smokeless_tobacco": true
+      }
+    }
+  ],
+  "emergency_number": "112",
+  "units": {
+    "cholesterol": "mg/dL",
+    "blood_pressure": "mmHg"
+  }
+}

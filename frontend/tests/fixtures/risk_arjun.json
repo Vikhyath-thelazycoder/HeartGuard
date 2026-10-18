@@ -1,0 +1,46 @@
+{
+ "request": {
+  "age": 32,
+  "sex": "male",
+  "smoking": "never",
+  "sbp": 124,
+  "cholesterol_mg_dl": 182,
+  "diabetes": "no",
+  "height_cm": 175,
+  "weight_kg": 71,
+  "smokeless_tobacco": true
+ },
+ "response": {
+  "result": {
+   "applicable": false,
+   "region": "south_asia",
+   "model": "laboratory",
+   "ten_year_risk": null,
+   "risk_percent": null,
+   "risk_band": null,
+   "outcome_risks": null,
+   "contributions": null,
+   "notes": [
+    "age_outside_model_range"
+   ]
+  },
+  "heart_age": {
+   "years": null,
+   "bound": "not_applicable",
+   "reference_status": "confirmed"
+  },
+  "age": 32,
+  "factors": [],
+  "messages": [
+   "The WHO risk model applies to adults aged 40 to 74, so no 10-year estimate is shown for this age.",
+   "Smokeless tobacco (gutka, khaini and others) also harms the heart, but the WHO model only counts smoking, so it is not included in this number."
+  ],
+  "checkup": {
+   "level": "lower",
+   "text": "Regular check-ups are a good idea for everyone. A lower estimate does not mean your heart is healthy."
+  },
+  "estimate_disclaimer": "This is an estimate for people with values like yours, not a diagnosis or a certainty.",
+  "medicine_disclaimer": "Only a doctor can decide whether you need any medicine.",
+  "emergency": "Chest pain or discomfort, pain spreading to the arms, jaw or back, shortness of breath, a cold sweat, nausea or light-headedness? Call 112 now or go to the nearest hospital emergency department. Do not use this tool to decide whether to get help."
+ }
+}

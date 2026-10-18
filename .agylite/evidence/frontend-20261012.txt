@@ -1,0 +1,13 @@
+# Frontend verification 2026-10-11T20:04:13Z
+
+ Test Files  8 passed (8)
+      Tests  69 passed (69)
+   Start at  01:34:13
+   Duration  543ms (transform 154ms, setup 0ms, import 280ms, tests 168ms, environment 2.44s)
+
+dist/assets/main-CHucS5K1.js                                152.31 kB │ gzip:  57.76 kB
+dist/assets/model-CbR4MuGc.js                               169.95 kB │ gzip:  59.81 kB
+dist/assets/heartScene-Ba_LmE5Y.js                          592.21 kB │ gzip: 151.59 kB
+✓ built in 687ms
+BUNDLE-CHECK-OK: no external resources in dist/
+found 0 vulnerabilities

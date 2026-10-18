@@ -1,0 +1,99 @@
+{
+ "request": {
+  "base": {
+   "age": 57,
+   "sex": "male",
+   "smoking": "current",
+   "sbp": 152,
+   "cholesterol_mg_dl": 248,
+   "diabetes": "no",
+   "height_cm": 170,
+   "weight_kg": 82,
+   "smokeless_tobacco": false
+  },
+  "changes": {
+   "smoking": "former",
+   "sbp": 130
+  }
+ },
+ "response": {
+  "comparison": {
+   "changed": [
+    "sbp",
+    "smoker"
+   ],
+   "before": {
+    "applicable": true,
+    "region": "south_asia",
+    "model": "laboratory",
+    "ten_year_risk": 0.14846947831282842,
+    "risk_percent": 15,
+    "risk_band": "10% to <20%",
+    "outcome_risks": {
+     "mi": 0.10838751868849927,
+     "stroke": 0.04495446224055921
+    },
+    "contributions": {
+     "mi": {
+      "cholesterol": 0.42469825291854146,
+      "sbp": 0.36965970000000004,
+      "diabetes": 0.0,
+      "smoking": 0.6185744
+     },
+     "stroke": {
+      "cholesterol": 0.04429736785104733,
+      "sbp": 0.6346890000000001,
+      "diabetes": 0.0,
+      "smoking": 0.54329
+     }
+    },
+    "notes": []
+   },
+   "after": {
+    "applicable": true,
+    "region": "south_asia",
+    "model": "laboratory",
+    "ten_year_risk": 0.07127194975941664,
+    "risk_percent": 7,
+    "risk_band": "5% to <10%",
+    "outcome_risks": {
+     "mi": 0.04730277787809378,
+     "stroke": 0.025159275501966172
+    },
+    "contributions": {
+     "mi": {
+      "cholesterol": 0.42469825291854146,
+      "sbp": 0.0684555,
+      "diabetes": 0.0,
+      "smoking": 0.0
+     },
+     "stroke": {
+      "cholesterol": 0.04429736785104733,
+      "sbp": 0.117535,
+      "diabetes": 0.0,
+      "smoking": 0.0
+     }
+    },
+    "notes": []
+   },
+   "delta_percentage_points": -7.719752855341177,
+   "heart_age_before": {
+    "years": 73.91643524169922,
+    "bound": "exact",
+    "reference_status": "confirmed"
+   },
+   "heart_age_after": {
+    "years": 61.954994201660156,
+    "bound": "exact",
+    "reference_status": "confirmed"
+   }
+  },
+  "disclaimers": [
+   "These are model estimates, not a guarantee of what will happen.",
+   "Real change depends on many things the model does not include.",
+   "The model was built from groups of people, so it cannot predict one person exactly.",
+   "Some changes (like lowering blood pressure or cholesterol) may need a doctor's help.",
+   "Changing or starting any medicine is only for a doctor to decide."
+  ]
+ }
+}

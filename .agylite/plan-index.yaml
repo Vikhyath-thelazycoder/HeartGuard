@@ -1,0 +1,679 @@
+schema_version: 1
+plan_path: docs/16_IMPLEMENTATION_PLAN.md
+plan_sha256: 1f792d6a5e46cf47231643640f7cdbced2672d52426efca4410520872b9edf48
+plan_size: 70051
+plan_mtime_ns: 1792306397588828996
+built: '2026-10-18T06:53:17+00:00'
+current_phase: P10
+phases:
+- phase_id: P0
+  phase_name: Project definition and documentation
+  status: VERIFIED
+  objective: Establish the project definition, dataset strategy, architecture and plan as a consistent documentation package;
+    stop for owner review.
+  active_tasks: []
+  tasks:
+  - id: T-0.1
+    title: Initialise AgyLite project state and route request
+    status: VERIFIED
+  - id: T-0.2
+    title: Dataset research and recommendation (02)
+    status: VERIFIED
+  - id: T-0.3
+    title: Requirements, architecture, data, ML, reliability, XAI, design, DB, security docs (00–13)
+    status: VERIFIED
+  - id: T-0.4
+    title: Testing, safety, plan, backlog, risks, setup, MLOps, model card, acceptance, handoff (14–24)
+    status: VERIFIED
+  - id: T-0.5
+    title: Documentation consistency review
+    status: VERIFIED
+  - id: T-0.6
+    title: Owner/supervisor review; resolve OQ-01 (title) and OQ-02 (500k rule); authorise implementation
+    status: VERIFIED
+  dependencies: []
+  affected_paths:
+  - docs/
+  - .agylite/
+  security_flags: true
+  design_flags: true
+  testing_flags: true
+  last_updated: null
+  evidence_pointer: docs/22_DECISIONS_AND_OPEN_QUESTIONS.md
+  section:
+    start: 9125
+    end: 10792
+- phase_id: P1
+  phase_name: Environment and repository foundation
+  status: VERIFIED
+  objective: A reproducible, tested Python project skeleton with configuration, errors and privacy-safe logging.
+  active_tasks: []
+  tasks:
+  - id: T-1.1
+    title: Verify Python 3.11 + library wheels on reference Mac; pin versions; licence check
+    status: VERIFIED
+  - id: T-1.2
+    title: 'Repository skeleton: git init, pyproject, lock files, .gitignore, .env.example, data/README'
+    status: VERIFIED
+  - id: T-1.3
+    title: Config loader, error hierarchy, logging with redaction filter
+    status: VERIFIED
+  - id: T-1.4
+    title: 'Test harness: markers, synthetic fixtures, coverage, optional pre-commit'
+    status: VERIFIED
+  dependencies:
+  - P0
+  affected_paths:
+  - pyproject.toml
+  - requirements*.txt
+  - src/heartwise/config
+  - src/heartwise/observability
+  - tests/
+  security_flags: true
+  design_flags: false
+  testing_flags: true
+  last_updated: null
+  evidence_pointer: .agylite/evidence/20261011T182604559707Z.json
+  section:
+    start: 10792
+    end: 12142
+- phase_id: P2
+  phase_name: Data acquisition and provenance — NFHS-5 India (Gate A)
+  status: VERIFIED
+  objective: Approved, verified local copies of NFHS-5 women's and men's data with provenance, measured counts and a draft
+    feature schema.
+  active_tasks: []
+  tasks:
+  - id: T-2.0
+    title: Owner registers at dhsprogram.com and requests NFHS-5 India 2019–21 (OQ-11)
+    status: VERIFIED
+  - id: T-2.1
+    title: Record DHS terms of use and citation
+    status: VERIFIED
+  - id: T-2.2
+    title: 'NFHS-5 documentation review: heart-disease item, BP/glucose/BMI, tobacco, alcohol, history variables, weights/clusters
+      in women''s and men''s files → feature_schema v0'
+    status: VERIFIED
+  - id: T-2.3
+    title: 'Ingestion: register files, checksum, chunked Stata/SAS read, counts, key uniqueness, target missingness, memory
+      benchmark'
+    status: VERIFIED
+  - id: T-2.4
+    title: 'Gate A review: counts report; use all usable labelled records (D-045)'
+    status: VERIFIED
+  dependencies:
+  - P1
+  affected_paths:
+  - src/heartwise/data/ingestion.py
+  - configs/dataset_sources.yaml
+  - configs/feature_schema.yaml
+  security_flags: true
+  design_flags: false
+  testing_flags: true
+  last_updated: null
+  evidence_pointer: reports/data_quality/gate_a.md
+  section:
+    start: 12142
+    end: 14272
+- phase_id: P3
+  phase_name: Data validation, cleaning, harmonization and quality (Gate B)
+  status: VERIFIED
+  objective: A validated, harmonized model frame, approved feature schema v1, leakage audit and data-quality report.
+  active_tasks: []
+  tasks:
+  - id: T-3.1
+    title: Pandera schemas (raw, harmonized, model frame)
+    status: VERIFIED
+  - id: T-3.2
+    title: Cleaning and harmonization with exclusion log + guard; finalise feature_schema v1 (OQ-04, OQ-05, OQ-09)
+    status: VERIFIED
+  - id: T-3.3
+    title: Leakage audit (automated + manual checklist)
+    status: VERIFIED
+  - id: T-3.4
+    title: Profiling and data-quality report (JSON + MD)
+    status: VERIFIED
+  - id: T-3.5
+    title: Gate B review and sign-off
+    status: VERIFIED
+  dependencies:
+  - P2
+  affected_paths:
+  - src/heartwise/data/
+  - src/heartwise/reporting/
+  - reports/data_quality/
+  security_flags: false
+  design_flags: false
+  testing_flags: true
+  last_updated: null
+  evidence_pointer: reports/data_quality/gate_b.md
+  section:
+    start: 14272
+    end: 15534
+- phase_id: P4
+  phase_name: Splitting and preprocessing (Gate C)
+  status: VERIFIED
+  objective: Deterministic stratified splits and a train-only preprocessing pipeline, proven leakage-resistant by tests.
+  active_tasks: []
+  tasks:
+  - id: T-4.1
+    title: Split assignment with split_id and counts
+    status: VERIFIED
+  - id: T-4.2
+    title: Preprocessor builder; train-only fitting tests
+    status: VERIFIED
+  - id: T-4.3
+    title: Gate C review
+    status: VERIFIED
+  dependencies:
+  - P3
+  affected_paths:
+  - src/heartwise/data/splitting.py
+  - src/heartwise/features/
+  security_flags: false
+  design_flags: false
+  testing_flags: true
+  last_updated: null
+  evidence_pointer: data/processed/split_manifest.json
+  section:
+    start: 15534
+    end: 16397
+- phase_id: P5
+  phase_name: Model training and comparison (Gate D)
+  status: VERIFIED
+  objective: Reproducible comparison of LR, RF and XGBoost (plus dummy baselines) on identical splits; selected model frozen.
+  active_tasks: []
+  tasks:
+  - id: T-5.1
+    title: Training framework, experiment records, dummy baselines
+    status: VERIFIED
+  - id: T-5.2
+    title: Logistic Regression candidate
+    status: VERIFIED
+  - id: T-5.3
+    title: Random Forest candidate
+    status: VERIFIED
+  - id: T-5.4
+    title: XGBoost candidate with randomized search
+    status: VERIFIED
+  - id: T-5.5
+    title: Model selection on validation, freeze config, reproducibility re-run (Gate D)
+    status: VERIFIED
+  dependencies:
+  - P4
+  affected_paths:
+  - src/heartwise/models/train.py
+  - reports/experiments/
+  security_flags: false
+  design_flags: false
+  testing_flags: true
+  last_updated: null
+  evidence_pointer: reports/experiments/model_comparison.json
+  section:
+    start: 16397
+    end: 17807
+- phase_id: P6
+  phase_name: Calibration, thresholds and final evaluation (Gate E)
+  status: VERIFIED
+  objective: Calibrated, versioned, hash-verified model with once-only final evaluation, held-out-states check and model card.
+  active_tasks: []
+  tasks:
+  - id: T-6.1
+    title: Calibration assessment and calibrator selection
+    status: VERIFIED
+  - id: T-6.2
+    title: Threshold reporting (validation)
+    status: VERIFIED
+  - id: T-6.3
+    title: 'Artifact registry: manifest, hashes, ACTIVE pointer, verified loading'
+    status: VERIFIED
+  - id: T-6.4
+    title: 'Final evaluation: bootstrap CIs, subgroups, weighted metrics'
+    status: VERIFIED
+  - id: T-6.5
+    title: Held-out-states check and descriptive shift
+    status: VERIFIED
+  - id: T-6.6
+    title: Model card generation and Gate E review
+    status: VERIFIED
+  dependencies:
+  - P5
+  affected_paths:
+  - src/heartwise/models/
+  - artifacts/models/
+  - reports/final_evaluation/
+  security_flags: true
+  design_flags: false
+  testing_flags: true
+  last_updated: null
+  evidence_pointer: reports/final_evaluation/model_card.md
+  section:
+    start: 17807
+    end: 19394
+- phase_id: P7
+  phase_name: Inference, reliability, explainability and What-If (Gates F, G, H)
+  status: VERIFIED
+  objective: Typed services that validate input, predict with verified artifacts, report reliability, explain, and run constrained
+    scenarios.
+  active_tasks: []
+  tasks:
+  - id: T-7.0a
+    title: Transcribe WHO 2019 coefficients (double entry), confirm India → South Asia mapping, chart age range, heart-age
+      reference (OQ-12) — Gate R part 1
+    status: VERIFIED
+  - id: T-7.0b
+    title: 'Risk engine `heartwise.risk.who_cvd`: 10-year risk, heart age, contributions, What-If; reproduce ≥ 20 chart cells
+      — Gate R'
+    status: VERIFIED
+  - id: T-7.1
+    title: Contracts from feature schema + input validation
+    status: VERIFIED
+  - id: T-7.2
+    title: Inference service and AssessmentService (fail-closed, privacy-safe)
+    status: VERIFIED
+  - id: T-7.3
+    title: Plausibility and distribution support (reference profile) — Gate F
+    status: VERIFIED
+  - id: T-7.4
+    title: SHAP global/local with benchmark — Gate G
+    status: VERIFIED
+  - id: T-7.5
+    title: What-If engine and ScenarioService — Gate H
+    status: VERIFIED
+  - id: T-7.6
+    title: 'FastAPI layer: /api/health, schema, risk, assess, scenario, guidance, reports; CORS allow-list, body limit, no
+      body logging; `heartwise serve`'
+    status: VERIFIED
+  dependencies:
+  - P6
+  affected_paths:
+  - src/heartwise/contracts/
+  - src/heartwise/reliability/
+  - src/heartwise/explainability/
+  - src/heartwise/simulation/
+  - src/heartwise/services/
+  security_flags: true
+  design_flags: false
+  testing_flags: true
+  last_updated: null
+  evidence_pointer: owner UAT 2026-10-18 + implementer black-box check (16,360 requests, 0 failures)
+  section:
+    start: 19394
+    end: 21548
+- phase_id: P8
+  phase_name: Health guidance and safety layer (Gate I)
+  status: VERIFIED
+  objective: Verified curated guidance, emergency messaging and automated safety checks.
+  active_tasks: []
+  tasks:
+  - id: T-8.1
+    title: safety.yaml (banned phrases, disclaimers) + safety test harness
+    status: VERIFIED
+  - id: T-8.2
+    title: Curate and verify guidance references (open each page, record dates)
+    status: VERIFIED
+  - id: T-8.3
+    title: Emergency panel + guidance service (OQ-07)
+    status: VERIFIED
+  - id: T-8.4
+    title: 'Gate I: safety suite green + two-person review of guidance/safety copy + supervisor sign-off (whole-app read-through
+      repeats in T-10.5)'
+    status: VERIFIED
+  dependencies:
+  - P1
+  affected_paths:
+  - src/heartwise/guidance/
+  - configs/guidance_references.yaml
+  - configs/safety.yaml
+  security_flags: false
+  design_flags: true
+  testing_flags: true
+  last_updated: null
+  evidence_pointer: all tasks verified 2026-10-18 (owner attestation)
+  section:
+    start: 21548
+    end: 22706
+- phase_id: P9
+  phase_name: 'Website: 3D heart, check, result and Model & Data page'
+  status: VERIFIED
+  objective: 'Red/white two-page website (D-25, D-27): scroll-driven 3D heart and anatomy dissection, the check form, result,
+    What-If and guidance on Home; all technical metrics on Model & Data.'
+  active_tasks: []
+  tasks:
+  - id: T-9.1
+    title: Vite project, red/white tokens, base components, Lenis + GSAP wiring with reduced-motion guard, contrast test
+    status: VERIFIED
+  - id: T-9.2
+    title: 'Select and licence-check one photorealistic textured heart GLB with named parts (look target: owner reference
+      image); compress; record in ASSETS.md; record reference-image provenance (OQ-13)'
+    status: VERIFIED
+  - id: T-9.3
+    title: 'Continuous 3D scroll scene: hero heart (beat, idle turn) → scroll-scrubbed opening part by part with fading labels
+      → reassembly; Lenis + GSAP ScrollTrigger; reduced-motion and no-WebGL fallbacks'
+    status: VERIFIED
+  - id: T-9.4
+    title: Check form from `/api/schema`, India notice, 112 banner, demo profiles, client validation mirroring API errors
+    status: VERIFIED
+  - id: T-9.5
+    title: Result, explanation, What-If and next-steps/guidance sections
+    status: VERIFIED
+  - id: T-9.6
+    title: Model & Data page (data, models, calibration, final results, explanations, versions)
+    status: VERIFIED
+  - id: T-9.7
+    title: Production build served by FastAPI; no external URLs in bundle; accessibility pass
+    status: VERIFIED
+  - id: T-9.8
+    title: Show the NFHS-5 model result (probability, reliability, calibration context, top-5 explanation) and the ML What-If
+      on Home; align Model & Data renderers with the P3-P6 reports (data quality, model comparison, calibration + thresholds,
+      final evaluation, explanations, versions)
+    status: VERIFIED
+  - id: T-9.9
+    title: 'Result page shows only the person''s own heart (D-052): remove the NFHS-5 card and ML What-If from Home; NFHS-5
+      sections stay on Model & Data and in the report'
+    status: VERIFIED
+  dependencies:
+  - P7
+  - P8
+  affected_paths:
+  - frontend/
+  security_flags: true
+  design_flags: true
+  testing_flags: true
+  last_updated: null
+  evidence_pointer: all tasks verified 2026-10-18 (owner attestation)
+  section:
+    start: 22706
+    end: 25686
+- phase_id: P10
+  phase_name: Integration, UAT, report and release (Gate J)
+  status: IN_PROGRESS
+  objective: End-to-end verified, benchmarked, audited, documented and reproducible submission.
+  active_tasks:
+  - T-10.7
+  tasks:
+  - id: T-10.1
+    title: End-to-end integration tests (pipeline → API → built site smoke)
+    status: VERIFIED
+  - id: T-10.2
+    title: Performance and resource benchmarks (NFR-PERF/RES)
+    status: VERIFIED
+  - id: T-10.3
+    title: 'Security checks: pip-audit, secrets scan, unsafe-HTML scan, privacy tests'
+    status: VERIFIED
+  - id: T-10.4
+    title: Documentation update and consistency review against implementation
+    status: VERIFIED
+  - id: T-10.5
+    title: UAT sessions (UAT-1…7)
+    status: VERIFIED
+  - id: T-10.6
+    title: Academic evaluation report
+    status: VERIFIED
+  - id: T-10.7
+    title: Clean reproducibility re-run and Gate J
+    status: IN_PROGRESS
+  dependencies:
+  - P9
+  affected_paths:
+  - tests/integration/
+  - reports/
+  - docs/
+  security_flags: true
+  design_flags: true
+  testing_flags: true
+  last_updated: null
+  evidence_pointer: null
+  section:
+    start: 25686
+    end: 27115
+- phase_id: P11
+  phase_name: Optional enhancements (P2/P3 priority)
+  status: PLANNED
+  objective: Optional extensions, each started only if time allows and approved; none on the essential path.
+  active_tasks: []
+  tasks:
+  - id: T-11.1
+    title: LASI Wave 1 (Indian adults 45+) comparison study (FR-FU-06)
+    status: PLANNED
+  - id: T-11.2
+    title: Isolation Forest anomaly reason (FR-RL-05)
+    status: PLANNED
+  - id: T-11.3
+    title: Bootstrap uncertainty (FR-RL-06)
+    status: PLANNED
+  - id: T-11.4
+    title: Dark theme with verified contrast
+    status: PLANNED
+  - id: T-11.5
+    title: NHIS external validation study (FR-FU-01)
+    status: PLANNED
+  - id: T-11.6
+    title: Task B time-to-event research study (FR-FU-02) — superseded by P13–P16 (D-048)
+    status: INTENTIONALLY_DEFERRED
+  - id: T-11.7
+    title: MLflow tracking and Docker packaging (FR-FU-04)
+    status: PLANNED
+  - id: T-11.8
+    title: Hindi language version of the website copy
+    status: PLANNED
+  dependencies:
+  - P10
+  affected_paths: []
+  security_flags: false
+  design_flags: true
+  testing_flags: true
+  last_updated: null
+  evidence_pointer: null
+  section:
+    start: 27115
+    end: 28690
+- phase_id: P12
+  phase_name: Realistic anatomy redesign (owner request 2026-10-17)
+  status: VERIFIED
+  objective: 'Make the whole website look realistic (D-041–D-044): dark clinical theme, hero heartbeat video, a real skeleton,
+    the beating heart coming out of the chest, the heart problem (coronary plaque, muscle short of oxygen) and a realistic
+    four-chamber dissection. Supersedes the red/white identity (D-027), the scroll story (D-035) and the heart asset (D-040);
+    T-11.4 (dark theme) is delivered by T-12.7.'
+  active_tasks: []
+  tasks:
+  - id: T-12.1
+    title: Record design decisions (theme, story, assets, video, budgets)
+    status: VERIFIED
+  - id: T-12.2
+    title: Skeleton from BodyParts3D in the heart's frame (Blender)
+    status: VERIFIED
+  - id: T-12.3
+    title: 'Realistic heart: ventricular muscle grown from cavities, hollow vessels, systole/atrial morph targets, fat/shading/infarct
+      masks (Blender)'
+    status: VERIFIED
+  - id: T-12.4
+    title: 'Four-chamber dissection: every structure cut and capped into front/back halves, cut plane exported'
+    status: VERIFIED
+  - id: T-12.5
+    title: 'Heart problem: LAD plaque and downstream muscle darkening, with labels'
+    status: VERIFIED
+  - id: T-12.6
+    title: Hero video rendered in Blender (8 s loop, 75/min), MP4 + WebM + poster, paused for reduced motion
+    status: VERIFIED
+  - id: T-12.7
+    title: Dark clinical theme tokens and components, contrast verified
+    status: VERIFIED
+  - id: T-12.8
+    title: 'Scroll story and 3D scene: skeleton → dive → heart out → problem → open → 8 parts → close; reduced-motion and
+      no-WebGL fallbacks'
+    status: VERIFIED
+  - id: T-12.9
+    title: Build, bundle check (no external URLs), ASSETS.md licences
+    status: VERIFIED
+  dependencies:
+  - P9
+  affected_paths:
+  - frontend/
+  - tools/anatomy_model/
+  security_flags: true
+  design_flags: true
+  testing_flags: true
+  last_updated: null
+  evidence_pointer: frontend/ASSETS.md
+  section:
+    start: 28690
+    end: 31312
+- phase_id: P13
+  phase_name: Simulated Indian cohort — research and design (Gate K, part 1)
+  status: VERIFIED
+  objective: Ground every parameter of a 10-lakh, 10-year simulated Indian cohort in published studies (ICMR-INDIAB, GATS-2,
+    CARRS, PURE, INTERHEART, SRS, stroke reviews), planned with the ADEMP framework (D-048). NFHS-5 values are not used.
+  active_tasks: []
+  tasks:
+  - id: T-13.1
+    title: 'Literature research: prevalence, incidence, relative risks, treatment cascade, trajectories, mortality, dropout
+      → docs/26 v1'
+    status: VERIFIED
+  - id: T-13.2
+    title: 'Close research gaps (docs/26 §7): SRS nqx rows, ICMR-INDIAB means/SDs, INTERHEART South Asian ORs, MI:stroke split,
+      statin use, risk-factor correlations'
+    status: VERIFIED
+  - id: T-13.3
+    title: Data-generating mechanism spec + `configs/cohort_simulation.yaml` (every value cites docs/26; size ≥ 10 lakh and
+      men:women ratio, default 70:30, are config keys — D-50) + estimands and performance measures (ADEMP)
+    status: VERIFIED
+  - id: T-13.4
+    title: Owner approval of design (visits 0/1/5/10, ages 30–74, outcomes) and assumptions (docs/26 §5)
+    status: VERIFIED
+  dependencies: []
+  affected_paths:
+  - docs/26_SIMULATED_COHORT_RESEARCH.md
+  - configs/cohort_simulation.yaml
+  security_flags: false
+  design_flags: false
+  testing_flags: true
+  last_updated: null
+  evidence_pointer: docs/22 §2a owner approval 2026-10-18
+  section:
+    start: 31312
+    end: 33018
+- phase_id: P14
+  phase_name: Cohort generator and validation (Gate K)
+  status: VERIFIED
+  objective: Reproducible generator for 10,00,000 people × 4 visits with time-varying risk factors, first MI/stroke, competing
+    death and dropout; validated against the published targets.
+  active_tasks: []
+  tasks:
+  - id: T-14.1
+    title: '`heartwise.cohort.generate` (size, sex ratio, ages, visits all read from config — D-50, D-51): correlated baseline
+      draw, yearly risk-factor transitions, treatment, discrete-time event / death / dropout hazards; seeded, chunked (memory
+      ≤ 12 GB)'
+    status: VERIFIED
+  - id: T-14.2
+    title: 'Cohort contracts: pandera schema for person-visit and person-outcome tables; manifest (seed, config hash, row
+      counts, output hash)'
+    status: VERIFIED
+  - id: T-14.3
+    title: CLI `heartwise cohort generate` / `heartwise cohort validate`
+    status: VERIFIED
+  - id: T-14.4
+    title: 'Validation report: generated prevalence, incidence, RR recovery, dropout and mortality vs docs/26 targets with
+      tolerances, per sex and sex-standardised (D-50)'
+    status: VERIFIED
+  - id: T-14.5
+    title: 'Gate K record: parameters frozen, validation approved'
+    status: VERIFIED
+  - id: T-14.6
+    title: 'Config-driven multi-dataset merge (D-051): every source (NFHS-5, future NFHS-6/LASI, simulated cohort) registered
+      in config, harmonised into one table with a source column; per-source counts in the manifest; no dataset names, sizes,
+      ratios or ranges hardcoded'
+    status: VERIFIED
+  dependencies:
+  - P13
+  affected_paths:
+  - src/heartwise/cohort/
+  - data/simulated/
+  - reports/cohort/
+  security_flags: false
+  design_flags: false
+  testing_flags: true
+  last_updated: null
+  evidence_pointer: reports/cohort/gate_k.md; GATES.md K1-K5 MET; owner approval 2026-10-18
+  section:
+    start: 33018
+    end: 35440
+- phase_id: P15
+  phase_name: 10-year prediction models on the cohort (Gate L)
+  status: VERIFIED
+  objective: Train, compare, calibrate and evaluate once models that predict a first heart attack or stroke within 10 years,
+    handling dropout and competing death, and measure how well they recover the known true risk.
+  active_tasks: []
+  tasks:
+  - id: T-15.1
+    title: Person-level split (train/validation/calibration/test 70/10/10/10, by person_id, stratified on event) and survival
+      target builder (time, event type, censoring)
+    status: VERIFIED
+  - id: T-15.2
+    title: 'Candidates: Cox PH, discrete-time logistic (person-period), XGBoost survival; dummy (overall incidence) on identical
+      folds. Features, data sources and ranges come from config (D-51) so new or merged datasets need no code change'
+    status: VERIFIED
+  - id: T-15.3
+    title: Selection + calibration at 10 years (observed risk by Aalen–Johansen); thresholds illustrative only
+    status: VERIFIED
+  - id: T-15.4
+    title: WHO 2019 South Asia engine scored on the same test persons (external comparator)
+    status: VERIFIED
+  - id: T-15.5
+    title: 'Final evaluation once: C-index, time-dependent AUC(10 y), integrated Brier, calibration, truth recovery (MAE vs
+      true risk), subgroups (per sex and per source — D-50, D-51), Monte Carlo error; SHAP for the selected model'
+    status: VERIFIED
+  - id: T-15.6
+    title: Gate L record
+    status: VERIFIED
+  - id: T-15.7
+    title: 'Landmark predictions from the year-1 and year-5 visits (owner request 2026-10-18): same pipeline from that visit''s
+      measurements over the remaining 9 / 5 years; year 10 is the end of follow-up'
+    status: VERIFIED
+  dependencies:
+  - P14
+  affected_paths:
+  - src/heartwise/cohort/
+  - reports/cohort/
+  security_flags: false
+  design_flags: false
+  testing_flags: true
+  last_updated: null
+  evidence_pointer: GATES.md L5 MET; reports/cohort/evaluation_L1.md, evaluation_L5.md, model_card.md (2026-10-18)
+  section:
+    start: 35440
+    end: 38082
+- phase_id: P16
+  phase_name: Cohort results in the report, Model & Data page and API
+  status: VERIFIED
+  objective: Present the cohort study and its 10-year model alongside the existing engines, labelled in one neutral line as
+    a simulated cohort (D-048). Whether its prediction appears on Home is an owner decision (OQ-15).
+  active_tasks: []
+  tasks:
+  - id: T-16.1
+    title: 'Model & Data page: "10-year cohort model" section (design, validation, comparison, calibration, WHO comparison)'
+    status: VERIFIED
+  - id: T-16.2
+    title: 'API `/api/reports/cohort-*` (allow-listed). OQ-15 resolved "no": no `/api/cohort/assess`, nothing on Home (D-52)'
+    status: VERIFIED
+  - id: T-16.3
+    title: Academic report and model card sections for P13–P15
+    status: VERIFIED
+  - id: T-16.4
+    title: Integration test extended to the cohort pipeline (small sample) + Gate J re-run
+    status: VERIFIED
+  dependencies:
+  - P15
+  affected_paths:
+  - frontend/
+  - src/heartwise/api/
+  - reports/
+  security_flags: true
+  design_flags: true
+  testing_flags: true
+  last_updated: null
+  evidence_pointer: '2026-10-18: frontend tests/cohortPage.test.js (93 vitest pass); tests/api cohort reports; tests/integration
+    cohort pipeline (322 pytest pass); reports/academic_report.md v2; live API check; GATES.md 35 met'
+  section:
+    start: 38082
+    end: 39604

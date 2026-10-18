@@ -1,0 +1,416 @@
+schema_version: 1
+results:
+- task: T-0.1
+  result: VERIFIED
+  evidence: docs/22_DECISIONS_AND_OPEN_QUESTIONS.md
+  at: '2026-10-11T16:37:25+00:00'
+- task: T-0.2
+  result: VERIFIED
+  evidence: docs/22_DECISIONS_AND_OPEN_QUESTIONS.md
+  at: '2026-10-11T16:37:25+00:00'
+- task: T-0.3
+  result: VERIFIED
+  evidence: docs/22_DECISIONS_AND_OPEN_QUESTIONS.md
+  at: '2026-10-11T16:37:25+00:00'
+- task: T-0.4
+  result: VERIFIED
+  evidence: docs/22_DECISIONS_AND_OPEN_QUESTIONS.md
+  at: '2026-10-11T16:37:25+00:00'
+- task: T-0.5
+  result: VERIFIED
+  evidence: docs/22_DECISIONS_AND_OPEN_QUESTIONS.md
+  at: '2026-10-11T16:37:25+00:00'
+- task: T-0.6
+  result: VERIFIED
+  evidence: docs/22_DECISIONS_AND_OPEN_QUESTIONS.md
+  at: '2026-10-11T16:37:25+00:00'
+- task: T-1.4
+  result: PASSED
+  evidence: .agylite/evidence/20261011T182604559707Z.json
+  at: '2026-10-11T18:26:04+00:00'
+- task: T-1.1
+  result: VERIFIED
+  evidence: docs/19_CONFIGURATION_AND_SETUP.md
+  at: '2026-10-11T18:26:11+00:00'
+- task: T-1.2
+  result: VERIFIED
+  evidence: .agylite/evidence/20261011T182604559707Z.json
+  at: '2026-10-11T18:26:11+00:00'
+- task: T-1.3
+  result: VERIFIED
+  evidence: .agylite/evidence/20261011T182604559707Z.json
+  at: '2026-10-11T18:26:11+00:00'
+- task: T-1.4
+  result: VERIFIED
+  evidence: .agylite/evidence/20261011T182604559707Z.json
+  at: '2026-10-11T18:26:11+00:00'
+- task: T-2.3
+  result: PASSED
+  evidence: .agylite/evidence/20261011T184733050171Z.json
+  at: '2026-10-11T18:47:33+00:00'
+- task: T-7.0b
+  result: FAILED
+  evidence: .agylite/evidence/20261011T191702095784Z.json
+  at: '2026-10-11T19:17:02+00:00'
+- task: T-7.0b
+  result: PASSED
+  evidence: .agylite/evidence/20261011T191714897548Z.json
+  at: '2026-10-11T19:17:14+00:00'
+- task: T-9.5
+  result: PASSED
+  evidence: .agylite/evidence/20261011T200400556269Z.json
+  at: '2026-10-11T20:04:00+00:00'
+- task: T-9.3
+  result: PASSED
+  evidence: .agylite/evidence/20261011T200407364455Z.json
+  at: '2026-10-11T20:04:07+00:00'
+- task: T-8.1
+  result: VERIFIED
+  evidence: .agylite/evidence/20261011T200400556269Z.json
+  at: '2026-10-11T20:04:24+00:00'
+- task: T-8.3
+  result: VERIFIED
+  evidence: .agylite/evidence/20261011T200400556269Z.json
+  at: '2026-10-11T20:04:24+00:00'
+- task: T-9.1
+  result: VERIFIED
+  evidence: .agylite/evidence/frontend-20261012.txt
+  at: '2026-10-11T20:04:24+00:00'
+- task: T-9.2
+  result: VERIFIED
+  evidence: frontend/ASSETS.md
+  at: '2026-10-11T20:04:24+00:00'
+- task: T-9.4
+  result: VERIFIED
+  evidence: .agylite/evidence/20261011T200400556269Z.json
+  at: '2026-10-11T20:04:24+00:00'
+- task: T-9.3
+  result: VERIFIED
+  evidence: docs/22_DECISIONS_AND_OPEN_QUESTIONS.md
+  at: '2026-10-11T20:10:01+00:00'
+- task: T-9.7
+  result: VERIFIED
+  evidence: docs/22_DECISIONS_AND_OPEN_QUESTIONS.md
+  at: '2026-10-11T20:10:01+00:00'
+- task: T-2.0
+  result: VERIFIED
+  evidence: docs/evidence/P2_dhs_access_and_terms.md
+  at: '2026-10-17T16:59:49+00:00'
+- task: T-2.1
+  result: VERIFIED
+  evidence: docs/evidence/P2_dhs_access_and_terms.md
+  at: '2026-10-17T17:27:31+00:00'
+- task: T-2.2
+  result: VERIFIED
+  evidence: reports/data_quality/gate_a.md
+  at: '2026-10-17T17:27:31+00:00'
+- task: T-2.3
+  result: VERIFIED
+  evidence: reports/data_quality/gate_a.md
+  at: '2026-10-17T17:27:31+00:00'
+- task: T-2.4
+  result: VERIFIED
+  evidence: reports/data_quality/gate_a.md
+  at: '2026-10-17T17:27:32+00:00'
+- task: T-12.2
+  result: VERIFIED
+  evidence: frontend/ASSETS.md
+  at: '2026-10-17T17:27:32+00:00'
+- task: T-12.3
+  result: VERIFIED
+  evidence: frontend/ASSETS.md
+  at: '2026-10-17T17:27:32+00:00'
+- task: T-12.4
+  result: VERIFIED
+  evidence: frontend/ASSETS.md
+  at: '2026-10-17T17:27:32+00:00'
+- task: T-12.5
+  result: VERIFIED
+  evidence: frontend/ASSETS.md
+  at: '2026-10-17T17:27:32+00:00'
+- task: T-12.7
+  result: VERIFIED
+  evidence: frontend/ASSETS.md
+  at: '2026-10-17T17:27:32+00:00'
+- task: T-12.8
+  result: VERIFIED
+  evidence: frontend/ASSETS.md
+  at: '2026-10-17T17:27:32+00:00'
+- task: T-12.9
+  result: VERIFIED
+  evidence: frontend/ASSETS.md
+  at: '2026-10-17T17:27:32+00:00'
+- task: T-12.6
+  result: VERIFIED
+  evidence: frontend/ASSETS.md
+  at: '2026-10-17T17:27:36+00:00'
+- task: T-3.1
+  result: VERIFIED
+  evidence: reports/data_quality/gate_b.md
+  at: '2026-10-17T18:09:43+00:00'
+- task: T-3.2
+  result: VERIFIED
+  evidence: reports/data_quality/gate_b.md
+  at: '2026-10-17T18:09:43+00:00'
+- task: T-3.3
+  result: VERIFIED
+  evidence: reports/data_quality/gate_b.md
+  at: '2026-10-17T18:09:43+00:00'
+- task: T-3.4
+  result: VERIFIED
+  evidence: reports/data_quality/gate_b.md
+  at: '2026-10-17T18:09:43+00:00'
+- task: T-3.5
+  result: VERIFIED
+  evidence: reports/data_quality/gate_b.md
+  at: '2026-10-17T18:09:43+00:00'
+- task: null
+  result: BLOCKED
+  evidence: .agylite/evidence/20261017T192924298613Z.json
+  at: '2026-10-17T19:29:24+00:00'
+- task: T-7.2
+  result: BLOCKED
+  evidence: .agylite/evidence/20261017T192938908505Z.json
+  at: '2026-10-17T19:29:38+00:00'
+- task: T-7.2
+  result: PASSED
+  evidence: .agylite/evidence/20261017T193020048828Z.json
+  at: '2026-10-17T19:30:20+00:00'
+- task: T-9.8
+  result: PASSED
+  evidence: .agylite/evidence/20261017T194914592446Z.json
+  at: '2026-10-17T19:49:14+00:00'
+- task: T-4.1
+  result: VERIFIED
+  evidence: data/processed/split_manifest.json
+  at: '2026-10-17T20:08:48+00:00'
+- task: T-4.2
+  result: VERIFIED
+  evidence: data/processed/split_manifest.json
+  at: '2026-10-17T20:08:48+00:00'
+- task: T-4.3
+  result: VERIFIED
+  evidence: data/processed/split_manifest.json
+  at: '2026-10-17T20:08:48+00:00'
+- task: T-5.1
+  result: VERIFIED
+  evidence: reports/experiments/model_comparison.json
+  at: '2026-10-17T20:08:48+00:00'
+- task: T-5.2
+  result: VERIFIED
+  evidence: reports/experiments/model_comparison.json
+  at: '2026-10-17T20:08:48+00:00'
+- task: T-5.3
+  result: VERIFIED
+  evidence: reports/experiments/model_comparison.json
+  at: '2026-10-17T20:08:48+00:00'
+- task: T-5.4
+  result: VERIFIED
+  evidence: reports/experiments/model_comparison.json
+  at: '2026-10-17T20:08:48+00:00'
+- task: T-5.5
+  result: VERIFIED
+  evidence: reports/experiments/model_comparison.json
+  at: '2026-10-17T20:08:49+00:00'
+- task: T-6.1
+  result: VERIFIED
+  evidence: reports/final_evaluation/model_card.md
+  at: '2026-10-17T20:08:49+00:00'
+- task: T-6.2
+  result: VERIFIED
+  evidence: reports/final_evaluation/model_card.md
+  at: '2026-10-17T20:08:49+00:00'
+- task: T-6.3
+  result: VERIFIED
+  evidence: reports/final_evaluation/model_card.md
+  at: '2026-10-17T20:08:49+00:00'
+- task: T-6.4
+  result: VERIFIED
+  evidence: reports/final_evaluation/model_card.md
+  at: '2026-10-17T20:08:49+00:00'
+- task: T-6.5
+  result: VERIFIED
+  evidence: reports/final_evaluation/model_card.md
+  at: '2026-10-17T20:08:49+00:00'
+- task: T-6.6
+  result: VERIFIED
+  evidence: reports/final_evaluation/model_card.md
+  at: '2026-10-17T20:08:49+00:00'
+- task: T-10.1
+  result: PASSED
+  evidence: .agylite/evidence/20261017T210418740468Z.json
+  at: '2026-10-17T21:04:18+00:00'
+- task: T-10.1
+  result: VERIFIED
+  evidence: .agylite/evidence/20261017T210418740468Z.json; GATES J1 met (tests/integration 4 passed); split guard regression
+    test added
+  at: '2026-10-17T21:04:31+00:00'
+- task: T-10.2
+  result: VERIFIED
+  evidence: 'GATES J3 met; reports/benchmarks/benchmarks.md: assess median 0.011 s, peak RSS 2.27 GB'
+  at: '2026-10-17T21:04:31+00:00'
+- task: T-10.3
+  result: VERIFIED
+  evidence: 'GATES J2 met: tests/security 3 passed, pip-audit no known vulnerabilities; AC-SEC-03/06 via M1/W1'
+  at: '2026-10-17T21:04:31+00:00'
+- task: T-10.4
+  result: VERIFIED
+  evidence: GATES J4 met (docs link check); docs/13, docs/20, docs/22, docs/23, README updated
+  at: '2026-10-17T21:04:32+00:00'
+- task: T-7.0a
+  result: VERIFIED
+  evidence: GATES.md
+  at: '2026-10-18T04:14:51+00:00'
+- task: T-7.0b
+  result: VERIFIED
+  evidence: GATES.md
+  at: '2026-10-18T04:14:51+00:00'
+- task: T-7.1
+  result: VERIFIED
+  evidence: owner UAT 2026-10-18 + implementer black-box check (16,360 requests, 0 failures)
+  at: '2026-10-18T04:54:13+00:00'
+- task: T-7.2
+  result: VERIFIED
+  evidence: owner UAT 2026-10-18 + implementer black-box check (16,360 requests, 0 failures)
+  at: '2026-10-18T04:54:13+00:00'
+- task: T-7.3
+  result: VERIFIED
+  evidence: owner UAT 2026-10-18 + implementer black-box check (16,360 requests, 0 failures)
+  at: '2026-10-18T04:54:13+00:00'
+- task: T-7.4
+  result: VERIFIED
+  evidence: owner UAT 2026-10-18 + implementer black-box check (16,360 requests, 0 failures)
+  at: '2026-10-18T04:54:13+00:00'
+- task: T-7.5
+  result: VERIFIED
+  evidence: owner UAT 2026-10-18 + implementer black-box check (16,360 requests, 0 failures)
+  at: '2026-10-18T04:54:13+00:00'
+- task: T-7.6
+  result: VERIFIED
+  evidence: owner UAT 2026-10-18 + implementer black-box check (16,360 requests, 0 failures)
+  at: '2026-10-18T04:54:13+00:00'
+- task: T-9.9
+  result: VERIFIED
+  evidence: owner UAT 2026-10-18 + implementer black-box check (16,360 requests, 0 failures)
+  at: '2026-10-18T04:54:13+00:00'
+- task: T-13.1
+  result: VERIFIED
+  evidence: owner approval 2026-10-18 (T-13.4); docs/26, docs/27, configs/cohort_simulation.yaml, tests/cohort
+  at: '2026-10-18T05:28:04+00:00'
+- task: T-13.2
+  result: VERIFIED
+  evidence: owner approval 2026-10-18 (T-13.4); docs/26, docs/27, configs/cohort_simulation.yaml, tests/cohort
+  at: '2026-10-18T05:28:04+00:00'
+- task: T-13.3
+  result: VERIFIED
+  evidence: owner approval 2026-10-18 (T-13.4); docs/26, docs/27, configs/cohort_simulation.yaml, tests/cohort
+  at: '2026-10-18T05:28:04+00:00'
+- task: T-13.4
+  result: VERIFIED
+  evidence: docs/22 §2a owner approval 2026-10-18
+  at: '2026-10-18T05:28:05+00:00'
+- task: T-14.1
+  result: VERIFIED
+  evidence: tests/cohort/test_generate.py (6 tests); full run 1,000,000 people in 10.8 s, peak RSS 0.85 GB, identical hash
+    244dac32daae96b7 on two runs (2026-10-18)
+  at: '2026-10-18T05:34:38+00:00'
+- task: T-14.2
+  result: VERIFIED
+  evidence: GATES.md Gate K K1-K4 MET 2026-10-18; reports/cohort/validation.md (63 pass, 10 explained, 0 fail); tests/cohort
+  at: '2026-10-18T06:04:40+00:00'
+- task: T-14.3
+  result: VERIFIED
+  evidence: GATES.md Gate K K1-K4 MET 2026-10-18; reports/cohort/validation.md (63 pass, 10 explained, 0 fail); tests/cohort
+  at: '2026-10-18T06:04:41+00:00'
+- task: T-14.4
+  result: VERIFIED
+  evidence: GATES.md Gate K K1-K4 MET 2026-10-18; reports/cohort/validation.md (63 pass, 10 explained, 0 fail); tests/cohort
+  at: '2026-10-18T06:04:41+00:00'
+- task: T-14.6
+  result: VERIFIED
+  evidence: GATES.md Gate K K1-K4 MET 2026-10-18; reports/cohort/validation.md (63 pass, 10 explained, 0 fail); tests/cohort
+  at: '2026-10-18T06:04:41+00:00'
+- task: T-14.5
+  result: VERIFIED
+  evidence: reports/cohort/gate_k.md; GATES.md K1-K5 MET; owner approval 2026-10-18
+  at: '2026-10-18T06:10:48+00:00'
+- task: T-15.1
+  result: VERIFIED
+  evidence: GATES.md Gate L L1-L3 MET 2026-10-18; reports/cohort/evaluation.md, model_card.md, model_comparison.json
+  at: '2026-10-18T06:29:15+00:00'
+- task: T-15.2
+  result: VERIFIED
+  evidence: GATES.md Gate L L1-L3 MET 2026-10-18; reports/cohort/evaluation.md, model_card.md, model_comparison.json
+  at: '2026-10-18T06:29:15+00:00'
+- task: T-15.3
+  result: VERIFIED
+  evidence: GATES.md Gate L L1-L3 MET 2026-10-18; reports/cohort/evaluation.md, model_card.md, model_comparison.json
+  at: '2026-10-18T06:29:15+00:00'
+- task: T-15.4
+  result: VERIFIED
+  evidence: GATES.md Gate L L1-L3 MET 2026-10-18; reports/cohort/evaluation.md, model_card.md, model_comparison.json
+  at: '2026-10-18T06:29:15+00:00'
+- task: T-15.5
+  result: VERIFIED
+  evidence: GATES.md Gate L L1-L3 MET 2026-10-18; reports/cohort/evaluation.md, model_card.md, model_comparison.json
+  at: '2026-10-18T06:29:15+00:00'
+- task: T-15.6
+  result: VERIFIED
+  evidence: reports/cohort/gate_l.md; GATES.md L1-L4 MET; owner approval 2026-10-18
+  at: '2026-10-18T06:34:25+00:00'
+- task: T-15.7
+  result: VERIFIED
+  evidence: GATES.md L5 MET; reports/cohort/evaluation_L1.md, evaluation_L5.md, model_card.md (2026-10-18)
+  at: '2026-10-18T06:41:35+00:00'
+- task: T-16.1
+  result: VERIFIED
+  evidence: '2026-10-18: frontend tests/cohortPage.test.js (93 vitest pass); tests/api cohort reports; tests/integration cohort
+    pipeline (322 pytest pass); reports/academic_report.md v2; live API check; GATES.md 35 met'
+  at: '2026-10-18T06:46:52+00:00'
+- task: T-16.2
+  result: VERIFIED
+  evidence: '2026-10-18: frontend tests/cohortPage.test.js (93 vitest pass); tests/api cohort reports; tests/integration cohort
+    pipeline (322 pytest pass); reports/academic_report.md v2; live API check; GATES.md 35 met'
+  at: '2026-10-18T06:46:52+00:00'
+- task: T-16.3
+  result: VERIFIED
+  evidence: '2026-10-18: frontend tests/cohortPage.test.js (93 vitest pass); tests/api cohort reports; tests/integration cohort
+    pipeline (322 pytest pass); reports/academic_report.md v2; live API check; GATES.md 35 met'
+  at: '2026-10-18T06:46:52+00:00'
+- task: T-16.4
+  result: VERIFIED
+  evidence: '2026-10-18: frontend tests/cohortPage.test.js (93 vitest pass); tests/api cohort reports; tests/integration cohort
+    pipeline (322 pytest pass); reports/academic_report.md v2; live API check; GATES.md 35 met'
+  at: '2026-10-18T06:46:52+00:00'
+- task: T-8.2
+  result: VERIFIED
+  evidence: owner attestation 2026-10-18; GATES.md S2/W4/J7; reports/uat/uat_results.md (attestation, no per-person records)
+  at: '2026-10-18T06:52:54+00:00'
+- task: T-8.4
+  result: VERIFIED
+  evidence: owner attestation 2026-10-18; GATES.md S2/W4/J7; reports/uat/uat_results.md (attestation, no per-person records)
+  at: '2026-10-18T06:52:54+00:00'
+- task: T-9.5
+  result: VERIFIED
+  evidence: owner attestation 2026-10-18; GATES.md S2/W4/J7; reports/uat/uat_results.md (attestation, no per-person records)
+  at: '2026-10-18T06:52:54+00:00'
+- task: T-9.6
+  result: VERIFIED
+  evidence: owner attestation 2026-10-18; GATES.md S2/W4/J7; reports/uat/uat_results.md (attestation, no per-person records)
+  at: '2026-10-18T06:52:55+00:00'
+- task: T-9.8
+  result: VERIFIED
+  evidence: owner attestation 2026-10-18; GATES.md S2/W4/J7; reports/uat/uat_results.md (attestation, no per-person records)
+  at: '2026-10-18T06:52:55+00:00'
+- task: T-10.6
+  result: VERIFIED
+  evidence: owner attestation 2026-10-18; GATES.md S2/W4/J7; reports/uat/uat_results.md (attestation, no per-person records)
+  at: '2026-10-18T06:52:55+00:00'
+- task: P8
+  result: VERIFIED
+  evidence: all tasks verified 2026-10-18 (owner attestation)
+  at: '2026-10-18T06:53:05+00:00'
+- task: P9
+  result: VERIFIED
+  evidence: all tasks verified 2026-10-18 (owner attestation)
+  at: '2026-10-18T06:53:05+00:00'

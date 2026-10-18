@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Local environment (no secrets in v1, but never commit .env)
+.env
+
+# Survey data, artifacts and logs never leave the machine
+data/*
+!data/README.md
+artifacts/
+logs/
+reports/**/*.json
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
+
+# Reference documents supplied by the owner (copyright: not for redistribution)
+/DGI_2024.pdf
+
+# Downloaded survey archives must never be committed (DHS terms); registered copies live in data/raw/
+*.zip
+*.ZIP
+*.dta
+*.DTA
