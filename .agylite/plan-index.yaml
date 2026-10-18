@@ -1,9 +1,9 @@
 schema_version: 1
 plan_path: docs/16_IMPLEMENTATION_PLAN.md
-plan_sha256: 1f792d6a5e46cf47231643640f7cdbced2672d52426efca4410520872b9edf48
-plan_size: 70051
-plan_mtime_ns: 1792306397588828996
-built: '2026-10-18T06:53:17+00:00'
+plan_sha256: c3d4039a51d8af3dc87980065a785decc0248bcb34d896ef8d2ca8006da956ff
+plan_size: 70702
+plan_mtime_ns: 1792306792899447711
+built: '2026-10-18T06:59:52+00:00'
 current_phase: P10
 phases:
 - phase_id: P0
@@ -41,8 +41,8 @@ phases:
   last_updated: null
   evidence_pointer: docs/22_DECISIONS_AND_OPEN_QUESTIONS.md
   section:
-    start: 9125
-    end: 10792
+    start: 9181
+    end: 10848
 - phase_id: P1
   phase_name: Environment and repository foundation
   status: VERIFIED
@@ -75,8 +75,8 @@ phases:
   last_updated: null
   evidence_pointer: .agylite/evidence/20261011T182604559707Z.json
   section:
-    start: 10792
-    end: 12142
+    start: 10848
+    end: 12198
 - phase_id: P2
   phase_name: Data acquisition and provenance — NFHS-5 India (Gate A)
   status: VERIFIED
@@ -113,8 +113,8 @@ phases:
   last_updated: null
   evidence_pointer: reports/data_quality/gate_a.md
   section:
-    start: 12142
-    end: 14272
+    start: 12198
+    end: 14328
 - phase_id: P3
   phase_name: Data validation, cleaning, harmonization and quality (Gate B)
   status: VERIFIED
@@ -148,8 +148,8 @@ phases:
   last_updated: null
   evidence_pointer: reports/data_quality/gate_b.md
   section:
-    start: 14272
-    end: 15534
+    start: 14328
+    end: 15590
 - phase_id: P4
   phase_name: Splitting and preprocessing (Gate C)
   status: VERIFIED
@@ -176,8 +176,8 @@ phases:
   last_updated: null
   evidence_pointer: data/processed/split_manifest.json
   section:
-    start: 15534
-    end: 16397
+    start: 15590
+    end: 16453
 - phase_id: P5
   phase_name: Model training and comparison (Gate D)
   status: VERIFIED
@@ -210,8 +210,8 @@ phases:
   last_updated: null
   evidence_pointer: reports/experiments/model_comparison.json
   section:
-    start: 16397
-    end: 17807
+    start: 16453
+    end: 17863
 - phase_id: P6
   phase_name: Calibration, thresholds and final evaluation (Gate E)
   status: VERIFIED
@@ -248,8 +248,8 @@ phases:
   last_updated: null
   evidence_pointer: reports/final_evaluation/model_card.md
   section:
-    start: 17807
-    end: 19394
+    start: 17863
+    end: 19450
 - phase_id: P7
   phase_name: Inference, reliability, explainability and What-If (Gates F, G, H)
   status: VERIFIED
@@ -298,8 +298,8 @@ phases:
   last_updated: null
   evidence_pointer: owner UAT 2026-10-18 + implementer black-box check (16,360 requests, 0 failures)
   section:
-    start: 19394
-    end: 21548
+    start: 19450
+    end: 21604
 - phase_id: P8
   phase_name: Health guidance and safety layer (Gate I)
   status: VERIFIED
@@ -331,8 +331,8 @@ phases:
   last_updated: null
   evidence_pointer: all tasks verified 2026-10-18 (owner attestation)
   section:
-    start: 21548
-    end: 22706
+    start: 21604
+    end: 22762
 - phase_id: P9
   phase_name: 'Website: 3D heart, check, result and Model & Data page'
   status: VERIFIED
@@ -383,8 +383,8 @@ phases:
   last_updated: null
   evidence_pointer: all tasks verified 2026-10-18 (owner attestation)
   section:
-    start: 22706
-    end: 25686
+    start: 22762
+    end: 25742
 - phase_id: P10
   phase_name: Integration, UAT, report and release (Gate J)
   status: IN_PROGRESS
@@ -425,38 +425,38 @@ phases:
   last_updated: null
   evidence_pointer: null
   section:
-    start: 25686
-    end: 27115
+    start: 25742
+    end: 27171
 - phase_id: P11
   phase_name: Optional enhancements (P2/P3 priority)
-  status: PLANNED
+  status: INTENTIONALLY_DEFERRED
   objective: Optional extensions, each started only if time allows and approved; none on the essential path.
   active_tasks: []
   tasks:
   - id: T-11.1
     title: LASI Wave 1 (Indian adults 45+) comparison study (FR-FU-06)
-    status: PLANNED
+    status: INTENTIONALLY_DEFERRED
   - id: T-11.2
     title: Isolation Forest anomaly reason (FR-RL-05)
-    status: PLANNED
+    status: INTENTIONALLY_DEFERRED
   - id: T-11.3
     title: Bootstrap uncertainty (FR-RL-06)
-    status: PLANNED
+    status: INTENTIONALLY_DEFERRED
   - id: T-11.4
     title: Dark theme with verified contrast
-    status: PLANNED
+    status: INTENTIONALLY_DEFERRED
   - id: T-11.5
     title: NHIS external validation study (FR-FU-01)
-    status: PLANNED
+    status: INTENTIONALLY_DEFERRED
   - id: T-11.6
     title: Task B time-to-event research study (FR-FU-02) — superseded by P13–P16 (D-048)
     status: INTENTIONALLY_DEFERRED
   - id: T-11.7
     title: MLflow tracking and Docker packaging (FR-FU-04)
-    status: PLANNED
+    status: INTENTIONALLY_DEFERRED
   - id: T-11.8
     title: Hindi language version of the website copy
-    status: PLANNED
+    status: INTENTIONALLY_DEFERRED
   dependencies:
   - P10
   affected_paths: []
@@ -466,8 +466,8 @@ phases:
   last_updated: null
   evidence_pointer: null
   section:
-    start: 27115
-    end: 28690
+    start: 27171
+    end: 28866
 - phase_id: P12
   phase_name: Realistic anatomy redesign (owner request 2026-10-17)
   status: VERIFIED
@@ -517,8 +517,8 @@ phases:
   last_updated: null
   evidence_pointer: frontend/ASSETS.md
   section:
-    start: 28690
-    end: 31312
+    start: 28866
+    end: 31488
 - phase_id: P13
   phase_name: Simulated Indian cohort — research and design (Gate K, part 1)
   status: VERIFIED
@@ -551,8 +551,8 @@ phases:
   last_updated: null
   evidence_pointer: docs/22 §2a owner approval 2026-10-18
   section:
-    start: 31312
-    end: 33018
+    start: 31488
+    end: 33194
 - phase_id: P14
   phase_name: Cohort generator and validation (Gate K)
   status: VERIFIED
@@ -596,8 +596,8 @@ phases:
   last_updated: null
   evidence_pointer: reports/cohort/gate_k.md; GATES.md K1-K5 MET; owner approval 2026-10-18
   section:
-    start: 33018
-    end: 35440
+    start: 33194
+    end: 35616
 - phase_id: P15
   phase_name: 10-year prediction models on the cohort (Gate L)
   status: VERIFIED
@@ -641,8 +641,8 @@ phases:
   last_updated: null
   evidence_pointer: GATES.md L5 MET; reports/cohort/evaluation_L1.md, evaluation_L5.md, model_card.md (2026-10-18)
   section:
-    start: 35440
-    end: 38082
+    start: 35616
+    end: 38258
 - phase_id: P16
   phase_name: Cohort results in the report, Model & Data page and API
   status: VERIFIED
@@ -675,5 +675,5 @@ phases:
   evidence_pointer: '2026-10-18: frontend tests/cohortPage.test.js (93 vitest pass); tests/api cohort reports; tests/integration
     cohort pipeline (322 pytest pass); reports/academic_report.md v2; live API check; GATES.md 35 met'
   section:
-    start: 38082
-    end: 39604
+    start: 38258
+    end: 39780

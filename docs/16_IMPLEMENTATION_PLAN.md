@@ -110,8 +110,8 @@ Phases P0–P9 and P12–P16 are VERIFIED. P8–P10 owner/supervisor sign-offs w
 
 | Item | Status | What is left | Who |
 |---|---|---|---|
-| T-10.7 (Gate J) | IN_PROGRESS | Clean-clone re-run and `tools/reproducibility/check.py compare` (needs the code committed first) | Owner |
-| P11 (T-11.1–T-11.8) | PLANNED | Optional; T-11.1 LASI waits for Wave 2 release; T-11.6 is replaced by P13–P16 (D-048) | — |
+| T-10.7 (Gate J) | IN_PROGRESS | Clean-clone re-run and `tools/reproducibility/check.py compare`. The code was committed 2026-10-18 (`93b3f45`); the owner re-runs the NFHS-5 pipeline in a fresh clone (D-033) | Owner |
+| P11 (T-11.1–T-11.8) | INTENTIONALLY_DEFERRED | Owner declined the optional extras on 2026-10-18 | — |
 
 ## P0 · Project definition and documentation
 Status: VERIFIED · Depends: — · Paths: docs/, .agylite/ · Flags: testing · Evidence: docs/22_DECISIONS_AND_OPEN_QUESTIONS.md
@@ -257,19 +257,19 @@ Objective: End-to-end verified, benchmarked, audited, documented and reproducibl
 | T-10.7 | Clean reproducibility re-run and Gate J | IN_PROGRESS | T-10.2, T-10.3, T-10.4, T-10.6 | engineering/release | — | — | requires_data | NFR-REP-01; Gate J record |
 
 ## P11 · Optional enhancements (P2/P3 priority)
-Status: PLANNED · Depends: P10 · Paths: — · Flags: testing · Evidence: —
+Status: INTENTIONALLY_DEFERRED · Depends: P10 · Paths: — · Flags: testing · Evidence: —
 Objective: Optional extensions, each started only if time allows and approved; none on the essential path.
 
 | ID | Task | Status | Depends | Capabilities | Security | Design | Testing | Acceptance |
 |---|---|---|---|---|---|---|---|---|
-| T-11.1 | LASI Wave 1 (Indian adults 45+) comparison study (FR-FU-06) | PLANNED | T-6.6 | engineering/ai-systems | — | — | model | Separate report; access via IIPS |
-| T-11.2 | Isolation Forest anomaly reason (FR-RL-05) | PLANNED | T-7.3 | engineering/ai-systems | — | — | reliability | AC-RL-05 |
-| T-11.3 | Bootstrap uncertainty (FR-RL-06) | PLANNED | T-6.6 | engineering/ai-systems | — | — | reliability | AC-RL-06 |
-| T-11.4 | Dark theme with verified contrast | PLANNED | T-9.1 | design/design-system | — | yes | ui | All tokens ≥ thresholds |
-| T-11.5 | NHIS external validation study (FR-FU-01) | PLANNED | T-10.7 | engineering/ai-systems | — | — | model | Harmonization documented |
+| T-11.1 | LASI Wave 1 (Indian adults 45+) comparison study (FR-FU-06) | INTENTIONALLY_DEFERRED | T-6.6 | engineering/ai-systems | — | — | model | Separate report; access via IIPS |
+| T-11.2 | Isolation Forest anomaly reason (FR-RL-05) | INTENTIONALLY_DEFERRED | T-7.3 | engineering/ai-systems | — | — | reliability | AC-RL-05 |
+| T-11.3 | Bootstrap uncertainty (FR-RL-06) | INTENTIONALLY_DEFERRED | T-6.6 | engineering/ai-systems | — | — | reliability | AC-RL-06 |
+| T-11.4 | Dark theme with verified contrast | INTENTIONALLY_DEFERRED | T-9.1 | design/design-system | — | yes | ui | All tokens ≥ thresholds |
+| T-11.5 | NHIS external validation study (FR-FU-01) | INTENTIONALLY_DEFERRED | T-10.7 | engineering/ai-systems | — | — | model | Harmonization documented |
 | T-11.6 | Task B time-to-event research study (FR-FU-02) — superseded by P13–P16 (D-048) | INTENTIONALLY_DEFERRED | T-10.7 | engineering/ai-systems | — | — | model | Separate report; never merged into app claims |
-| T-11.7 | MLflow tracking and Docker packaging (FR-FU-04) | PLANNED | T-10.7 | engineering/release | — | — | integration | Optional; JSON records stay source of truth |
-| T-11.8 | Hindi language version of the website copy | PLANNED | T-10.7 | design/ux | — | yes | safety | Safety scan on translated copy |
+| T-11.7 | MLflow tracking and Docker packaging (FR-FU-04) | INTENTIONALLY_DEFERRED | T-10.7 | engineering/release | — | — | integration | Optional; JSON records stay source of truth |
+| T-11.8 | Hindi language version of the website copy | INTENTIONALLY_DEFERRED | T-10.7 | design/ux | — | yes | safety | Safety scan on translated copy |
 
 ## P12 · Realistic anatomy redesign (owner request 2026-10-17)
 Status: VERIFIED · Depends: P9 · Paths: frontend/, tools/anatomy_model/ · Flags: testing, design · Evidence: frontend/ASSETS.md
@@ -653,3 +653,11 @@ Objective: Present the cohort study and its 10-year model alongside the existing
 | 2026-10-18 | P8: READY_FOR_VERIFICATION → VERIFIED (evidence: all tasks verified 2026-10-18 (owner attestation)) |
 | 2026-10-18 | P9: IN_PROGRESS → READY_FOR_VERIFICATION |
 | 2026-10-18 | P9: READY_FOR_VERIFICATION → VERIFIED (evidence: all tasks verified 2026-10-18 (owner attestation)) |
+| 2026-10-18 | T-11.1: PLANNED → INTENTIONALLY_DEFERRED |
+| 2026-10-18 | T-11.2: PLANNED → INTENTIONALLY_DEFERRED |
+| 2026-10-18 | T-11.3: PLANNED → INTENTIONALLY_DEFERRED |
+| 2026-10-18 | T-11.4: PLANNED → INTENTIONALLY_DEFERRED |
+| 2026-10-18 | T-11.5: PLANNED → INTENTIONALLY_DEFERRED |
+| 2026-10-18 | T-11.7: PLANNED → INTENTIONALLY_DEFERRED |
+| 2026-10-18 | T-11.8: PLANNED → INTENTIONALLY_DEFERRED |
+| 2026-10-18 | P11: PLANNED → INTENTIONALLY_DEFERRED |

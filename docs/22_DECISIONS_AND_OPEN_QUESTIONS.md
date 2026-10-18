@@ -237,6 +237,7 @@ The project owner reviewed the documentation package and instructed: *"Everythin
 | UAT-web | Owner ran the built website locally (heartwise serve) and approved the 3D scroll scene, heart look and pages ("Everything is good", 2026-10-12) | CONFIRMED |
 | OQ-13 | Owner's hero heart image is a look reference only; the site uses a separately sourced, licence-checked realistic 3D heart model (T-9.2) | CONFIRMED |
 | T-13.4 | Simulated cohort design (docs/26 §3, §8) and assumptions (§5) approved as proposed: 10 lakh, men:women 70:30, ages 30-74, 65 % rural, visits 0/1/5/10, assumptions §5.1-§5.8 with sensitivity runs (owner reply "Prove" read as "Approve", 2026-10-18) | CONFIRMED |
+| P11 | Optional extras (Hindi, dark theme, bootstrap uncertainty, anomaly reason, MLflow/Docker, LASI, NHIS) declined by the owner 2026-10-18 ("I don't need anything in that"); intentionally deferred | CONFIRMED |
 | Owner sign-offs | T-8.2 references, T-8.4/S2 safety read-through, T-9.5/9.6/9.8/W4 look-and-feel, T-10.5/J7 UAT, T-10.6 academic report: approved by owner attestation 2026-10-18; no evaluator names or per-task UAT results were provided (reports/uat/uat_results.md) | CONFIRMED (attested) |
 | Gate L | 10-year cohort model (Cox, 20261018-062527-cox) and its one-time test evaluation accepted (reports/cohort/gate_l.md); owner "I approve the gate L" 2026-10-18 | CONFIRMED |
 | Gate K | Simulated cohort parameters frozen and validation accepted (reports/cohort/gate_k.md: 63 pass, 10 explained, 0 fail); owner "Approve gate K." 2026-10-18 | CONFIRMED |
