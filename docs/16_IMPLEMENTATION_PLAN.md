@@ -84,29 +84,34 @@ A run-dependent task moves to READY_FOR_VERIFICATION when its code and synthetic
 
 Phases P0–P9 and P12–P16 are VERIFIED. P8–P10 owner/supervisor sign-offs were recorded by owner attestation on 2026-10-18 (docs/22 §2a). The items below are open. Each says who is blocking it; a status changes only with evidence.
 
-**Resume here (agreed with the owner 2026-10-18):**
-1. **P7 is VERIFIED** (2026-10-18): Gate R3 heart-age reference = published Framingham profile (D'Agostino 2008); owner UAT plus implementer black-box check (16,360 requests, 0 failures). T-9.9 (Home shows only the person's own heart) also VERIFIED.
-2. **P13 and P14 VERIFIED (2026-10-18; Gate K approved by the owner).**
-   - The 10-lakh cohort is in `data/simulated/main/` (`heartwise cohort generate`), checked by pandera and pinned by a manifest.
-   - Validation: [reports/cohort/validation.md](../reports/cohort/validation.md) shows 63 pass, 10 explained, 0 fail.
-   - The source-tagged merge of NFHS-5 and the cohort (`heartwise data merge`, `configs/merged_dataset.yaml`) gives 1,821,915 rows.
-   - Gate K is MET (K1–K5): [reports/cohort/gate_k.md](../reports/cohort/gate_k.md).
-   - **P15 VERIFIED (2026-10-18; Gate L approved by the owner):**
-     - Cox was selected by the pre-set rule: within 1 % of XGBoost on validation, so the simplest.
-     - Test (read once): C 0.777, AUC 10 y 0.781, O/E 1.006, slope 1.01, error vs true risk 1.0 point.
-     - Against WHO 2019 South Asia on the same 77,773 people: C 0.737 vs 0.724, error 1.2 vs 2.5 points; WHO under-predicts by about 11 %.
-     - Gate L MET (L1–L4): [reports/cohort/gate_l.md](../reports/cohort/gate_l.md). Predictions use the year-0 visit only; visits 1 and 5 are in the data but not yet used for prediction (possible landmark-model extension).
-     - T-15.7 (owner request): landmark models from the year-1 and year-5 visits. Year 1 → next 9 years: C 0.778, O/E 1.00, error 1.0 point. Year 5 → next 5 years: C 0.784, O/E 0.99, error 0.8 point. Year 10 is the end of follow-up.
-   - **P16 VERIFIED (2026-10-18):**
-     - The Model & Data page has a "10-year cohort model" section with the simulated label on every block. Home has none.
-     - The API serves `cohort-*` reports by allow-listed name only.
-     - The academic report is at v2 (methods 3.4, results 4.7–4.10).
-     - The integration test covers the cohort pipeline. GATES.md has 35 met.
-   - **All planned phases P0–P16 are done** except the human items: S2 (two-person safety read-through), W4 (owner look-and-feel), J7 (UAT with evaluators), J8 (clean-clone re-run), plus T-8.2 and T-9.5/9.6/9.8 sign-offs. P11 holds optional extras.
-3. OQ-15 is resolved: the cohort's 10-year prediction appears only on the Model & Data page and in the report; Home keeps the WHO number ([22 §2a](22_DECISIONS_AND_OPEN_QUESTIONS.md)).
-4. Remaining P8–P10 items are owner/supervisor steps and run alongside P13.
-5. Run the site with `.venv/bin/heartwise serve` (or `source .venv/bin/activate` first); a conda `(base)` shell does not have `heartwise` on PATH.
-6. Owner rules added 2026-10-18 ([22](22_DECISIONS_AND_OPEN_QUESTIONS.md) D-50–D-52): cohort ≥ 10 lakh with men:women 70:30 by default (config, not code); nothing hardcoded — all datasets are config entries merged into one source-tagged table (T-14.6); the result page shows only the person's own heart, NFHS-5 moved off Home (T-9.9, done).
+**Resume here (updated 2026-10-18, end of session):**
+
+**State:** every phase is done and approved except **one item: J8 / T-10.7, the clean-clone reproducibility re-run** (P10 stays IN_PROGRESS only for this). P11 optional extras were declined by the owner (INTENTIONALLY_DEFERRED). GATES.md: 38 of 39 met.
+
+**Code:** committed and pushed to <https://github.com/Vikhyath-thelazycoder/HeartWise> (branch `main`; the repository is public). Survey data, models, logs and generated JSON stay local by `.gitignore` (DHS terms).
+
+**The only remaining task — J8 (owner runs it; NFHS-5 training is the owner's per D-033):**
+1. `git clone https://github.com/Vikhyath-thelazycoder/HeartWise.git heartwise-check && cd heartwise-check`
+2. `python3.11 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt -r requirements-dev.txt && pip install -e . --no-deps`
+3. Copy the three DHS archives in and run the NFHS-5 pipeline exactly as in [reports/academic_report.md §6](../reports/academic_report.md):
+   - `heartwise data register` (×3: `nfhs5_women_ir`, `nfhs5_men_mr`, `nfhs5_household_pr`)
+   - `extract → clean → report data-quality → split → train run/select/verify → model build → evaluate final → report model-card`
+4. `python tools/reproducibility/check.py compare --baseline <original project>/reports/reproducibility/baseline.json`. The baseline is not in git, so use the copy in the original folder.
+5. **Pass rule (NFR-REP-01):** identical hashes, split ID and counts, and metrics within 1e-6. On pass: tick J8 in GATES.md, set T-10.7 and P10 to VERIFIED, and write `reports/reproducibility/result.md`. On mismatch: investigate the difference and do not tick. If the owner chooses to skip it, record T-10.7 as INTENTIONALLY_DEFERRED with the owner's words in docs/22.
+
+**Already done (details in the sections and reports linked):**
+- P0–P9: documentation, data (NFHS-5), cleaning, models, calibration, inference, safety, website. P7 Gate R3 heart-age reference is the Framingham profile (D'Agostino 2008).
+- P8–P10 owner/supervisor sign-offs (T-8.2, T-8.4/S2, T-9.5/9.6/9.8/W4, T-10.5/J7, T-10.6) were recorded by **owner attestation** without per-person UAT records ([22 §2a](22_DECISIONS_AND_OPEN_QUESTIONS.md), [reports/uat/uat_results.md](../reports/uat/uat_results.md)).
+- P12: anatomy redesign.
+- P13–P16: simulated 10-lakh Indian cohort.
+  - Research and sources: [26](26_SIMULATED_COHORT_RESEARCH.md), [27](27_REFERENCES.md).
+  - Gate K: validation 63 pass, 10 explained, 0 fail.
+  - Gate L: Cox 10-year model, C 0.777, O/E 1.006, error vs true risk 1.0 point; better than WHO 2019 on the same people.
+  - Landmark models from the year-1 and year-5 visits.
+  - Model & Data page section, `cohort-*` API reports, academic report v2.
+- Owner rules in force: cohort size and men:women ratio are config, not code (D-050); all datasets merge into one table with a source tag (D-051); Home shows only the person's own heart and the cohort never appears there (D-052, OQ-15); correlations use option (a) (D-053).
+
+**Practical notes:** run the site with `.venv/bin/heartwise serve` (a conda `(base)` shell has no `heartwise` on PATH). Cohort commands are in [19 §5](19_CONFIGURATION_AND_SETUP.md).
 
 | Item | Status | What is left | Who |
 |---|---|---|---|
