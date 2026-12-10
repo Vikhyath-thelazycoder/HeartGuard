@@ -1,0 +1,62 @@
+package dev.heartguard.app.data
+
+import dev.heartguard.app.contract.EventFrame
+import dev.heartguard.app.contract.VitalsFlag
+import dev.heartguard.app.contract.VitalsFrame
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+
+enum class LinkState { IDLE, SCANNING, CONNECTING, CONNECTED, DISCONNECTED, BLUETOOTH_OFF, NO_PERMISSION }
+
+data class LoggedEvent(val atMillis: Long, val event: EventFrame)
+
+/**
+ * In-memory live state shared by the service and the screens. Holds the last [IotConfig.BUFFER_MINUTES]
+ * of readings, de-duplicated by seq (docs/28 §4). Consent-gated storage on disk comes with T-18.6.
+ */
+object MonitorRepository {
+    private const val KEEP = IotConfig.BUFFER_MINUTES * 60
+
+    private val _link = MutableStateFlow(LinkState.IDLE)
+    val link: StateFlow<LinkState> = _link.asStateFlow()
+
+    private val _history = MutableStateFlow<List<VitalsFrame>>(emptyList())
+    val history: StateFlow<List<VitalsFrame>> = _history.asStateFlow()
+
+    private val _events = MutableStateFlow<List<LoggedEvent>>(emptyList())
+    val events: StateFlow<List<LoggedEvent>> = _events.asStateFlow()
+
+    private val _lastSeenMillis = MutableStateFlow(0L)
+    val lastSeenMillis: StateFlow<Long> = _lastSeenMillis.asStateFlow()
+
+    fun setLink(state: LinkState) = _link.update { state }
+
+    /** Last seq held, for the buffer request after a reconnect (0 = ask for everything). */
+    fun lastSeq(): Long = _history.value.lastOrNull()?.seq ?: 0L
+
+    fun add(frames: List<VitalsFrame>) {
+        if (frames.isEmpty()) return
+        _history.update { old ->
+            // A reboot restarts seq at 0: device time going backwards starts a new series.
+            val first = frames.first()
+            val base = old.lastOrNull()
+            val reboot = base != null && !first.has(VitalsFlag.BUFFERED) && first.deviceTimeMs < base.deviceTimeMs
+            val kept = if (reboot) emptyList() else old
+            (kept + frames).associateBy { it.seq }.values.sortedBy { it.seq }.takeLast(KEEP)
+        }
+        _lastSeenMillis.value = System.currentTimeMillis()
+    }
+
+    /** "Delete my data": empties the in-memory readings and events. */
+    fun clear() {
+        _history.value = emptyList()
+        _events.value = emptyList()
+        _lastSeenMillis.value = 0L
+    }
+
+    fun addEvent(e: EventFrame) {
+        _events.update { (listOf(LoggedEvent(System.currentTimeMillis(), e)) + it).take(100) }
+    }
+}

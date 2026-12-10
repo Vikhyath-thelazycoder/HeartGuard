@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">HeartGuard</string>
+    <string name="channel_monitoring">Live monitoring</string>
+    <string name="notif_title">HeartGuard is monitoring</string>
+    <string name="notif_starting">Starting…</string>
+    <string name="notif_link">Kit: %1$s</string>
+    <string name="notif_waiting">Connected, waiting for the first reading</string>
+    <string name="notif_sensor_off">Sensor off: put your finger back</string>
+    <string name="notif_unreliable">Signal unreliable: keep your hand still</string>
+    <string name="notif_vitals">Heart %1$d bpm · Oxygen %2$d %%</string>
+</resources>
