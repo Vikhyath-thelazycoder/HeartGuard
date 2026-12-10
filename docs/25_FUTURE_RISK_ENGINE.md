@@ -1,13 +1,13 @@
 # 25 · Future Risk Engine (WHO 2019 CVD risk model, South Asia)
 
-> **Authority:** the component that produces HEARTWISE's main user-facing output — a genuine **10-year future risk of heart attack or stroke** — plus heart age, factor contributions and What-If values. Added 2026-10-11 after the owner required future prediction with blood pressure and cholesterol for Indian users (D-28, D-29). Data-driven ML on Indian survey data is specified in [02 §11](02_DATASET_RESEARCH.md) and [05](05_ML_METHODOLOGY.md).
-> **Status (2026-10-12):** engine implemented (`heartwise.risk.who_cvd`) and reproduces all 2,100 published South Asia chart cells exactly. Open: heart-age reference profile source (OQ-12) before Gate R closes.
+> **Authority:** the component that produces HeartGuard's main user-facing output — a genuine **10-year future risk of heart attack or stroke** — plus heart age, factor contributions and What-If values. Added 2026-10-11 after the owner required future prediction with blood pressure and cholesterol for Indian users (D-28, D-29). Data-driven ML on Indian survey data is specified in [02 §11](02_DATASET_RESEARCH.md) and [05](05_ML_METHODOLOGY.md).
+> **Status (2026-10-12):** engine implemented (`heartguard.risk.who_cvd`) and reproduces all 2,100 published South Asia chart cells exactly. Open: heart-age reference profile source (OQ-12) before Gate R closes.
 
 ---
 
 ## 1. Why this component exists
 
-A machine-learning model can only predict the future if it is trained on people who were followed over time. No public Indian dataset with follow-up of heart attacks was found ([02 §11](02_DATASET_RESEARCH.md)). The **WHO 2019 cardiovascular risk model** was built from long-term cohorts and is designed to estimate future risk, recalibrated for 21 world regions, including South Asia. HEARTWISE uses it as the future-risk engine, and uses its own ML models (trained on Indian NFHS-5 data) for the data-science part of the project.
+A machine-learning model can only predict the future if it is trained on people who were followed over time. No public Indian dataset with follow-up of heart attacks was found ([02 §11](02_DATASET_RESEARCH.md)). The **WHO 2019 cardiovascular risk model** was built from long-term cohorts and is designed to estimate future risk, recalibrated for 21 world regions, including South Asia. HeartGuard uses it as the future-risk engine, and uses its own ML models (trained on Indian NFHS-5 data) for the data-science part of the project.
 
 ## 2. Source facts
 
@@ -57,7 +57,7 @@ A machine-learning model can only predict the future if it is trained on people 
 
 ## 5. Implementation contract
 
-`heartwise.risk.who_cvd`:
+`heartguard.risk.who_cvd`:
 - `compute_risk(inputs: RiskInput, region="south_asia", model="lab"|"nonlab") -> RiskResult(ten_year_risk, model_used, contributions, applicable, notes)`
 - `heart_age(inputs) -> float | None` (bisection over age 40–74/80 on the reference profile)
 - `what_if(base: RiskInput, changes: dict) -> RiskComparison(risk_before, risk_after, delta_pp, heart_age_before, heart_age_after)`

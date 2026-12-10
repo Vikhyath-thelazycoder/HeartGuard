@@ -7,9 +7,9 @@ from pathlib import Path
 import pyarrow.parquet as pq
 import pytest
 
-from heartwise.config import load_settings
-from heartwise.config.datasets import load_dataset_sources, load_feature_schema
-from heartwise.data import ingestion
+from heartguard.config import load_settings
+from heartguard.config.datasets import load_dataset_sources, load_feature_schema
+from heartguard.data import ingestion
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 

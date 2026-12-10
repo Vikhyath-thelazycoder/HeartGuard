@@ -9,9 +9,9 @@ from pathlib import Path
 import pytest
 import yaml
 
-from heartwise.config import load_settings
-from heartwise.guidance.references import GuidanceConfig, load_guidance, stale_references
-from heartwise.guidance.safety import (
+from heartguard.config import load_settings
+from heartguard.guidance.references import GuidanceConfig, load_guidance, stale_references
+from heartguard.guidance.safety import (
     SafetyConfig,
     checkup_message,
     emergency_message,
@@ -19,7 +19,7 @@ from heartwise.guidance.safety import (
     scan_files,
     scan_text,
 )
-from heartwise.services.risk_service import NOTE_TEXT
+from heartguard.services.risk_service import NOTE_TEXT
 
 pytestmark = pytest.mark.safety
 

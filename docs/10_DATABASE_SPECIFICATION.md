@@ -6,7 +6,7 @@
 
 ## 1. Decision: no database in v1
 
-**What:** HEARTWISE v1 uses no PostgreSQL (and no SQLite). Metadata lives in versioned JSON/YAML files; user inputs are not persisted at all.
+**What:** HeartGuard v1 uses no PostgreSQL (and no SQLite). Metadata lives in versioned JSON/YAML files; user inputs are not persisted at all.
 
 **Why it matters:** a database brings credentials, migrations, backups, access control and a new place where sensitive data can leak. It should exist only if a requirement needs it.
 
@@ -30,7 +30,7 @@
 
 ## 2. File-based "schema"
 
-Each JSON file has a top-level `schema_version` and is validated by a Pydantic model in `heartwise.contracts.manifests` when written and when read.
+Each JSON file has a top-level `schema_version` and is validated by a Pydantic model in `heartguard.contracts.manifests` when written and when read.
 
 ```mermaid
 erDiagram
@@ -111,8 +111,8 @@ Unit tests write manifests into `tmp_path`, verify round-trip validation, refusa
 ## 3. Extension path (if a database is later justified)
 
 1. Add SQLAlchemy 2.x models mirroring the manifests above (DatasetVersion, ModelVersion, EvaluationRun, GuidanceReference) — **still no raw inputs**.
-2. Start with SQLite file `heartwise.db` (gitignored); migrations with Alembic.
-3. Move to PostgreSQL by changing `HEARTWISE_DATABASE_URL`; credentials from environment only; least-privilege role (SELECT/INSERT on app tables, no DDL at runtime).
+2. Start with SQLite file `heartguard.db` (gitignored); migrations with Alembic.
+3. Move to PostgreSQL by changing `HEARTGUARD_DATABASE_URL`; credentials from environment only; least-privilege role (SELECT/INSERT on app tables, no DDL at runtime).
 4. Primary keys: UUID or the existing version strings; foreign keys with `ON DELETE RESTRICT`; indexes on `dataset_version`, `model_version`, `created_at`.
 5. If prediction history is ever required: store model version, timestamp, probability bucket and reliability status only — no feature values — with a documented retention period (e.g., 30 days) and a deletion job; requires a privacy review first.
 6. Tests: separate test database (SQLite in-memory or a disposable Postgres container), transactions rolled back per test.

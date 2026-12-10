@@ -11,17 +11,17 @@ import pandas as pd
 import pytest
 from fastapi.testclient import TestClient
 
-from heartwise.config import Settings
-from heartwise.config.datasets import FeatureSchema
-from heartwise.contracts.assessment import MlScenarioRequest
-from heartwise.errors import DataValidationError, ScenarioValidationError
-from heartwise.explainability import shap_explainer
-from heartwise.features.preprocessing import model_inputs
-from heartwise.models import calibration, candidates, registry
-from heartwise.reliability import checks
-from heartwise.services.assessment_service import AssessmentService
-from heartwise.services.risk_service import RiskRequest
-from heartwise.simulation import ml_whatif
+from heartguard.config import Settings
+from heartguard.config.datasets import FeatureSchema
+from heartguard.contracts.assessment import MlScenarioRequest
+from heartguard.errors import DataValidationError, ScenarioValidationError
+from heartguard.explainability import shap_explainer
+from heartguard.features.preprocessing import model_inputs
+from heartguard.models import calibration, candidates, registry
+from heartguard.reliability import checks
+from heartguard.services.assessment_service import AssessmentService
+from heartguard.services.risk_service import RiskRequest
+from heartguard.simulation import ml_whatif
 from tests.data.conftest import synthetic_model_frame
 
 from .conftest import BASE
@@ -126,7 +126,7 @@ def test_calibration_context_comes_from_the_final_evaluation(service: Assessment
 def test_explain_adds_up_for_every_model_type(
     algorithm: str, schema: FeatureSchema, settings: Settings
 ) -> None:
-    from heartwise.config.model_config import load_model_config
+    from heartguard.config.model_config import load_model_config
 
     config = load_model_config(settings)
     frame = synthetic_model_frame(schema, rows=3000, seed=4)
@@ -203,7 +203,7 @@ def test_explain_failure_keeps_the_prediction(
 def test_explain_global_report_exists(settings: Settings) -> None:
     import json
 
-    from heartwise.models import build
+    from heartguard.models import build
 
     data = json.loads((build.final_dir(settings) / build.SHAP_FILE).read_text())
     assert len(data["features"]) == 11 and "not causes" in data["note"]
@@ -297,7 +297,7 @@ def test_api_fails_closed_when_the_model_file_is_tampered(
 ) -> None:
     import shutil
 
-    from heartwise.api.app import create_app
+    from heartguard.api.app import create_app
 
     root = tmp_path / "copy"
     shutil.copytree(settings.project_root, root, ignore=shutil.ignore_patterns("data"))

@@ -11,8 +11,8 @@ import pandas as pd
 import pytest
 from pydantic import BaseModel
 
-from heartwise.observability import REDACTED, configure_logging
-from heartwise.observability.logging_config import LOG_FILE_NAME
+from heartguard.observability import REDACTED, configure_logging
+from heartguard.observability.logging_config import LOG_FILE_NAME
 
 pytestmark = pytest.mark.unit
 
@@ -35,7 +35,7 @@ def log_file(tmp_path: Path) -> Iterator[Path]:
 
 
 def _read(path: Path) -> str:
-    for handler in logging.getLogger("heartwise").handlers:
+    for handler in logging.getLogger("heartguard").handlers:
         handler.flush()
     return path.read_text(encoding="utf-8")
 
@@ -48,7 +48,7 @@ def _assert_no_values(text: str) -> None:
 def test_dict_argument_is_redacted(
     log_file: Path, synthetic_assessment_payload: dict[str, object]
 ) -> None:
-    logging.getLogger("heartwise.services").info("received %s", synthetic_assessment_payload)
+    logging.getLogger("heartguard.services").info("received %s", synthetic_assessment_payload)
     text = _read(log_file)
     _assert_no_values(text)
     assert "received %s " + REDACTED in text
@@ -57,14 +57,14 @@ def test_dict_argument_is_redacted(
 def test_mapping_style_format_is_redacted(
     log_file: Path, synthetic_assessment_payload: dict[str, object]
 ) -> None:
-    logging.getLogger("heartwise").info("age=%(age_years)s", synthetic_assessment_payload)
+    logging.getLogger("heartguard").info("age=%(age_years)s", synthetic_assessment_payload)
     _assert_no_values(_read(log_file))
 
 
 def test_dict_as_message_is_redacted(
     log_file: Path, synthetic_assessment_payload: dict[str, object]
 ) -> None:
-    logging.getLogger("heartwise").warning(synthetic_assessment_payload)
+    logging.getLogger("heartguard").warning(synthetic_assessment_payload)
     text = _read(log_file)
     _assert_no_values(text)
     assert REDACTED in text
@@ -85,14 +85,14 @@ def test_record_like_argument_is_redacted(
     make_payload: Callable[[dict[str, object]], object],
 ) -> None:
     payload = make_payload(synthetic_assessment_payload)
-    logging.getLogger("heartwise.data").error("step failed for %s after %d rows", payload, 3)
+    logging.getLogger("heartguard.data").error("step failed for %s after %d rows", payload, 3)
     text = _read(log_file)
     _assert_no_values(text)
     assert f"step failed for {REDACTED} after 3 rows" in text
 
 
 def test_counts_and_field_names_are_kept(log_file: Path) -> None:
-    logging.getLogger("heartwise").info("validation failed: %d errors in %s", 2, "age_years")
+    logging.getLogger("heartguard").info("validation failed: %d errors in %s", 2, "age_years")
     assert "validation failed: 2 errors in age_years" in _read(log_file)
 
 

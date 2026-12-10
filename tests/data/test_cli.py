@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from heartwise.cli import main
+from heartguard.cli import main
 from tests.data.conftest import MEN, WOMEN, MakeArchive
 
 pytestmark = pytest.mark.data
@@ -31,7 +31,7 @@ def test_register_then_extract_all_sources(
     assert "extracted nfhs5_women_ir -> data/interim/nfhs5_women_extract.parquet" in out
     assert "extracted nfhs5_men_mr -> data/interim/nfhs5_men_extract.parquet" in out
     assert "(published 50: match)" in out
-    assert (data_root / "logs" / "heartwise.log").is_file()
+    assert (data_root / "logs" / "heartguard.log").is_file()
 
 
 def test_errors_exit_non_zero_with_message(

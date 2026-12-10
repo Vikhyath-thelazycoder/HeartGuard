@@ -12,16 +12,16 @@ import pandas as pd
 import pyarrow.parquet as pq
 import pytest
 
-from heartwise.config import Settings, load_settings
-from heartwise.config.datasets import (
+from heartguard.config import Settings, load_settings
+from heartguard.config.datasets import (
     DatasetSource,
     DatasetSourcesConfig,
     FeatureSchema,
     load_dataset_sources,
 )
-from heartwise.contracts.manifests import ExtractManifest
-from heartwise.data import ingestion
-from heartwise.errors import ConfigError, IngestionError, ProvenanceError, SchemaMismatchError
+from heartguard.contracts.manifests import ExtractManifest
+from heartguard.data import ingestion
+from heartguard.errors import ConfigError, IngestionError, ProvenanceError, SchemaMismatchError
 from tests.data.conftest import (
     JUNK_COLUMN,
     MEN,
@@ -305,7 +305,7 @@ def test_extract_refuses_when_disk_space_is_short(
 ) -> None:
     ingestion.register_source(settings, sources, WOMEN, make_archive())
     monkeypatch.setattr(
-        "heartwise.data.ingestion.shutil.disk_usage", lambda _path: type("U", (), {"free": 10})()
+        "heartguard.data.ingestion.shutil.disk_usage", lambda _path: type("U", (), {"free": 10})()
     )
     with pytest.raises(IngestionError, match="Not enough free disk space"):
         ingestion.extract_source(settings, sources, schema, WOMEN)
@@ -339,7 +339,7 @@ def test_no_survey_values_in_logs_or_manifests(
     make_archive: MakeArchive,
     caplog: pytest.LogCaptureFixture,
 ) -> None:
-    caplog.set_level(logging.DEBUG, logger="heartwise")
+    caplog.set_level(logging.DEBUG, logger="heartguard")
     frame = synthetic_frame(schema, WOMEN)
     manifest = _register_and_extract(settings, sources, schema, make_archive(frame=frame))
 

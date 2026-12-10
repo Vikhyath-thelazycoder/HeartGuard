@@ -10,7 +10,7 @@ Show, in one coherent and polished application, what a **responsible** machine-l
 
 ## 2. Problem statement
 
-Student ML health projects commonly train a classifier on a small or poorly documented "heart disease" dataset, report accuracy, and wrap it in a form that outputs "risk". This hides leakage, miscalibration, unclear targets, population mismatch and unsafe claims. HEARTWISE addresses this by making each of those concerns visible, tested and documented, while remaining achievable for a small student team on a laptop.
+Student ML health projects commonly train a classifier on a small or poorly documented "heart disease" dataset, report accuracy, and wrap it in a form that outputs "risk". This hides leakage, miscalibration, unclear targets, population mismatch and unsafe claims. HeartGuard addresses this by making each of those concerns visible, tested and documented, while remaining achievable for a small student team on a laptop.
 
 ## 3. Personas
 
@@ -48,7 +48,7 @@ Priorities: **P0** essential · **P1** complete academic demonstration · **P2**
 
 ### 6.2 Overview
 
-**FR-OV-01 Project explanation (P0).** Show what HEARTWISE is and the exact target sentence. · Depends: OQ-01. · Failure: n/a (static). · Tests: frontend render test. · AC-UI-01.
+**FR-OV-01 Project explanation (P0).** Show what HeartGuard is and the exact target sentence. · Depends: OQ-01. · Failure: n/a (static). · Tests: frontend render test. · AC-UI-01.
 
 **FR-OV-02 Can/cannot and not-diagnostic statement (P0).** Two-column list + disclaimer. · Tests: safety + frontend render test. · AC-SF-03.
 

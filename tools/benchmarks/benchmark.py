@@ -23,9 +23,9 @@ from typing import Any
 
 from fastapi.testclient import TestClient
 
-from heartwise.api.app import create_app
-from heartwise.config import load_settings
-from heartwise.models import registry
+from heartguard.api.app import create_app
+from heartguard.config import load_settings
+from heartguard.models import registry
 
 RUNS = 100
 RSS_LIMIT_BYTES = 12 * 1024**3  # NFR-RES-01

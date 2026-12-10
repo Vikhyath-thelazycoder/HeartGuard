@@ -16,8 +16,8 @@ Avoid: giant files/functions, duplicated logic, magic numbers (put them in confi
 |---|---|---|
 | Ruff (lint + format) | **Mandatory** | `pyproject.toml`: line length 100; rules `E,F,W,I,B,UP,SIM,N,S` (bandit-style security rules; tests may ignore `S101`) |
 | pytest | **Mandatory** | `pyproject.toml` markers: `unit`, `data`, `leakage`, `model`, `calibration`, `reliability`, `explain`, `whatif`, `safety`, `integration`, `slow`, `requires_data` |
-| pytest-cov | Recommended | Coverage reported for `src/heartwise`; target ≥ 80 % line coverage on `reliability`, `simulation`, `guidance`, `models.registry`, `models.inference` |
-| mypy | Optional (recommended) | `--strict` on `heartwise.contracts`, `heartwise.reliability`, `heartwise.simulation`; lenient elsewhere |
+| pytest-cov | Recommended | Coverage reported for `src/heartguard`; target ≥ 80 % line coverage on `reliability`, `simulation`, `guidance`, `models.registry`, `models.inference` |
+| mypy | Optional (recommended) | `--strict` on `heartguard.contracts`, `heartguard.reliability`, `heartguard.simulation`; lenient elsewhere |
 | pre-commit | Optional | ruff, ruff-format, end-of-file-fixer, check-added-large-files (blocks > 1 MB, protects against committing data) |
 | pip-audit | **Mandatory before release** | `pip-audit -r requirements.txt` |
 | Git | **Mandatory** | Branch per task (`t-5.2-xgboost-training`), small commits, PR/merge checklist (§8) |
@@ -26,7 +26,7 @@ Avoid: giant files/functions, duplicated logic, magic numbers (put them in confi
 
 | Item | Convention | Example |
 |---|---|---|
-| Packages/modules | `snake_case`, nouns | `heartwise.reliability.plausibility` |
+| Packages/modules | `snake_case`, nouns | `heartguard.reliability.plausibility` |
 | Functions | `snake_case`, verbs | `assign_splits`, `explain_local` |
 | Classes | `PascalCase` | `AssessmentInput`, `ModelManifest` |
 | Exceptions | `PascalCase` + `Error` | `SchemaMismatchError` |
@@ -42,27 +42,27 @@ Avoid: giant files/functions, duplicated logic, magic numbers (put them in confi
 ## 4. Typing and contracts
 
 - Public functions fully annotated; `from __future__ import annotations`.
-- DataFrames crossing module boundaries are validated with Pandera schemas (`heartwise.data.validation`); single records with Pydantic models (`heartwise.contracts`).
+- DataFrames crossing module boundaries are validated with Pandera schemas (`heartguard.data.validation`); single records with Pydantic models (`heartguard.contracts`).
 - No `Any` in public signatures of `contracts`, `services`, `reliability`, `simulation`.
 
 ## 5. Exceptions
 
-- Base `HeartwiseError`; subclasses per failure family (`ConfigError`, `ProvenanceError`, `IngestionError` (archive/resource limits), `DataValidationError`, `ExcessiveExclusionError`, `LeakageError`, `SplitError`, `TrainingError`, `CalibrationError`, `ArtifactError`, `SchemaMismatchError`, `InferenceError`, `ExplanationError`, `ScenarioValidationError`, `ReevaluationRefused`).
+- Base `HeartGuardError`; subclasses per failure family (`ConfigError`, `ProvenanceError`, `IngestionError` (archive/resource limits), `DataValidationError`, `ExcessiveExclusionError`, `LeakageError`, `SplitError`, `TrainingError`, `CalibrationError`, `ArtifactError`, `SchemaMismatchError`, `InferenceError`, `ExplanationError`, `ScenarioValidationError`, `ReevaluationRefused`).
 - Raise early with a message that helps the developer and **contains no health values**.
 - Catch only where you can handle; services translate exceptions into result objects for the UI ([03 §4.4](03_SYSTEM_ARCHITECTURE.md)).
 - **A failed prediction stays failed**: never return defaults, cached values from another input, or random numbers.
 
 ## 6. Logging
 
-- Standard library `logging`, configured once in `heartwise.observability.logging_config` (JSON-lines formatter optional).
+- Standard library `logging`, configured once in `heartguard.observability.logging_config` (JSON-lines formatter optional).
 - Module-level `logger = logging.getLogger(__name__)`.
 - Levels: DEBUG (dev only, still no input values), INFO (pipeline milestones, counts), WARNING (recoverable issues), ERROR (failed operations).
 - Logging policy and redaction filter: [11 §6](11_SECURITY_AND_PRIVACY.md).
 
 ## 7. Configuration
 
-- All tunables in `configs/*.yaml`, loaded into Pydantic models in `heartwise.config.settings`; validated at start-up; one `Settings` object passed explicitly (no module-level singletons except a cached loader).
-- Environment variables (prefix `HEARTWISE_`) override paths and log level only.
+- All tunables in `configs/*.yaml`, loaded into Pydantic models in `heartguard.config.settings`; validated at start-up; one `Settings` object passed explicitly (no module-level singletons except a cached loader).
+- Environment variables (prefix `HEARTGUARD_`) override paths and log level only.
 - Paths resolved relative to the project root; no hard-coded absolute paths.
 
 ## 8. Dependency management

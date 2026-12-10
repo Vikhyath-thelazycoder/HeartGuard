@@ -1,9 +1,9 @@
-# Model card — HEARTWISE `20261017-195729-logistic-regression`
+# Model card — HeartGuard `20261017-195729-logistic-regression`
 
 > Generated from `artifacts/models/20261017-195729-logistic-regression/manifest.json` and `reports/` files. Sections marked ✍ need human review before Gate E.
 
 ## 1. Model purpose ✍
-HEARTWISE's NFHS-5 machine-learning model estimates how likely an Indian respondent with these values is to report *already having* heart disease. The user-facing 10-year risk comes from the separate WHO 2019 South-Asia engine. This model is **not a diagnostic tool** and not a future-risk estimate.
+HeartGuard's NFHS-5 machine-learning model estimates how likely an Indian respondent with these values is to report *already having* heart disease. The user-facing 10-year risk comes from the separate WHO 2019 South-Asia engine. This model is **not a diagnostic tool** and not a future-risk estimate.
 
 ## 2. Target
 - NFHS-5 item `s728e` (women) / `sm627e` (men): currently has heart disease; yes = 1, no = 0; "don't know" excluded.

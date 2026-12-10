@@ -6,14 +6,14 @@ from typing import Any
 import pytest
 import yaml
 
-from heartwise.config import load_settings
-from heartwise.config.datasets import (
+from heartguard.config import load_settings
+from heartguard.config.datasets import (
     DatasetSourcesConfig,
     FeatureSchema,
     load_dataset_sources,
     load_feature_schema,
 )
-from heartwise.errors import ConfigError
+from heartguard.errors import ConfigError
 
 pytestmark = pytest.mark.unit
 

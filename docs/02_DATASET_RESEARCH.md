@@ -61,7 +61,7 @@
 
 **Task B — future cardiovascular risk prediction.** The label is an event that happens *after* a defined prediction time, within a defined horizon (for example "first heart attack within 10 years"). This needs longitudinal data, a clear baseline time, follow-up, handling of people lost to follow-up (censoring) and protection against using information from after the baseline (temporal leakage).
 
-**Why this matters for HEARTWISE:** in a cross-sectional survey many "risk factors" are measured *after* the disease began. A person who had a heart attack may since have stopped smoking, started exercising, or been diagnosed with high blood pressure during follow-up care. A Task A model learns these associations, including reverse-direction ones. Its output must therefore be described as an association-based estimate for a *reported existing condition* — not as personal future risk.
+**Why this matters for HeartGuard:** in a cross-sectional survey many "risk factors" are measured *after* the disease began. A person who had a heart attack may since have stopped smoking, started exercising, or been diagnosed with high blood pressure during follow-up care. A Task A model learns these associations, including reverse-direction ones. Its output must therefore be described as an association-based estimate for a *reported existing condition* — not as personal future risk.
 
 ---
 
@@ -178,7 +178,7 @@ The working title "Confidence-Aware Explainable Machine Learning for **Personali
 - "Confidence-aware" suggests a single confidence score, which the brief forbids unless rigorously defined (see [06_RELIABILITY_AND_UNCERTAINTY.md](06_RELIABILITY_AND_UNCERTAINTY.md)).
 
 **Proposed title (PROVISIONAL, open question OQ-01):**
-*"HEARTWISE: Reliability-Aware, Explainable Machine Learning for Estimating Self-Reported Coronary Heart Disease or Heart Attack, with What-If Analysis"*
+*"HeartGuard: Reliability-Aware, Explainable Machine Learning for Estimating Self-Reported Coronary Heart Disease or Heart Attack, with What-If Analysis"*
 
 **User-facing output wording:** "Estimated probability that a BRFSS respondent with a similar profile reported having been told they had coronary heart disease or a heart attack." Never "your risk of heart disease".
 
@@ -198,7 +198,7 @@ The working title "Confidence-Aware Explainable Machine Learning for **Personali
 
 **Rules (non-negotiable):** never deduplicate on identical *feature values* (coarse categorical survey answers make identical rows normal — they are different people); never add Kaggle derivatives of the same survey; never oversample to inflate counts; report every count above in the data-quality report.
 
-**Evidence from other studies** (secondary, for planning only): a 2015-BRFSS study reported 441,456 records falling to 332,008 after removing missing values; a 2022-derived Kaggle file reportedly falls to ≈ 246,000 rows with *complete cases*. **Complete-case analysis could therefore push the pooled count below 500,000.** HEARTWISE will exclude only rows with a missing **target**, and handle missing **feature** values with documented imputation/"missing" categories inside the training pipeline, so that usable labelled rows stay as close to the raw total as is defensible.
+**Evidence from other studies** (secondary, for planning only): a 2015-BRFSS study reported 441,456 records falling to 332,008 after removing missing values; a 2022-derived Kaggle file reportedly falls to ≈ 246,000 rows with *complete cases*. **Complete-case analysis could therefore push the pooled count below 500,000.** HeartGuard will exclude only rows with a missing **target**, and handle missing **feature** values with documented imputation/"missing" categories inside the training pipeline, so that usable labelled rows stay as close to the raw total as is defensible.
 
 ---
 
@@ -225,7 +225,7 @@ The working title "Confidence-Aware Explainable Machine Learning for **Personali
 
 ## 9. Strategy evaluation
 
-| Strategy | For HEARTWISE | Verdict |
+| Strategy | For HeartGuard | Verdict |
 |---|---|---|
 | **A — one primary dataset** (BRFSS 2024 alone) | Simplest; 457,670 raw rows (< 500k); no BP/cholesterol | Viable fallback; misses size preference |
 | **A′ — BRFSS 2023 alone** | 433,323 rows; richer features (BP, cholesterol awareness) | Used as **separate enriched experiment** (D) |

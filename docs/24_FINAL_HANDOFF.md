@@ -1,13 +1,13 @@
 # 24 · Final Handoff
 
-> For the implementation agent or developer who picks up HEARTWISE. Read this, then [00](00_MASTER_PROJECT_SPECIFICATION.md), then the plan [16](16_IMPLEMENTATION_PLAN.md). You do not need the original conversation.
+> For the implementation agent or developer who picks up HeartGuard. Read this, then [00](00_MASTER_PROJECT_SPECIFICATION.md), then the plan [16](16_IMPLEMENTATION_PLAN.md). You do not need the original conversation.
 > **State at handoff (2026-10-11):** documentation phase complete; awaiting owner review (T-0.6). No code, no data downloads, no models, no tests exist.
 
 ---
 
 ## 1. Project summary
 
-HEARTWISE is an academic, India-localised website (3D heart, local FastAPI backend) demonstrating responsible ML end to end on public survey data: governed data, leakage-resistant modelling, calibration, separate reliability checks, non-causal SHAP explanations, constrained What-If analysis, curated health guidance and strict medical-safety wording. It estimates the probability that an adult with a given profile **reported** having been told they had coronary heart disease/angina or a heart attack (BRFSS `_MICHD`). It is not a diagnostic or risk-prediction tool.
+HeartGuard is an academic, India-localised website (3D heart, local FastAPI backend) demonstrating responsible ML end to end on public survey data: governed data, leakage-resistant modelling, calibration, separate reliability checks, non-causal SHAP explanations, constrained What-If analysis, curated health guidance and strict medical-safety wording. It estimates the probability that an adult with a given profile **reported** having been told they had coronary heart disease/angina or a heart attack (BRFSS `_MICHD`). It is not a diagnostic or risk-prediction tool.
 
 ## 2. Recommended data and model strategy (revision 3)
 
@@ -18,7 +18,7 @@ HEARTWISE is an academic, India-localised website (3D heart, local FastAPI backe
 
 ## 3. Architecture summary
 
-Offline CLI pipelines (`heartwise data / train / calibrate / evaluate / report`) → versioned, hash-verified artifacts and JSON reports → local FastAPI service → two-page red/white website (Home: 3D heart, anatomy, check, result, What-If, guidance; Model & Data: technical metrics) calling typed services (validation → reliability → inference → SHAP → What-If; guidance separate). Fail-closed; no database; no stored or transmitted user inputs. See [03](03_SYSTEM_ARCHITECTURE.md), [13](13_REPOSITORY_STRUCTURE.md).
+Offline CLI pipelines (`heartguard data / train / calibrate / evaluate / report`) → versioned, hash-verified artifacts and JSON reports → local FastAPI service → two-page red/white website (Home: 3D heart, anatomy, check, result, What-If, guidance; Model & Data: technical metrics) calling typed services (validation → reliability → inference → SHAP → What-If; guidance separate). Fail-closed; no database; no stored or transmitted user inputs. See [03](03_SYSTEM_ARCHITECTURE.md), [13](13_REPOSITORY_STRUCTURE.md).
 
 ## 4. Implementation order
 

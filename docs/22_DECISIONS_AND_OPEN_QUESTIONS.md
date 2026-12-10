@@ -1,6 +1,6 @@
 # 22 · Decisions and Open Questions
 
-> **Authority:** This is the authoritative register of HEARTWISE decisions (D-xx) and open questions (OQ-xx). Other documents cite these IDs instead of restating rationale. The same decisions are mirrored in AgyLite's machine-readable decision memory (`.agylite/decisions.yaml`, rendered into [PROJECT_DECISIONS.md](PROJECT_DECISIONS.md)); if the two ever differ, **this document wins** and the ledger must be corrected. ID mapping: ledger D-001…D-023 = document D-01…D-23; ledger D-024 = owner approval record (§2a); ledger D-025 = D-24, D-026 = D-26, D-027 = D-27, D-028 = D-25 (supersedes ledger D-019); D-029 = D-28; D-030 = D-29; D-031–D-033 = D-30 supersession entries; D-034 = D-31; D-035 = D-32. Each ledger entry's text starts with its document ID.
+> **Authority:** This is the authoritative register of HeartGuard decisions (D-xx) and open questions (OQ-xx). Other documents cite these IDs instead of restating rationale. The same decisions are mirrored in AgyLite's machine-readable decision memory (`.agylite/decisions.yaml`, rendered into [PROJECT_DECISIONS.md](PROJECT_DECISIONS.md)); if the two ever differ, **this document wins** and the ledger must be corrected. ID mapping: ledger D-001…D-023 = document D-01…D-23; ledger D-024 = owner approval record (§2a); ledger D-025 = D-24, D-026 = D-26, D-027 = D-27, D-028 = D-25 (supersedes ledger D-019); D-029 = D-28; D-030 = D-29; D-031–D-033 = D-30 supersession entries; D-034 = D-31; D-035 = D-32. Each ledger entry's text starts with its document ID.
 
 **Status meanings**
 - **CONFIRMED** — fixed by the brief, by verified evidence, or by a non-negotiable safety rule.
@@ -96,7 +96,7 @@
 
 ### D-23 · Project goal statement revised — PROVISIONAL (OQ-01)
 - **Original:** "…prototype for heart disease-related outcome assessment…"
-- **Revised:** "HEARTWISE is an explainable, data-quality-aware machine-learning prototype that estimates the probability that an adult with a given profile reports having been diagnosed with coronary heart disease or a heart attack, using CDC BRFSS 2023–2024 survey data. It combines rigorous dataset validation, leakage-resistant model development, probability calibration assessment, input-reliability checks, SHAP-based explanations and constrained What-If simulations within a Streamlit application. A separate health-guidance layer provides general educational information and safety warnings without diagnosing disease or prescribing treatment."
+- **Revised:** "HeartGuard is an explainable, data-quality-aware machine-learning prototype that estimates the probability that an adult with a given profile reports having been diagnosed with coronary heart disease or a heart attack, using CDC BRFSS 2023–2024 survey data. It combines rigorous dataset validation, leakage-resistant model development, probability calibration assessment, input-reliability checks, SHAP-based explanations and constrained What-If simulations within a Streamlit application. A separate health-guidance layer provides general educational information and safety warnings without diagnosing disease or prescribing treatment."
 - **Material change:** names the actual target and data; removes the implication of general "heart disease" and of future risk.
 
 ### D-24 · Keep U.S. BRFSS data; India-localised presentation — CONFIRMED (owner, 2026-10-11)
@@ -117,7 +117,7 @@
 - Red/white gradients and frosted "red-morph" surfaces for brand; result value in neutral text; warnings/errors distinguished by icon and border, not hue. Tokens and contrast: [08 §2](08_DESIGN_SYSTEM.md).
 
 ### D-28 · Indian-only design: WHO South-Asia future-risk engine + ML on NFHS-5 — CONFIRMED (owner, 2026-10-11); supersedes D-01, D-02, D-23, D-24
-- **Decision:** (1) The main user-facing result is a **10-year risk of heart attack or stroke** from the WHO 2019 CVD risk model, South Asia recalibration, using age, sex, smoking, **systolic BP**, diabetes and **total cholesterol** (BMI fallback when cholesterol is unknown) — [25](25_FUTURE_RISK_ENGINE.md). (2) HEARTWISE's own ML models (LR, RF, XGBoost) are trained on **NFHS-5 India** data to classify self-reported heart disease — [02 §11](02_DATASET_RESEARCH.md). U.S. BRFSS is retired.
+- **Decision:** (1) The main user-facing result is a **10-year risk of heart attack or stroke** from the WHO 2019 CVD risk model, South Asia recalibration, using age, sex, smoking, **systolic BP**, diabetes and **total cholesterol** (BMI fallback when cholesterol is unknown) — [25](25_FUTURE_RISK_ENGINE.md). (2) HeartGuard's own ML models (LR, RF, XGBoost) are trained on **NFHS-5 India** data to classify self-reported heart disease — [02 §11](02_DATASET_RESEARCH.md). U.S. BRFSS is retired.
 - **Why:** owner requires Indian data, BP and cholesterol, and future prediction. No public Indian follow-up cohort exists to train a future-prediction ML model, so a published, validated, regionally recalibrated risk model provides the future estimate honestly, while NFHS-5 supplies the Indian data-science work.
 - **Alternatives:** relabel U.S. data as Indian (rejected: false); train ML on NFHS-5 and call it future prediction (rejected: cross-sectional target); UK Biobank/Framingham (not Indian, access limits).
 - **Limitations:** WHO model not validated in an Indian cohort in sources read; NFHS-5 covers ages 15–54 only and has no cholesterol; two components to explain.
@@ -194,6 +194,47 @@
 ### D-53 · Cohort risk-factor correlations are an explicit assumption — CONFIRMED (owner, 2026-10-18)
 - **Decision:** option (a) of [26 §5.3](26_SIMULATED_COHORT_RESEARCH.md): moderate literature-style correlations (e.g. BMI–SBP, BMI–glucose r ≈ 0.2–0.3) with sensitivity runs; not estimated from NFHS-5 (keeps D-048). All sources are listed in [27](27_REFERENCES.md).
 
+### D-54 · Next phase = IoT live monitoring with caregiver alerts (P18) — CONFIRMED (owner, 2026-10-26)
+- **Decision:** after P10 (J8 re-run and remaining training work) and P17, the project adds live vital-sign monitoring from a smartwatch or IoT sensors (heart rate, SpO₂, blood pressure; ECG optional), a live web dashboard, and alerts to the user's parents or caregivers.
+- **Two separate jobs:** live alerts are rule-based "vital sign out of safe range" messages (sustained thresholds, artifact checks, cancel window), never a heart-attack prediction or diagnosis (D-13, safety suite). The 10-year risk stays with the WHO engine; it may take the user's 7-day mean systolic BP from the device after the user confirms it. Heart rate is not an input of any 10-year model.
+- **Amends D-08 and D-09 for P18 only:** readings may be stored, only for users who give consent, with encryption, a configured retention limit and a delete command. The existing check and result flow still stores nothing.
+- **Device:** decided in D-55 (resolves OQ-16).
+
+### D-55 · P18 device = ESP32 + MAX30102 kit, BP from a cuff — CONFIRMED (owner delegated the choice, 2026-11-18; revised same day for budget)
+- **Owner's words (2026-11-18):** compare smartwatch vs own sensors on price, ease, portability; "You just do it." Then: "budget is less so no fitbit … see something less."
+- **Decision:** ESP32 dev board (about ₹325–500) + MAX30102 heart-rate/SpO₂ sensor (about ₹85–230) + small Li-ion battery; AD8232 ECG module (about ₹375–590) and MPU6050 fall sensor (about ₹150), owner-approved 2026-11-18; budget ₹2,000. The ESP32 streams every second over **Bluetooth (BLE)** to the HeartGuard Android app (D-56); no vendor API.
+- **BP:** from any validated upper-arm cuff (own, borrowed or family's), entered on the monitor page; the 7-day mean feeds the WHO engine only after the user confirms it (T-18.9).
+- **Rejected:** Fitbit + Google Health API (about ₹14–15k, over budget; first choice on 2026-11-18). Amazfit Band 7 (about ₹4k) via Gadgetbridge needs an Android bridge app and has known third-party HR-sharing issues. Samsung/Apple need a native phone app and cost more. Low-cost Indian watches have no developer API.
+- **Known limits:** a prototype, not an all-day wearable (finger/wrist clip, noisy when moving, needs Wi-Fi); readings are not medical grade, so alerts stay "vital sign out of range" (D-54). The simulator (T-18.3) covers demos and tests; a smartwatch connector can be added later behind the same reading contract.
+
+### D-56 · P18 architecture: Kotlin Android app over Bluetooth, on-phone emergency engine, free online services — CONFIRMED (owner, 2026-11-18)
+- **App:** native Android app in Kotlin (Android only; no iPhone). It pairs with the ESP32 over Bluetooth, monitors in a background service, and adds phone location and internet.
+- **Emergency decisions run on the phone** (instant, work offline): danger sign → 30-second "I'm OK" countdown → in-app alert with live location to emergency contacts. Sensor-off and low-battery are warnings, never emergencies.
+- **Contacts:** added by phone number; they install the same app, log in with that number (caregiver mode) and receive in-app push alerts. SMS and calls are later (OQ-17).
+- **Online (free tiers):** Supabase (database, phone-number login, row-level security), Render (the existing Python API: risk, ECG, history), Firebase only for push (FCM). The owner's Mac is for testing only. Amends the localhost-only API rule for the deployed server (T-21.5).
+
+### D-57 · Multi-year risk from real follow-up data; simulated cohort kept as an appendix — CONFIRMED (owner, 2026-11-18)
+- **Decision:** a survival model trained on NHANES 1999–2018 linked to CDC death records (public, follow-up to 2019), checked on Framingham (Kaggle), recalibrated to Indian levels with NFHS-5, gives risk at 1, 1.5, 2, 3, 5, 7 and 10 years (P19). It includes resting pulse, so the device feeds it in the separate "IoT risk" mode; 1–6 months is a trend warning score, not a probability.
+- **Why:** no public dataset follows 10 lakh Indians for heart attacks; stitching small datasets into one training set is not valid. The outcome is cardiovascular death, not every heart attack, and is labelled so.
+- **Simulated cohort (P13–P16):** kept, relabelled as a simulation appendix (owner chose not to delete).
+
+### D-58 · The app looks like the website; both work on phone, tablet and desktop — CONFIRMED (owner, 2026-11-18)
+- Shared design tokens (colours, type, spacing); the website gets a responsive pass and an IoT app section (T-21.4).
+
+### D-59 · ECG irregular-heartbeat model on real public recordings — CONFIRMED (owner, 2026-11-18)
+- Trained on PhysioNet/CinC 2017 and MIT-BIH; runs on the phone (TensorFlow Lite) and the server; message is "possible irregular rhythm — see a doctor" (P20).
+
+### D-60 · IEEE paper results come only from real data — CONFIRMED (owner, 2026-11-18)
+- Results: NFHS-5 model, P19 real follow-up risk, P20 ECG model, P18 sensor accuracy vs reference devices, alert latency and false-alarm rate. The simulated cohort is shown only as a labelled simulation. Acceptance cannot be guaranteed; measured results and honest limits are what reviewers check.
+
+### D-61 · Expectations, publication and patent — CONFIRMED (owner, 2026-11-26)
+- **Owner's ask:** the system must "work 100 %" because it will feed a thesis, an IEEE paper and possibly a patent.
+- **Decision:** the target is a **working, measured prototype**, not "100 %". Heart rate at rest, the BLE stream, alerts, caregiver push, the risk model and the website are expected to work well. SpO₂ (uncalibrated module), readings during movement, fall false alerts and single-lead ECG have known limits, stated in [28 §12.1](28_IOT_LIVE_MONITORING.md).
+- **How it is made reliable:** each sensor tested alone before integration ([28 §3.1a](28_IOT_LIVE_MONITORING.md)); device vs a clinical pulse oximeter on 10–20 people; every number in the thesis and paper comes from T-18.10 measurements with limits stated (D-60).
+- **Publication:** thesis and an IEEE conference paper are realistic (OQ-19).
+- **Patent:** ESP32 + MAX30102 health monitors have much prior art, so a patent on the hardware alone is unlikely. If anything is patentable it is the combination of the real-data risk model with live vitals; needs a prior-art search with the guide first (OQ-20). No patent claim appears in the paper or report until then.
+- **Claude's commitment:** writes and tests every software part, and reports plainly when something does not work.
+
 ## 2. Open questions
 
 | ID | Question | Why it matters | Blocks | Recommended answer | Resolve by |
@@ -213,6 +254,11 @@
 | OQ-14 | When is NFHS-6 (2023–24) unit-level data released, and does it keep the "currently has heart disease" item? | Switching to newer data (D-34) | Re-plan of P2/P3 for a new source | Owner checks the DHS Program data portal while logged in; recheck before Gate B | Owner, before Gate B |
 | OQ-12 | Heart-age reference profile (SBP 120, cholesterol 4.5 mmol/L, non-smoker, no diabetes?) | Heart-age numbers | T-7.0a | Use a published convention; document source | Implementer at Gate R |
 | OQ-15 | Should the cohort model's 10-year prediction appear on the Home page, or only on the Model & Data page and in the report? | Two future-risk numbers (WHO and cohort model) could confuse users | T-16.2 | Model & Data and report only; WHO stays the Home number | RESOLVED by owner 2026-10-18 (see §2a) |
+| OQ-16 | Which device for P18? | — | — | **Resolved by D-55** (2026-11-18): ESP32 + MAX30102 kit (budget); BP from an upper-arm cuff | Closed |
+| OQ-17 | SMS / phone-call alerts to contacts who do not have the app? | In-app push only reaches contacts with the app | T-18.7 extension | Discuss after P18 (owner, 2026-11-18) | Owner, later |
+| OQ-18 | Does the public NHANES linked mortality file give cardiovascular cause of death precisely enough (cause and time are perturbed for some records)? | Decides the P19 outcome definition | T-19.2 | Check the 2019 public data dictionary; fall back to all-cause + CVD-death sensitivity analysis | T-19.1 |
+| OQ-19 | Which IEEE venue (conference vs journal)? | Format, page limit, review bar | T-22.3 | An IEEE conference (e.g. INDICON, CONECCT) | Owner, by T-22.2 |
+| OQ-20 | Is any part patentable (risk model + live vitals)? | Patent filing vs prior art; must not be claimed before checked | T-22.1 wording | Prior-art search (Google Patents, IN Patent Office) with the guide; hardware alone unlikely (D-61) | Owner with guide, before T-22.2 |
 
 ---
 

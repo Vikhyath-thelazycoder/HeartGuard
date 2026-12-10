@@ -1,0 +1,41 @@
+# IoT live monitoring (P18, docs/28). Every threshold, window and retention value lives here,
+# never in code. Danger-sign limits cite docs/28 §6.1; values marked tunable are measured and
+# adjusted in T-18.10.
+schema_version: 1
+
+sampling:
+  vitals_hz: 1
+  ecg_hz: 250
+  ecg_frame_samples: 20
+  ecg_recording_seconds: 30
+  buffer_minutes: 30
+
+signal_quality_min: 40          # tunable; below this a reading is "unreliable" (docs/28 §4)
+
+danger_signs:
+  low_spo2:      {max_pct: 91, window_seconds: 30}                 # NEWS2 score 3 (R-IOT-1)
+  high_hr_rest:  {min_bpm: 131, window_seconds: 60, max_motion_g: 1.3}  # NEWS2 score 3; motion gate tunable
+  low_hr:        {max_bpm: 40, window_seconds: 30}                 # NEWS2 score 3
+  no_pulse:      {window_seconds: 10}                              # only while contact stays 1
+  fall:          {impact_g: 2.5, stillness_seconds: 20, stillness_band_g: 0.1}  # tunable (R-IOT-4 method)
+  bp_crisis:     {systolic_min: 180, diastolic_min: 120}           # AHA (R-IOT-3); cuff entry, advice only
+  bp_low:        {systolic_max: 90}                                # NEWS2 score 3; cuff entry, advice only
+
+warnings:
+  battery_low_pct: 15
+  battery_critical_pct: 5
+  disconnect_seconds: 30
+
+countdown_seconds: 30           # owner approved 2026-11-19; allowed 15-60
+repeat_suppression_minutes: 10
+
+retention:
+  phone_days: 30
+  summaries_days: 365
+  alerts_days: 730
+
+risk_mode:
+  min_days: 3
+  min_wear_hours_per_day: 4
+  min_bp_readings: 3
+  horizons_years: [1, 1.5, 2, 3, 5, 7, 10]

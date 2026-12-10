@@ -1,6 +1,6 @@
 # 27 · References
 
-> **Authority:** one list of every published source HEARTWISE relies on: what each one gave the project, where it is used, and how well it was checked. Add new sources here in the same format whenever a phase reads one. Detailed numbers stay in the documents named in the "Used in" column. Created 2026-10-18 (owner request).
+> **Authority:** one list of every published source HeartGuard relies on: what each one gave the project, where it is used, and how well it was checked. Add new sources here in the same format whenever a phase reads one. Detailed numbers stay in the documents named in the "Used in" column. Created 2026-10-18 (owner request).
 
 **Check levels:** **V** = read in the primary source (full text, official table/file, or PubMed abstract). **S** = only seen in a summary, review or press report; never used as a model parameter without a note. **A** = no source found; an explicit assumption ([26 §5](26_SIMULATED_COHORT_RESEARCH.md)).
 
@@ -10,7 +10,7 @@
 
 ## 1. Risk engine and heart age
 
-| Source | What it gave HEARTWISE | Used in | Level |
+| Source | What it gave HeartGuard | Used in | Level |
 |---|---|---|---|
 | Kaptoge S, Pennells L, De Bacquer D, et al. (WHO CVD Risk Chart Working Group). World Health Organization cardiovascular disease risk charts: revised models to estimate risk in 21 global regions. *Lancet Glob Health* 2019;7:e1332-45. doi:10.1016/S2214-109X(19)30318-3 ([PMC7025029](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7025029/)); CC BY 4.0 | Coefficients, baseline survival, South Asia recalibration; the 10-year risk shown to users | [configs/who_cvd_coefficients.yaml](../configs/who_cvd_coefficients.yaml), [25](25_FUTURE_RISK_ENGINE.md) | V |
 | WHORiskCalculator 1.0.0 (CRAN package) | Independent cross-check of the transcribed coefficients (identical to 7 decimals) | T-7.0a | V |
@@ -25,7 +25,7 @@
 
 ## 2. Data sources
 
-| Source | What it gave HEARTWISE | Used in | Level |
+| Source | What it gave HeartGuard | Used in | Level |
 |---|---|---|---|
 | International Institute for Population Sciences (IIPS) and ICF. National Family Health Survey (NFHS-5), India 2019-21. Mumbai: IIPS; distributed by The DHS Program ([dhsprogram.com](https://dhsprogram.com/)) | Women's, men's and household files for the ML model (P2–P6); survey ages per sex (women 15–49, men 15–54) | [configs/dataset_sources.yaml](../configs/dataset_sources.yaml), [02](02_DATASET_RESEARCH.md) | V |
 | World Bank Microdata Library, catalog 4482 | Published record counts for NFHS-5 files (Gate A) | dataset_sources.yaml | V |
@@ -96,11 +96,42 @@
 | Joint modelling of several risk factors over time for microsimulation (review, [arXiv 2609.15353](https://arxiv.org/pdf/2609.15353)) | Correlated risk-factor trajectories | 26 §4.7 |
 | Synthetic cardiovascular data for teaching ([bioRxiv 232611](https://www.biorxiv.org/content/10.1101/232611.full.pdf)) | Example of a labelled simulated CVD dataset | 26 §4.7 |
 
-## 5. Searched, nothing usable found (2026-10-18)
+## 5. Related work: IEEE papers (added 2026-10-22, owner request)
 
+Cited in [academic report §1.1](../reports/academic_report.md) as refs 17–29, for context only; no number from them is used as a model parameter. Each title, author list, venue and DOI was checked on OpenAlex (all DOIs have IEEE's 10.1109 prefix); their findings were read only in abstracts or search summaries, so they are level **S**.
+
+| Source | What it gave HeartGuard | Used in | Level |
+|---|---|---|---|
+| Mohan S, Thirumalai C, Srivastava G. Effective heart disease prediction using hybrid machine learning techniques. *IEEE Access* 2019;7:81542-54. doi:10.1109/ACCESS.2019.2923707 | Most-cited baseline: hybrid random forest + linear model, 88.7 % accuracy on UCI | report §1.1 [17] | S |
+| Ghosh P, Azam S, Jonkman M, et al. Efficient prediction of cardiovascular disease using ML algorithms with Relief and LASSO feature selection techniques. *IEEE Access* 2021;9:19304-26. doi:10.1109/ACCESS.2021.3053759 | Feature selection; bagging/boosting on combined UCI datasets | report §1.1 [18] | S |
+| Rahim A, Rasheed Y, Azam F, et al. An integrated machine learning framework for effective prediction of cardiovascular diseases. *IEEE Access* 2021;9:106575-88. doi:10.1109/ACCESS.2021.3098688 | Handling missing values and class imbalance before modelling | report §1.1 [19] | S |
+| Ali L, Niamat A, Khan JA, et al. An optimized stacked SVM based expert system for the effective prediction of heart failure. *IEEE Access* 2019;7:54007-14. doi:10.1109/ACCESS.2019.2909969 | Classical-ML comparison (stacked SVMs) | report §1.1 [20] | S |
+| Harikarthik SK, et al. Heart disease prediction using XGBoost and random forest models. ICMCSI 2024. doi:10.1109/ICMCSI61536.2024.00009 | XGBoost vs random forest | report §1.1 [21] | S |
+| Naveen S, et al. Effective heart disease prediction framework using random forest and logistic regression. ViTECoN 2023. doi:10.1109/ViTECoN58111.2023.10157078 | Logistic regression as a baseline | report §1.1 [22] | S |
+| Chen Y-H, Wu C. Improving heart disease diagnosis via a voting ensemble approach. AVSS 2025. doi:10.1109/AVSS65446.2025.11149905 | Ensembles | report §1.1 [23] | S |
+| Sethi A, Dharmavaram S, Somasundaram SK. Explainable AI (XAI) approach to heart disease prediction. AIIoT 2024. doi:10.1109/AIIoT58432.2024.10574635 | Explainable model behind a user interface | report §1.1 [24] | S |
+| Madhusai B, et al. Explainable AI for cardiovascular health: a SHAP-based framework. ICPCT 2025. doi:10.1109/ICPCT64145.2025.10940403 | SHAP on XGBoost / random forest | report §1.1 [25] | S |
+| Nowrin NA, et al. Harnessing machine learning to forecast cardiovascular disease risk with explainable AI. QPAIN 2025. doi:10.1109/QPAIN66474.2025.11172267 | Risk forecasting on Framingham data with SHAP and LIME | report §1.1 [26] | S |
+| Gadde A, Chintala S. Comprehensive study on heart disease prediction and risk stratification using XAI. ICISCN 2025. doi:10.1109/ICISCN64258.2025.10934680 | Survey of XAI methods (SHAP, LIME, PDP); risk tiers | report §1.1 [27] | S |
+| Jesmin Mofi S, Madhavan K, Pavithra S. AI and ML in cardiovascular risk prediction: a comprehensive review of models and validation. ICDSAAI 2025. doi:10.1109/ICDSAAI65575.2025.11011725 | Open problems: external validation, replicability, bias across populations | report §1.1 [28] | S |
+| Prakoso SD, Permanasari AE, Pratama AR. Heart disease prediction using ML: a systematic literature review. ICITACEE 2023. doi:10.1109/ICITACEE58587.2023.10277209 | UCI data in 25 of 32 studies; random forest most common | report §1.1 [29] | S |
+
+## 6. Searched, nothing usable found (2026-10-18)
+
+- IEEE paper using NFHS data for heart disease, hypertension or diabetes (searched 2026-10-22) → none found; noted as a gap HeartGuard fills (report §1.1).
+- IEEE paper on probability calibration of heart-risk models (searched 2026-10-22) → none found.
 - Published correlation matrix of BMI, SBP, glucose and lipids for Indian adults → assumption (a), [26 §5.3](26_SIMULATED_COHORT_RESEARCH.md).
 - National mean blood glucose by age and sex → diabetes generated as a status from prevalence ([26 §5.8](26_SIMULATED_COHORT_RESEARCH.md)).
 - India-specific MI : stroke split of incident events → the Million Death Study death split is used ([26 §5.2](26_SIMULATED_COHORT_RESEARCH.md)).
 - Nationally representative primary-prevention statin use in India → assumption ([26 §5.7](26_SIMULATED_COHORT_RESEARCH.md)).
 
 Health-guidance pages shown to users are listed separately, with their check dates, in [configs/guidance_references.yaml](../configs/guidance_references.yaml).
+
+## 7. IoT monitoring (P18, added 2026-11-19)
+
+| Source | What it gave HeartGuard | Used in | Level |
+|---|---|---|---|
+| R-IOT-1 Royal College of Physicians. National Early Warning Score (NEWS) 2: standardising the assessment of acute-illness severity in the NHS. London: RCP, 2017. https://www.rcp.ac.uk/resources/national-early-warning-score-news-2/ | Highest-score bands used as danger-sign limits: HR ≤ 40 or ≥ 131 bpm, SpO₂ (scale 1) ≤ 91 %, systolic BP ≤ 90 mmHg | [28 §6.1](28_IOT_LIVE_MONITORING.md) | V (chart reproduced by NHS trusts, checked 2026-11-19) |
+| R-IOT-2 World Health Organization. Pulse Oximetry Training Manual. Geneva: WHO, 2011. | SpO₂ < 90 % is a clinical emergency; ≤ 94 % needs quick assessment | [28 §6.1](28_IOT_LIVE_MONITORING.md) | S (secondary reproduction read; original to be checked) |
+| R-IOT-3 American Heart Association. Understanding blood pressure readings. https://www.heart.org/en/health-topics/high-blood-pressure/understanding-blood-pressure-readings | Hypertensive crisis: systolic ≥ 180 and/or diastolic ≥ 120 mmHg | [28 §6.1](28_IOT_LIVE_MONITORING.md) | S (well-known category; page to be re-checked) |
+| R-IOT-4 Bourke AK, O'Brien JV, Lyons GM. Evaluation of a threshold-based tri-axial accelerometer fall detection algorithm. *Gait & Posture* 2007;26(2):194–199. doi:10.1016/j.gaitpost.2006.09.012 | Threshold-on-resultant-acceleration fall detection method; the threshold value itself is set by HeartGuard's own trials (T-18.10) | [28 §6.1](28_IOT_LIVE_MONITORING.md) | S (abstract read) |

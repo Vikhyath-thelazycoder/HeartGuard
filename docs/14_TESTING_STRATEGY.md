@@ -82,7 +82,7 @@ Scan all user-visible strings (UI modules, `configs/*.yaml` copy, report templat
 
 | UAT | Task for evaluator | Pass condition |
 |---|---|---|
-| UAT-1 | "Find what HEARTWISE predicts and what it cannot do." | Evaluator states target and two limitations within 2 minutes from Overview |
+| UAT-1 | "Find what HeartGuard predicts and what it cannot do." | Evaluator states target and two limitations within 2 minutes from Overview |
 | UAT-2 | "How many records were excluded and why?" | Evaluator finds counts and reasons on the Model & Data page |
 | UAT-3 | "Which model was selected and is it calibrated?" | Evaluator finds selection criterion and calibration curve |
 | UAT-4 | "Run an assessment for demo profile B and explain the top two contributions." | Evaluator uses non-causal wording shown in app |
@@ -99,9 +99,9 @@ Results recorded in `reports/uat/uat_results.md` with evaluator initials and dat
 | Fast suite (every change) | `pytest -m "not slow and not requires_data"` |
 | Category | `pytest -m safety` (etc.) |
 | Full suite incl. data | `pytest` (with data present) |
-| Coverage | `pytest --cov=heartwise --cov-report=term-missing` |
+| Coverage | `pytest --cov=heartguard --cov-report=term-missing` |
 | Lint/format | `ruff check . && ruff format --check .` |
-| Types (optional) | `mypy src/heartwise` |
+| Types (optional) | `mypy src/heartguard` |
 | Dependency audit | `pip-audit -r requirements.txt` |
 | AgyLite evidence | `agylite verify` (records commands, exit codes, counts) |
 

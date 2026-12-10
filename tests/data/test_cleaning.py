@@ -14,13 +14,13 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from heartwise.config import Settings
-from heartwise.config.datasets import DatasetSourcesConfig, FeatureSchema
-from heartwise.contracts.data_quality import DataQualityReport
-from heartwise.contracts.manifests import CountCheck, ExtractManifest
-from heartwise.data import cleaning, harmonization, ingestion, leakage_audit, validation
-from heartwise.errors import DataValidationError, ExcessiveExclusionError, ProvenanceError
-from heartwise.reporting.data_quality_report import build_report
+from heartguard.config import Settings
+from heartguard.config.datasets import DatasetSourcesConfig, FeatureSchema
+from heartguard.contracts.data_quality import DataQualityReport
+from heartguard.contracts.manifests import CountCheck, ExtractManifest
+from heartguard.data import cleaning, harmonization, ingestion, leakage_audit, validation
+from heartguard.errors import DataValidationError, ExcessiveExclusionError, ProvenanceError
+from heartguard.reporting.data_quality_report import build_report
 
 from .conftest import MEN, SYNTHETIC_ROWS, WOMEN
 
@@ -209,7 +209,7 @@ def test_a_rule_removing_more_than_5_percent_must_be_acknowledged(
 def test_an_acknowledged_large_exclusion_runs(
     data_root: Any, settings: Settings, sources: DatasetSourcesConfig
 ) -> None:
-    from heartwise.config.datasets import load_feature_schema
+    from heartguard.config.datasets import load_feature_schema
 
     path = data_root / "configs" / "feature_schema.yaml"
     path.write_text(
@@ -245,7 +245,7 @@ def test_extracts_from_an_older_schema_are_refused(
     data = json.loads(path.read_text())
     data["feature_schema_version"] = 0
     path.write_text(json.dumps(data))
-    with pytest.raises(ProvenanceError, match="re-run `heartwise data extract`"):
+    with pytest.raises(ProvenanceError, match="re-run `heartguard data extract`"):
         cleaning.build_model_frame(settings, sources, schema)
 
 

@@ -1,0 +1,101 @@
+{
+  "service_uuid": "6e48a000-1f6b-4d4c-9b1a-4865617274a1",
+  "characteristics": {
+    "vitals": "6e48a001-1f6b-4d4c-9b1a-4865617274a1",
+    "event": "6e48a002-1f6b-4d4c-9b1a-4865617274a1",
+    "ecg": "6e48a003-1f6b-4d4c-9b1a-4865617274a1",
+    "control": "6e48a004-1f6b-4d4c-9b1a-4865617274a1",
+    "buffer": "6e48a005-1f6b-4d4c-9b1a-4865617274a1"
+  },
+  "required_mtu": 247,
+  "vectors": {
+    "vitals_rest": {
+      "type": "VitalsFrame",
+      "fields": {
+        "seq": 1,
+        "device_time_ms": 1000,
+        "hr_bpm": 68,
+        "spo2_pct": 97,
+        "signal_quality": 85,
+        "contact": true,
+        "motion_g_x100": 101,
+        "battery_pct": 90,
+        "flags": 0
+      },
+      "hex": "01000000e80300004461550165005a00"
+    },
+    "vitals_fall_buffered": {
+      "type": "VitalsFrame",
+      "fields": {
+        "seq": 4294967294,
+        "device_time_ms": 4294967295,
+        "hr_bpm": 250,
+        "spo2_pct": 0,
+        "signal_quality": 0,
+        "contact": false,
+        "motion_g_x100": 1600,
+        "battery_pct": 0,
+        "flags": 7
+      },
+      "hex": "fefffffffffffffffa00000040060007"
+    },
+    "event_sensor_off": {
+      "type": "EventFrame",
+      "fields": {
+        "seq": 7,
+        "device_time_ms": 61000,
+        "type": 2,
+        "value": 0
+      },
+      "hex": "0700000048ee0000020000"
+    },
+    "event_low_battery": {
+      "type": "EventFrame",
+      "fields": {
+        "seq": 8,
+        "device_time_ms": 62000,
+        "type": 3,
+        "value": 15
+      },
+      "hex": "0800000030f20000030f00"
+    },
+    "ecg_frame": {
+      "type": "EcgFrame",
+      "fields": {
+        "recording_id": 3,
+        "frame": 12,
+        "samples": [
+          -10,
+          -9,
+          -8,
+          -7,
+          -6,
+          -5,
+          -4,
+          -3,
+          -2,
+          -1,
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ]
+      },
+      "hex": "03000c00f6fff7fff8fff9fffafffbfffcfffdfffeffffff0000010002000300040005000600070008000900"
+    },
+    "control_start_ecg": {
+      "type": "ControlFrame",
+      "fields": {
+        "cmd": 1,
+        "arg": 30
+      },
+      "hex": "011e000000"
+    }
+  }
+}

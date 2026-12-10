@@ -7,10 +7,10 @@ from pathlib import Path
 import pytest
 import yaml
 
-from heartwise.config import Settings, load_settings
-from heartwise.config.datasets import FeatureSchema, load_feature_schema
-from heartwise.config.model_config import ModelConfig, load_model_config
-from heartwise.data import splitting
+from heartguard.config import Settings, load_settings
+from heartguard.config.datasets import FeatureSchema, load_feature_schema
+from heartguard.config.model_config import ModelConfig, load_model_config
+from heartguard.data import splitting
 from tests.data.conftest import (  # noqa: F401 — re-exported fixtures
     data_root,
     model_root,

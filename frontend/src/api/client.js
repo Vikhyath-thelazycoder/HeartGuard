@@ -1,4 +1,4 @@
-/** Fetch wrapper for the local HEARTWISE API (JSON only, same origin). */
+/** Fetch wrapper for the local HeartGuard API (JSON only, same origin). */
 
 export class ApiError extends Error {
   constructor(kind, status, body) {

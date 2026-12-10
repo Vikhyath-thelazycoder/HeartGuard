@@ -1,0 +1,288 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HeartGuard · Full wiring series (P18)</title>
+<style>
+body{font:16px/1.5 system-ui;max-width:1150px;margin:20px auto;padding:0 16px;color:#222}
+svg{width:100%;background:#fff;border:1px solid #ddd;border-radius:12px;margin:6px 0 10px}
+h1{margin:0 0 4px} h2{margin:34px 0 4px;border-top:2px solid #eee;padding-top:18px}
+table{border-collapse:collapse;margin:10px 0} td,th{border:1px solid #ccc;padding:6px 12px;text-align:left;vertical-align:top}
+.warn{background:#fff3cd;border:1px solid #e0c060;padding:10px 14px;border-radius:8px}
+.note{background:#e8f4ff;border:1px solid #8bbbe8;padding:10px 14px;border-radius:8px}
+.ok{background:#e9f7ec;border:1px solid #7cc58a;padding:10px 14px;border-radius:8px}
+.sw{display:inline-block;width:28px;height:8px;border-radius:4px;vertical-align:middle;margin-right:6px}
+.legend span{margin-right:16px;white-space:nowrap}
+svg .s{font:14px system-ui;fill:#333} svg .t{font:600 16px system-ui;fill:#222} svg .h{font:700 20px system-ui;fill:#222}
+svg .ml{font:700 11px system-ui} svg .pl{font:600 13px system-ui;fill:#fff} svg .sm{font:12px system-ui;fill:#555}
+</style></head><body>
+<h1>HeartGuard P18 · How every board is joined</h1>
+<p>ESP32-C3 SuperMini + MAX30102 + MPU6050 + AD8232 + LiPo/TP4056/LDO. 8 pictures, in build order. Pin numbers are from <code>docs/28 §3.2</code> — always match the <b>printed names on your boards</b>, positions in the drawings may differ.</p>
+<p class="legend"><b>Wire colours used everywhere:</b>
+<span><i class="sw" style="background:#d62828"></i>3.3 V</span><span><i class="sw" style="background:#222"></i>GND</span><span><i class="sw" style="background:#f4b400"></i>SDA</span><span><i class="sw" style="background:#1e88e5"></i>SCL</span><span><i class="sw" style="background:#2e9d4a"></i>MPU INT</span><span><i class="sw" style="background:#8e44ad"></i>ECG OUTPUT</span><span><i class="sw" style="background:#ef6c00"></i>LO+</span><span><i class="sw" style="background:#795548"></i>LO−</span><span><i class="sw" style="background:#ec407a"></i>battery sense</span><span><i class="sw" style="background:#ff8a65"></i>battery + (3.7–4.2 V)</span></p>
+
+<h2>1 · Header pins or solder wires straight on?</h2>
+<svg id="p1"></svg>
+<table>
+<tr><th></th><th>A · Header pins + jumper wires</th><th>B · Wires soldered straight into the holes</th></tr>
+<tr><td>Use it for</td><td><b>Now</b> — breadboard testing (bring-up steps 1–6)</td><td><b>Later</b> — the final box worn on the wrist</td></tr>
+<tr><td>Good</td><td>Wrong wire? Just pull it out and move it. Test one board at a time. Boards can be reused.</td><td>Small, light, nothing can wiggle loose.</td></tr>
+<tr><td>Bad</td><td>Bulky. Dupont plugs slip off when you move your arm → fake "sensor off" alerts.</td><td>Every mistake = de-solder. Hard to test parts one by one. Fiddly on tiny holes.</td></tr>
+</table>
+<p class="ok"><b>Answer: yes, use the header pins now.</b> A jumper wire can't hold in a bare hole — without pins the only way to connect is soldering, and then you can't test step by step. Once everything works on the breadboard, build the final box by soldering thin wires (picture 8). You don't even have to remove the headers: cut the long side short and solder the wire onto the pin.</p>
+
+<h2>2 · Breadboard layout (what it really looks like)</h2>
+<svg id="p2"></svg>
+<p>The ESP32 sits across the centre gap with the USB off the edge. Each module's header goes in row <b>f</b>; its jumpers go in rows <b>g–j</b> of the same column (same column, same half = connected). All 3.3 V and GND go to the <b>bottom</b> rails. The top rails are not used.</p>
+
+<h2>3 · MAX30102 (heart rate / SpO₂) — 4 wires</h2>
+<svg id="p3"></svg>
+<p>Pull-up jumper on the MAX30102 set to <b>3.3 V</b>. INT, IRD, RD stay empty. I²C address check: <b>0x57</b>.</p>
+
+<h2>4 · Add MPU6050 (fall) — it shares SDA and SCL</h2>
+<svg id="p4"></svg>
+<p>Both sensors sit on the same two I²C wires (that's normal — each has its own address: MAX <b>0x57</b>, MPU <b>0x68</b>). On the breadboard: a short jumper from the MAX SDA column to the MPU SDA column, same for SCL. AD0, XDA, XCL stay empty. INT → GPIO3.</p>
+
+<h2>5 · Add AD8232 (ECG) + electrodes</h2>
+<svg id="p5"></svg>
+<p>SDN stays empty. Electrodes only during a 30-s recording. Check the letters on your cable (RA / LA / RL) — the colours differ between sellers.</p>
+
+<h2>6 · Battery power (do this last)</h2>
+<svg id="p6"></svg>
+<p class="warn">⚠️ <b>Slide switch OFF before you plug USB-C into the ESP32.</b> Never feed battery and USB at the same time.<br>
+⚠️ The 3.3 V regulator must be a <b>low-dropout</b> one (HT7333 / MCP1700 / ME6211, ~₹15–40). An <b>AMS1117</b> board does <b>not</b> work from a LiPo.<br>
+⚠️ Use a TP4056 board <b>with protection</b> (6 pads: IN, B+, B−, OUT+, OUT−). Charge through the TP4056's own USB port.</p>
+<p>Divider check: multimeter on the battery, compare with (GPIO1 reading × 2) — must be within 0.1 V.</p>
+
+<h2>7 · All ESP32 pins at a glance</h2>
+<svg id="p7"></svg>
+<table>
+<tr><th>ESP32-C3 pin</th><th>Goes to</th></tr>
+<tr><td><b>3.3</b></td><td>3.3 V rail → MAX VIN, MPU VCC, AD8232 3.3v (and LDO VOUT on battery)</td></tr>
+<tr><td><b>G</b></td><td>GND rail → every GND</td></tr>
+<tr><td><b>4</b></td><td>SDA — MAX30102 SDA + MPU6050 SDA</td></tr>
+<tr><td><b>5</b></td><td>SCL — MAX30102 SCL + MPU6050 SCL</td></tr>
+<tr><td><b>3</b></td><td>MPU6050 INT</td></tr>
+<tr><td><b>0</b></td><td>AD8232 OUTPUT</td></tr>
+<tr><td><b>6 / 7</b></td><td>AD8232 LO+ / LO−</td></tr>
+<tr><td><b>1</b></td><td>Battery divider middle (47 k + 47 k)</td></tr>
+<tr><td>5V, 2, 8, 9</td><td><b>Nothing</b> (2, 8, 9 are boot / LED pins)</td></tr>
+</table>
+
+<h2>8 · Final wearable box (soldered wires, no breadboard)</h2>
+<svg id="p8"></svg>
+<p class="note">Only after everything works on the breadboard. Use thin <b>silicone wire</b> (26–30 AWG, ~₹60 a set) — not cut-up jumpers. Keep I²C wires short. One 3.3 V point and one GND point that all boards' wires join (or a small strip of perfboard). Cover every joint with heat-shrink, hot-glue boards down so nothing touches. MAX30102 goes on a ~15 cm 4-core cable to the finger strap.</p>
+
+<script>
+const NS='http://www.w3.org/2000/svg';
+function E(g,tag,a,txt){const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;g.appendChild(e);return e}
+function T(g,x,y,txt,cls,anchor,fill){const a={x,y,class:cls||'s','text-anchor':anchor||'start'};if(fill)a.fill=fill;return E(g,'text',a,txt)}
+function mk(id,h){const s=document.getElementById(id);s.setAttribute('viewBox','0 0 1100 '+h);return s}
+const C={v:'#d62828',g:'#222',sda:'#f4b400',scl:'#1e88e5',int:'#2e9d4a',out:'#8e44ad',lp:'#ef6c00',lm:'#795548',bs:'#ec407a',bp:'#ff8a65',gray:'#9e9e9e'};
+function wire(g,pts,col,w){E(g,'path',{d:'M'+pts.map(p=>p.join(',')).join(' L'),fill:'none',stroke:col,'stroke-width':w||6,'stroke-linejoin':'round','stroke-linecap':'round'})}
+function curve(g,d,col,w){E(g,'path',{d,fill:'none',stroke:col,'stroke-width':w||5,'stroke-linecap':'round',opacity:.95})}
+function end(g,x,y){E(g,'circle',{cx:x,cy:y,r:5,fill:'#fff',stroke:'#000','stroke-width':2})}
+function dot(g,x,y,col){E(g,'circle',{cx:x,cy:y,r:7,fill:col||'#000',stroke:'#fff','stroke-width':2})}
+function title(g,t,sub){T(g,20,34,t,'h');if(sub)T(g,20,58,sub)}
+// ESP32-C3 SuperMini, schematic style. returns pin coords
+const EL=['5','6','7','8','9','10','20','21'],ER=['5V','G','3.3','4','3','2','1','0'];
+function esp(g,x,y,used){const P={};
+ E(g,'rect',{x,y,width:200,height:280,rx:14,fill:'#1b4f9c',stroke:'#0d2c5a','stroke-width':2});
+ E(g,'rect',{x:x+70,y:y-18,width:60,height:30,rx:8,fill:'#bbb',stroke:'#666'});T(g,x+100,y+2,'USB-C','ml','middle');
+ E(g,'rect',{x:x+65,y:y+110,width:70,height:70,rx:4,fill:'#222'});
+ T(g,x+100,y+305,'ESP32-C3 SuperMini','t','middle');
+ EL.forEach((n,i)=>{const px=x+25,py=y+55+i*28;P[n==='5'?'L5':n]=[px,py];const u=used.includes(n==='5'?'L5':n);
+  E(g,'circle',{cx:px,cy:py,r:7,fill:u?'#ffd54a':'#c9a227',stroke:'#333'});T(g,px+14,py+5,n,'pl','start',u?'#fff':'#9fb6d9')});
+ ER.forEach((n,i)=>{const px=x+175,py=y+55+i*28;P[n]=[px,py];const u=used.includes(n);
+  E(g,'circle',{cx:px,cy:py,r:7,fill:u?'#ffd54a':'#c9a227',stroke:'#333'});T(g,px-14,py+5,n,'pl','end',u?'#fff':'#9fb6d9')});
+ return P}
+// module with pins along the bottom edge
+function mod(g,x,y,w,h,name,pins,used,fill){const P={};const n=pins.length,sp=(w-44)/(n-1);
+ E(g,'rect',{x,y,width:w,height:h,rx:8,fill:fill||'#1d1d1d',stroke:'#000'});T(g,x+12,y+20,name,'ml','start','#ddd');
+ pins.forEach((p,i)=>{const px=x+22+i*sp,py=y+h;P[p]=[px,py];const u=used.includes(p);
+  E(g,'circle',{cx:px,cy:py,r:6,fill:'#c9a227',stroke:'#222'});T(g,px,py-12,p,'ml','middle',u?'#fff':'#777')});
+ return P}
+function rails(g,x1,x2,yg,yv,lab){E(g,'rect',{x:x1,y:yg-3,width:x2-x1,height:6,rx:3,fill:'#1565c0'});E(g,'rect',{x:x1,y:yv-3,width:x2-x1,height:6,rx:3,fill:C.v});
+ if(lab!==false){T(g,x2+6,yg+5,'GND rail','sm');T(g,x2+6,yv+5,'3.3 V rail','sm')}}
+
+/* ---------- 1: headers vs direct ---------- */
+(()=>{const g=mk('p1',430);title(g,'Header pins vs. wires soldered straight on','Side views, close-up');
+ // A
+ T(g,40,95,'A · header pins (now)','t');
+ E(g,'rect',{x:40,y:330,width:440,height:50,fill:'#f3ead2',stroke:'#b9ad8c'});T(g,50,400,'breadboard','sm');
+ E(g,'rect',{x:110,y:220,width:300,height:14,rx:2,fill:'#1d1d1d'});T(g,120,212,'module (window / chips on top)','sm');
+ [160,200,240,280].forEach((x,i)=>{E(g,'rect',{x:x-3,y:200,width:6,height:150,fill:'#c9a227'});E(g,'rect',{x:x-9,y:234,width:18,height:14,fill:'#333'});
+  E(g,'path',{d:`M${x-8},220 L${x},210 L${x+8},220Z`,fill:'#9e9e9e'})});
+ T(g,300,270,'← plastic spacer','sm');T(g,300,195,'← solder cone on top','sm');T(g,300,320,'← long side into breadboard','sm');
+ // female jumper on top of a pin (off-breadboard use)
+ E(g,'rect',{x:350,y:120,width:18,height:40,rx:3,fill:'#222'});E(g,'rect',{x:356,y:160,width:6,height:30,fill:'#c9a227'});
+ curve(g,'M359,120 C359,90 420,90 450,120',C.sda,6);T(g,380,150,'female jumper slides','sm');T(g,380,166,'onto a pin','sm');
+ // B
+ T(g,600,95,'B · wire soldered into the hole (final box)','t');
+ E(g,'rect',{x:640,y:250,width:380,height:14,rx:2,fill:'#1d1d1d'});T(g,650,242,'module','sm');
+ [720,780,840,900].forEach((x,i)=>{const col=[C.v,C.sda,C.scl,C.g][i];
+  E(g,'path',{d:`M${x},264 L${x},300 C${x},340 ${x+40},360 ${x+60},380`,fill:'none',stroke:col,'stroke-width':7,'stroke-linecap':'round'});
+  E(g,'rect',{x:x-1.5,y:236,width:3,height:28,fill:'#bbb'});E(g,'path',{d:`M${x-9},250 L${x},236 L${x+9},250Z`,fill:'#9e9e9e'})});
+ T(g,920,300,'bare copper end pushed','sm');T(g,920,316,'through, soldered on top,','sm');T(g,920,332,'extra cut off','sm');
+ T(g,600,410,'thin silicone wire, not cut-up dupont jumpers','sm');
+})();
+
+/* ---------- 2: breadboard physical ---------- */
+(()=>{const g=mk('p2',600);title(g,'Breadboard top view — everything plugged in','Rows a–j, columns 1–63. Wires shown as they would really run.');
+ const cx=c=>60+(c-1)*16, R={a:150,b:168,c:186,d:204,e:222,f:272,g:290,h:308,i:326,j:344}, VP=382, GN=400;
+ E(g,'rect',{x:40,y:66,width:1030,height:350,rx:10,fill:'#f3ead2',stroke:'#b9ad8c','stroke-width':2});
+ E(g,'rect',{x:40,y:240,width:1030,height:16,fill:'#e2d7b8'});
+ // rails
+ [[80,'#d62828'],[98,'#1565c0'],[VP,'#d62828'],[GN,'#1565c0']].forEach(([y,c])=>{E(g,'line',{x1:52,y1:y+(y<200?-10:10)*0+0,x2:1058,y2:y,stroke:c,'stroke-width':1,opacity:.0});
+  E(g,'line',{x1:52,y1:y+9*((y===80||y===VP)?-1:1),x2:1058,y2:y+9*((y===80||y===VP)?-1:1),stroke:c,'stroke-width':2})});
+ for(let c=1;c<=63;c++){Object.values(R).forEach(y=>E(g,'circle',{cx:cx(c),cy:y,r:2.6,fill:'#6b6455'}));if((c-1)%6<5){[80,98,VP,GN].forEach(y=>E(g,'circle',{cx:cx(c)+4,cy:y,r:2.6,fill:'#6b6455'}))}}
+ Object.entries(R).forEach(([k,y])=>T(g,46,y+4,k,'sm'));
+ T(g,1060,84,'+','t','end','#d62828');T(g,1060,102,'−','t','end','#1565c0');T(g,1062,VP-8,'+ 3.3 V','sm','end','#d62828');T(g,1062,GN+24,'− GND','sm','end','#1565c0');
+ T(g,560,248,'centre gap','sm','middle');
+ // ESP32 straddling the gap
+ E(g,'rect',{x:66,y:158,width:132,height:178,rx:10,fill:'#1b4f9c',opacity:.92});E(g,'rect',{x:22,y:230,width:50,height:34,rx:6,fill:'#bbb',stroke:'#666'});T(g,47,251,'USB','ml','middle');
+ T(g,132,250,'ESP32-C3','ml','middle','#fff');
+ EL.forEach((n,i)=>{E(g,'circle',{cx:cx(i+2),cy:R.b,r:5,fill:'#ffd54a',stroke:'#333'});T(g,cx(i+2),R.b+20,n,'ml','middle','#fff')});
+ ER.forEach((n,i)=>{E(g,'circle',{cx:cx(i+2),cy:R.i,r:5,fill:'#ffd54a',stroke:'#333'});T(g,cx(i+2),R.i-10,n,'ml','middle','#fff')});
+ // modules: header in row f, body above
+ function bm(c0,pins,name,fill){const x=cx(c0)-10,w=(pins.length-1)*16+20;E(g,'rect',{x,y:128,width:w,height:150,rx:6,fill:fill,opacity:.82});
+  T(g,x+w/2,150,name,'ml','middle','#fff');pins.forEach((p,i)=>{E(g,'rect',{x:cx(c0+i)-4,y:R.f-4,width:8,height:8,fill:'#c9a227',stroke:'#222'});
+  E(g,'text',{x:cx(c0+i)+3,y:R.f-12,class:'ml',fill:'#fff',transform:`rotate(-90 ${cx(c0+i)+3} ${R.f-12})`},p)})}
+ bm(16,['VIN','SDA','SCL','INT','IRD','RD','GND'],'MAX30102','#1d1d1d');
+ bm(27,['VCC','GND','SCL','SDA','XDA','XCL','AD0','INT'],'MPU6050','#14532d');
+ bm(42,['GND','3.3v','OUT','LO-','LO+','SDN'],'AD8232','#7a1f1f');
+ // power jumpers
+ const P=(x1,y1,x2,y2,c)=>{wire(g,[[x1,y1],[x2,y2]],c,5);end(g,x1,y1);end(g,x2,y2)};
+ P(cx(4),R.j,cx(4),VP,C.v);P(cx(3),R.j,cx(3),GN,C.g);
+ P(cx(16),R.j,cx(16),VP,C.v);P(cx(22),R.j,cx(22),GN,C.g);
+ P(cx(27),R.j,cx(27),VP,C.v);P(cx(28),R.j,cx(28),GN,C.g);
+ P(cx(43),R.j,cx(43),VP,C.v);P(cx(42),R.j,cx(42),GN,C.g);
+ // signal jumpers (curves)
+ const Cv=(x1,y1,x2,y2,col,dip)=>{curve(g,`M${x1},${y1} C${x1},${y1+dip} ${x2},${y2+dip+40} ${x2},${y2}`,col);end(g,x1,y1);end(g,x2,y2)};
+ Cv(cx(5),R.j,cx(17),R.g,C.sda,120);   // GPIO4 -> MAX SDA
+ Cv(cx(6),R.j,cx(34),R.g,C.int,150);   // GPIO3 -> MPU INT
+ Cv(cx(9),R.j,cx(44),R.g,C.out,175);   // GPIO0 -> AD OUT
+ // MAX -> MPU bus links
+ curve(g,`M${cx(17)},${R.h} C${cx(17)},${R.h+40} ${cx(30)},${R.h+40} ${cx(30)},${R.h}`,C.sda);end(g,cx(17),R.h);end(g,cx(30),R.h);
+ curve(g,`M${cx(18)},${R.i} C${cx(18)},${R.i+40} ${cx(29)},${R.i+40} ${cx(29)},${R.i}`,C.scl);end(g,cx(18),R.i);end(g,cx(29),R.i);
+ // top-row pins arc over the top
+ const Ov=(x1,x2,col,up)=>{curve(g,`M${x1},${R.a} C${x1},${R.a-up} ${x2+40},${R.a-up} ${x2},${R.g}`,col);end(g,x1,R.a);end(g,x2,R.g)};
+ Ov(cx(2),cx(18),C.scl,110); Ov(cx(3),cx(46),C.lp,125); Ov(cx(4),cx(45),C.lm,140);
+ // battery sense off-board
+ curve(g,`M${cx(8)},${R.j} C${cx(8)},480 ${cx(8)+40},520 ${cx(8)+120},540`,C.bs);end(g,cx(8),R.j);T(g,cx(8)+128,545,'GPIO1 → battery divider (picture 6)','sm');
+ T(g,620,470,'yellow/blue short links = MAX and MPU share SDA/SCL','sm');
+ T(g,620,490,'ECG cable plugs into the AD8232 jack (picture 5)','sm');
+})();
+
+/* ---------- 3: MAX30102 ---------- */
+(()=>{const g=mk('p3',560);title(g,'Step 3 · MAX30102 → ESP32','4 wires: VIN, GND, SDA, SCL');
+ const P=esp(g,40,150,['3.3','G','4','L5']);const M=mod(g,500,70,280,90,'MAX30102 (window up · jumper 3.3V)',['VIN','SDA','SCL','INT','IRD','RD','GND'],['VIN','SDA','SCL','GND']);
+ rails(g,300,1000,200,225);
+ wire(g,[P['G'],[240,233],[240,200],[300,200]],C.g);dot(g,300,200,'#1565c0');
+ wire(g,[P['3.3'],[250,261],[250,225],[300,225]],C.v);dot(g,300,225,C.v);
+ wire(g,[M.VIN,[M.VIN[0],225]],C.v);dot(g,M.VIN[0],225,C.v);
+ wire(g,[M.GND,[M.GND[0],200]],C.g);dot(g,M.GND[0],200,'#1565c0');
+ wire(g,[M.SDA,[M.SDA[0],300],[280,300],[280,P['4'][1]],P['4']],C.sda);
+ wire(g,[M.SCL,[M.SCL[0],480],[18,480],[18,P.L5[1]],P.L5],C.scl);
+ T(g,M.SDA[0]+10,320,'SDA → GPIO4','sm');T(g,M.SCL[0]+10,500,'SCL → GPIO5','sm');T(g,820,120,'INT, IRD, RD: empty','sm');
+})();
+
+/* ---------- 4: + MPU6050 ---------- */
+(()=>{const g=mk('p4',560);title(g,'Step 4 · MPU6050 joins the same I²C wires','Dots = joined. SDA and SCL each become one shared line.');
+ const P=esp(g,40,150,['3.3','G','4','L5','3']);
+ const A=mod(g,330,70,280,90,'MAX30102',['VIN','SDA','SCL','INT','IRD','RD','GND'],['VIN','SDA','SCL','GND']);
+ const B=mod(g,680,70,360,90,'MPU6050 (GY-521)',['VCC','GND','SCL','SDA','XDA','XCL','AD0','INT'],['VCC','GND','SCL','SDA','INT'],'#14532d');
+ rails(g,300,1040,200,225,false);
+ wire(g,[P['G'],[240,233],[240,200],[300,200]],C.g);wire(g,[P['3.3'],[250,261],[250,225],[300,225]],C.v);
+ [[A.VIN,225,C.v],[A.GND,200,C.g],[B.VCC,225,C.v],[B.GND,200,C.g]].forEach(([p,y,c])=>{wire(g,[p,[p[0],y]],c);dot(g,p[0],y,c===C.g?'#1565c0':C.v)});
+ wire(g,[B.SDA,[B.SDA[0],300],[280,300],[280,P['4'][1]],P['4']],C.sda);wire(g,[A.SDA,[A.SDA[0],300]],C.sda);dot(g,A.SDA[0],300);dot(g,B.SDA[0],300);
+ wire(g,[B.SCL,[B.SCL[0],330],[300,330],[300,480],[18,480],[18,P.L5[1]],P.L5],C.scl);wire(g,[A.SCL,[A.SCL[0],330]],C.scl);dot(g,A.SCL[0],330);dot(g,B.SCL[0],330);
+ wire(g,[B.INT,[B.INT[0],370],[270,370],[270,P['3'][1]],P['3']],C.int);
+ T(g,620,296,'SDA bus → GPIO4','sm');T(g,620,350,'SCL bus → GPIO5','sm');T(g,820,390,'INT → GPIO3','sm');T(g,880,190,'AD0, XDA, XCL: empty','sm');
+})();
+
+/* ---------- 5: AD8232 ---------- */
+(()=>{const g=mk('p5',580);title(g,'Step 5 · AD8232 ECG → ESP32','5 wires + the electrode cable. (MAX/MPU wires not drawn here — keep them in.)');
+ const P=esp(g,40,150,['3.3','G','0','6','7']);
+ const A=mod(g,540,70,300,90,'AD8232',['GND','3.3v','OUTPUT','LO-','LO+','SDN'],['GND','3.3v','OUTPUT','LO-','LO+'],'#7a1f1f');
+ E(g,'rect',{x:840,y:95,width:34,height:34,rx:6,fill:'#555'});T(g,880,90,'3.5 mm jack','sm');
+ rails(g,300,860,200,225,false);
+ wire(g,[P['G'],[240,233],[240,200],[300,200]],C.g);wire(g,[P['3.3'],[250,261],[250,225],[300,225]],C.v);
+ wire(g,[A['3.3v'],[A['3.3v'][0],225]],C.v);dot(g,A['3.3v'][0],225,C.v);wire(g,[A.GND,[A.GND[0],200]],C.g);dot(g,A.GND[0],200,'#1565c0');
+ wire(g,[A.OUTPUT,[A.OUTPUT[0],380],[270,380],[270,P['0'][1]],P['0']],C.out);
+ wire(g,[A['LO-'],[A['LO-'][0],500],[30,500],[30,P['7'][1]],P['7']],C.lm);
+ wire(g,[A['LO+'],[A['LO+'][0],520],[14,520],[14,P['6'][1]],P['6']],C.lp);
+ T(g,300,374,'OUTPUT → GPIO0','sm');T(g,330,495,'LO− → GPIO7','sm');T(g,330,540,'LO+ → GPIO6','sm');T(g,870,185,'SDN: empty','sm');
+ // body + electrodes
+ E(g,'path',{d:'M930,250 Q990,232 1050,250 L1072,300 L1060,540 L920,540 L908,300Z',fill:'#f6dcc6',stroke:'#c9a184','stroke-width':2});
+ E(g,'circle',{cx:990,cy:226,r:22,fill:'#f6dcc6',stroke:'#c9a184','stroke-width':2});
+ T(g,990,566,'person facing you','sm','middle');
+ const pads=[[945,300,'RA','#d62828'],[1035,300,'LA','#f4b400'],[950,480,'RL','#2e9d4a']];
+ curve(g,'M874,112 C960,112 990,150 990,262','#555',5);
+ pads.forEach(([x,y,l,c])=>{curve(g,`M990,262 C990,${y-20} ${x},${y-30} ${x},${y}`,c,4);E(g,'circle',{cx:x,cy:y,r:12,fill:'#fff',stroke:c,'stroke-width':4});T(g,x+(x<990?-18:18),y+5,l,'t',x<990?'end':'start')});
+ T(g,880,610,'','sm');
+})();
+
+/* ---------- 6: power ---------- */
+(()=>{const g=mk('p6',560);title(g,'Step 6 · Battery → TP4056 → switch → 3.3 V LDO → ESP32 rail','Plus the 47 k + 47 k divider so the ESP32 can read battery %.');
+ const P=esp(g,40,150,['3.3','G','1']);
+ const L=mod(g,380,70,180,70,'LDO 3.3 V (HT7333 / MCP1700)',['VIN','GND','VOUT'],['VIN','GND','VOUT'],'#37474f');
+ E(g,'rect',{x:620,y:80,width:100,height:40,rx:6,fill:'#ddd',stroke:'#777'});E(g,'rect',{x:640,y:90,width:26,height:20,rx:3,fill:'#333'});T(g,670,74,'slide switch','sm','middle');
+ E(g,'circle',{cx:640,cy:120,r:6,fill:'#c9a227',stroke:'#222'});E(g,'circle',{cx:700,cy:120,r:6,fill:'#c9a227',stroke:'#222'});
+ const B=mod(g,780,50,260,100,'TP4056 (with protection)',['OUT+','B+','B-','OUT-'],['OUT+','B+','B-','OUT-'],'#0d47a1');
+ E(g,'rect',{x:1030,y:70,width:30,height:30,rx:4,fill:'#bbb',stroke:'#666'});T(g,1066,70,'USB in','sm','end');T(g,1045,120,'(charge here)','sm','end');
+ rails(g,300,1060,200,225,false);T(g,306,194,'GND rail','sm');T(g,306,244,'3.3 V rail','sm');
+ wire(g,[P['G'],[240,233],[240,200],[300,200]],C.g);wire(g,[P['3.3'],[250,261],[250,225],[300,225]],C.v);
+ // battery
+ E(g,'rect',{x:820,y:380,width:220,height:80,rx:10,fill:'#c0ca33',stroke:'#827717','stroke-width':2});T(g,930,425,'3.7 V LiPo 500–1000 mAh','t','middle');
+ wire(g,[[870,380],[B['B+'][0],B['B+'][1]]],C.v);T(g,876,370,'red +','sm');
+ wire(g,[[B['B-'][0],380],B['B-']],C.g);T(g,B['B-'][0]+6,370,'black −','sm');
+ wire(g,[B['OUT-'],[B['OUT-'][0],200]],C.g);dot(g,B['OUT-'][0],200,'#1565c0');
+ wire(g,[B['OUT+'],[B['OUT+'][0],170],[700,170],[700,120]],C.bp);
+ wire(g,[[640,120],[640,165],[L.VIN[0],165],L.VIN],C.bp);
+ wire(g,[L.GND,[L.GND[0],200]],C.g);dot(g,L.GND[0],200,'#1565c0');
+ wire(g,[L.VOUT,[L.VOUT[0],225]],C.v);dot(g,L.VOUT[0],225,C.v);
+ // divider
+ const bx=B['B+'][0];dot(g,bx,300,C.v);wire(g,[[bx,300],[780,300]],C.v,4);
+ const zig=(x1,x2,y)=>{let d=`M${x1},${y}`;const n=6,st=(x2-x1)/n;for(let i=0;i<n;i++)d+=` L${x1+st*(i+.5)},${y+(i%2?10:-10)}`;d+=` L${x2},${y}`;E(g,'path',{d,fill:'none',stroke:'#333','stroke-width':3})};
+ zig(780,700,300);T(g,740,282,'47 kΩ','sm','middle');wire(g,[[700,300],[640,300]],'#333',4);zig(640,560,300);T(g,600,282,'47 kΩ','sm','middle');
+ wire(g,[[560,300],[520,300],[520,200]],C.g,4);dot(g,520,200,'#1565c0');
+ dot(g,670,300,C.bs);wire(g,[[670,300],[670,P['1'][1]],P['1']],C.bs);T(g,680,350,'middle → GPIO1','sm');
+ T(g,430,340,'(divider to GND)','sm','middle');
+})();
+
+/* ---------- 7: pin map ---------- */
+(()=>{const g=mk('p7',470);title(g,'ESP32-C3 SuperMini · every pin and where it goes');
+ const x=450,y=90;E(g,'rect',{x,y,width:200,height:350,rx:14,fill:'#1b4f9c'});E(g,'rect',{x:x+70,y:y-18,width:60,height:30,rx:8,fill:'#bbb',stroke:'#666'});
+ const L=[['5','SCL → MAX + MPU SCL',C.scl],['6','AD8232 LO+',C.lp],['7','AD8232 LO−',C.lm],['8','don’t use (LED)',C.gray],['9','don’t use (BOOT)',C.gray],['10','free',C.gray],['20','free (RX)',C.gray],['21','free (TX)',C.gray]];
+ const R=[['5V','nothing',C.gray],['G','GND rail → every GND',C.g],['3.3','3.3 V rail → all VIN/VCC',C.v],['4','SDA → MAX + MPU SDA',C.sda],['3','MPU6050 INT',C.int],['2','keep empty (boot pin)',C.gray],['1','battery divider middle',C.bs],['0','AD8232 OUTPUT',C.out]];
+ L.forEach(([n,t,c],i)=>{const py=y+50+i*38,px=x+25;wire(g,[[px,py],[360,py]],c,c===C.gray?2:6);E(g,'circle',{cx:px,cy:py,r:8,fill:'#ffd54a',stroke:'#333'});T(g,px+16,py+5,n,'pl');
+  E(g,'rect',{x:60,y:py-15,width:300,height:30,rx:6,fill:c===C.gray?'#f2f2f2':'#fff',stroke:c,'stroke-width':2});T(g,350,py+5,t,'s','end')});
+ R.forEach(([n,t,c],i)=>{const py=y+50+i*38,px=x+175;wire(g,[[px,py],[740,py]],c,c===C.gray?2:6);E(g,'circle',{cx:px,cy:py,r:8,fill:'#ffd54a',stroke:'#333'});T(g,px-16,py+5,n,'pl','end');
+  E(g,'rect',{x:740,y:py-15,width:310,height:30,rx:6,fill:c===C.gray?'#f2f2f2':'#fff',stroke:c,'stroke-width':2});T(g,752,py+5,t)});
+})();
+
+/* ---------- 8: final soldered box ---------- */
+(()=>{const g=mk('p8',540);title(g,'Final build · soldered wires inside a ~6 × 4 × 2 cm box','Top view, lid off. Battery lies underneath the boards.');
+ E(g,'rect',{x:180,y:90,width:620,height:400,rx:24,fill:'#eceff1',stroke:'#546e7a','stroke-width':4});
+ const blk=(x,y,w,h,t,c)=>{E(g,'rect',{x,y,width:w,height:h,rx:6,fill:c});T(g,x+w/2,y+h/2+5,t,'ml','middle','#fff')};
+ E(g,'rect',{x:200,y:330,width:420,height:140,rx:10,fill:'#c0ca33',opacity:.45,'stroke-dasharray':'6 4',stroke:'#827717'});T(g,410,460,'LiPo (under)','sm','middle');
+ blk(210,110,150,190,'ESP32-C3','#1b4f9c');blk(400,110,140,90,'MPU6050','#14532d');blk(400,230,170,90,'AD8232','#7a1f1f');
+ blk(610,110,160,80,'TP4056','#0d47a1');blk(640,220,110,40,'switch','#777');blk(640,290,110,50,'LDO 3.3V','#37474f');
+ // joining points
+ E(g,'rect',{x:580,y:380,width:180,height:40,rx:6,fill:'#c8a165'});T(g,670,405,'3.3 V / GND joint strip','ml','middle');
+ const sw=(pts,c)=>{wire(g,pts,c,3.5);pts.forEach((p,i)=>{if(i===0||i===pts.length-1)E(g,'circle',{cx:p[0],cy:p[1],r:4,fill:'#bbb',stroke:'#555'})})};
+ sw([[340,160],[400,150]],C.sda);sw([[340,175],[400,170]],C.scl);sw([[340,190],[400,190]],C.int);
+ sw([[340,250],[400,260]],C.out);sw([[340,265],[400,280]],C.lp);sw([[340,280],[400,300]],C.lm);
+ sw([[300,300],[300,400],[590,400]],C.v);sw([[320,300],[320,412],[590,412]],C.g);
+ sw([[695,260],[695,290]],C.bp);sw([[695,340],[695,388]],C.v);sw([[690,190],[690,220]],C.bp);
+ // holes in case
+ E(g,'rect',{x:160,y:150,width:30,height:40,rx:4,fill:'#fff',stroke:'#e53935','stroke-width':3});T(g,150,145,'USB-C hole','sm','end');
+ E(g,'rect',{x:790,y:130,width:30,height:40,rx:4,fill:'#fff',stroke:'#e53935','stroke-width':3});T(g,830,125,'charge port','sm');
+ E(g,'rect',{x:790,y:300,width:30,height:40,rx:4,fill:'#fff',stroke:'#e53935','stroke-width':3});T(g,830,325,'switch','sm');
+ E(g,'circle',{cx:560,cy:490,r:16,fill:'#fff',stroke:'#e53935','stroke-width':3});T(g,560,526,'ECG jack','sm','middle');
+ // MAX on cable to finger
+ E(g,'path',{d:'M180,250 C120,250 100,330 80,380',fill:'none',stroke:'#444','stroke-width':8,'stroke-linecap':'round'});
+ E(g,'rect',{x:40,y:380,width:90,height:60,rx:8,fill:'#1d1d1d'});E(g,'rect',{x:70,y:395,width:30,height:24,rx:3,fill:'#000',stroke:'#555'});E(g,'circle',{cx:85,cy:407,r:6,fill:'#b3261e'});
+ T(g,85,462,'MAX30102 on','sm','middle');T(g,85,478,'finger strap','sm','middle');T(g,40,240,'4-core cable','sm');T(g,40,256,'~15 cm','sm');
+ T(g,830,440,'grey dots = solder joints,','sm');T(g,830,456,'each under heat-shrink','sm');
+})();
+</script>
+</body></html>

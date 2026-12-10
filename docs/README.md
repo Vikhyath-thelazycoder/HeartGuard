@@ -1,6 +1,6 @@
-# HEARTWISE Documentation Index
+# HeartGuard Documentation Index
 
-HEARTWISE is an academic, India-focused heart-health website: it predicts **10-year risk of heart attack or stroke** and **heart age** with the WHO 2019 South-Asia risk model (age, sex, smoking, blood pressure, cholesterol, diabetes), explains the drivers, offers What-If in concrete numbers, and shows what HEARTWISE's own ML models learned from India's NFHS-5 survey. It is educational — **not a medical device and not a diagnosis**.
+HeartGuard is an academic, India-focused heart-health website: it predicts **10-year risk of heart attack or stroke** and **heart age** with the WHO 2019 South-Asia risk model (age, sex, smoking, blood pressure, cholesterol, diabetes), explains the drivers, offers What-If in concrete numbers, and shows what HeartGuard's own ML models learned from India's NFHS-5 survey. It is educational — **not a medical device and not a diagnosis**.
 
 **Project status (2026-10-18):** P0–P6 and P12 verified; the website, both engines and the NFHS-5 model are built and evaluated; P7–P10 wait only on human steps (UAT, sign-offs, clean re-run). New track P13–P16: simulated 10-lakh Indian cohort and a 10-year prediction model (D-048). See the [status board](16_IMPLEMENTATION_PLAN.md#status-board-2026-10-18--everything-not-yet-finished).
 
@@ -42,6 +42,7 @@ HEARTWISE is an academic, India-focused heart-health website: it predicts **10-y
 | 25 | [Future risk engine](25_FUTURE_RISK_ENGINE.md) | WHO 2019 South-Asia 10-year risk, heart age, contributions, What-If |
 | 26 | [Simulated cohort research](26_SIMULATED_COHORT_RESEARCH.md) | Published parameters, design (ADEMP) and assumptions for the simulated 10-year Indian cohort (P13–P16) |
 | 27 | [References](27_REFERENCES.md) | Every published source the project uses: what it gave, where it is used, how well it was checked |
+| 28 | [IoT live monitoring](28_IOT_LIVE_MONITORING.md) | P18 design: ESP32 kit, Bluetooth contract, Android app, on-phone emergency engine, caregiver alerts, online services, privacy, validation |
 | — | [mockups/](mockups/1_home_hero.png) | Design mockup images: [hero](mockups/1_home_hero.png), [anatomy](mockups/2_home_anatomy.png), [check/result/What-If](mockups/3_home_check_result_whatif.png), [guidance](mockups/4_home_guidance.png), [Model & Data](mockups/5_model_and_data_page.png); sources `home.html`, `model.html` (example values only) |
 | — | [PROJECT_DECISIONS.md](PROJECT_DECISIONS.md) | Generated mirror of AgyLite's decision ledger (`.agylite/decisions.yaml`); [22](22_DECISIONS_AND_OPEN_QUESTIONS.md) is authoritative |
 

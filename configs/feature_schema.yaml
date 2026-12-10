@@ -280,7 +280,7 @@ links:
     match_on: [cluster, household, line_number]
     fields: [weight_kg, height_cm, bmi]
 
-# Features computed from cleaned fields (implemented in heartwise.data.harmonization).
+# Features computed from cleaned fields (implemented in heartguard.data.harmonization).
 derived:
   - name: sex
     description: "female for the women's file, male for the men's file"

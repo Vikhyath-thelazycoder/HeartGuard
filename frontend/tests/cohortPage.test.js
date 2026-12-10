@@ -19,7 +19,7 @@ describe('10-year cohort section', () => {
     for (const name of ['cohort-validation', 'cohort-model-comparison', 'cohort-evaluation', 'cohort-landmarks']) {
       expect(html).toContain(`data-report="${name}"`);
       expect(RENDERERS[name]).toBeTypeOf('function');
-      expect(WAITING_REASON[name]).toMatch(/heartwise cohort/);
+      expect(WAITING_REASON[name]).toMatch(/heartguard cohort/);
     }
     expect(html).toContain('Simulated cohort (10 lakh people, parameters from published Indian studies)');
   });

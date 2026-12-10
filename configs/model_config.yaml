@@ -55,7 +55,7 @@ candidates:                 # docs/05 §5 and §8; no class weights or resamplin
       reg_lambda: {log_uniform: [0.01, 10.0]}
     fixed: {n_estimators: 2000, early_stopping_rounds: 50, tree_method: hist, eval_metric: logloss, n_jobs: -1}
 
-selected_model:                # frozen by `heartwise train select` (T-5.5)
+selected_model:                # frozen by `heartguard train select` (T-5.5)
   name: logistic_regression
   params: {"C": 0.3}
   run_id: '20261017T195346Z'

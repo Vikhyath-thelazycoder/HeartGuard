@@ -1,4 +1,4 @@
-# HEARTWISE — Academic evaluation report
+# HeartGuard — Academic evaluation report
 
 **An educational heart-health website for Indian adults, combining a published 10-year cardiovascular risk model with a machine-learning model trained on India's National Family Health Survey (NFHS-5, 2019–21)**
 
@@ -9,7 +9,7 @@ Models evaluated: NFHS-5 `20261017-195729-logistic-regression`; simulated-cohort
 
 ## Abstract
 
-HEARTWISE is a local website that gives Indian adults two clearly separated pieces of information:
+HeartGuard is a local website that gives Indian adults two clearly separated pieces of information:
 
 1. **10-year risk of a heart attack or stroke** from the World Health Organization's 2019 South Asia risk model. This is a published model built from cohorts that followed people over time.
 2. **A machine-learning model from NFHS-5** of how common *self-reported current heart disease* was among survey respondents with similar answers. Since D-052 (2026-10-18) its results appear only on the Model & Data page and in this report; the result page shows only the person's own 10-year risk.
@@ -36,6 +36,16 @@ Cardiovascular disease is the leading cause of death in India, and risk tools bu
 - **O3:** Wrap both in a safe, accessible website: emergency guidance, no diagnostic wording, and no number shown when inputs fall outside what a model supports.
 
 The two engines answer different questions and are never merged into one number (decision D-28).
+
+### 1.1 Related work (IEEE)
+
+Most published machine-learning work on heart disease uses small clinical datasets, chiefly the UCI Cleveland set: a systematic review found UCI data in 25 of 32 studies [29]. On such data, hybrid and ensemble models (random forest with a linear model [17], stacked SVMs [20], voting ensembles [23]), Relief and LASSO feature selection [18], and pipelines that handle missing values and class imbalance [19] report accuracies of about 88–99 %. Random forest and XGBoost are usually the strongest learners [21], with logistic regression a competitive baseline [22]. Recent papers explain these models with SHAP and LIME and wrap them in user-facing tools [24]–[27]. Reviews name the open problems: small single-source datasets, little external validation, and bias across populations [28], [29].
+
+HeartGuard differs in three ways:
+
+- It trains on a nationally representative Indian survey (NFHS-5, 821,915 labelled respondents), not a few hundred hospital records. We found no IEEE paper that uses NFHS data.
+- It reports calibration (expected calibration error, reliability curves) and a held-out-state check alongside discrimination; the studies above report mainly accuracy.
+- Their accuracy figures are not comparable with ours. Their targets are clinically confirmed diagnoses in small, near-balanced samples; ours is self-reported current heart disease at 0.745 % prevalence.
 
 ## 2. Data
 
@@ -152,7 +162,7 @@ Results are given in percentage points with five fixed disclaimers. They are ass
 
 ### 3.3 System
 
-- **Backend:** Python 3.11 package `heartwise` (pandas, pandera, scikit-learn, XGBoost, SHAP, Pydantic), with a FastAPI local API on 127.0.0.1. The API has a CORS allow-list, a 16 KB body limit and never logs request bodies.
+- **Backend:** Python 3.11 package `heartguard` (pandas, pandera, scikit-learn, XGBoost, SHAP, Pydantic), with a FastAPI local API on 127.0.0.1. The API has a CORS allow-list, a 16 KB body limit and never logs request bodies.
 - **Model registry:** hashes every artifact and verifies the hashes before loading.
 - **Fail-closed behaviour:** with no verified ACTIVE model, the API returns 503 and no number.
 - **Frontend:** Vite with Three.js, GSAP and Lenis. It shows a scroll-driven 3D anatomy journey built in Blender and a Model & Data page that renders the reports.
@@ -339,7 +349,7 @@ Year 10 is the end of follow-up, so nothing after it can be predicted or checked
 
 ### 5.1 Is ROC-AUC 0.73 good enough?
 
-As a diagnostic or screening tool, no, and HEARTWISE never presents it as one. For this target, it is close to what the data allow:
+As a diagnostic or screening tool, no, and HeartGuard never presents it as one. For this target, it is close to what the data allow:
 
 - **Label noise.** The outcome is self-reported. Undiagnosed heart disease, which is common in India, is labelled "no". This caps achievable discrimination.
 - **Missing predictors.** Cholesterol, ECG, family history and lipid-lowering treatment are not in NFHS-5.
@@ -390,21 +400,21 @@ Anyone with their own DHS approval and the same three archives can reproduce eve
 
 ```bash
 pip install -r requirements.txt -r requirements-dev.txt && pip install -e . --no-deps
-heartwise data register --source nfhs5_women_ir     --file IAIR7EDT.ZIP
-heartwise data register --source nfhs5_men_mr       --file IAMR7EDT.ZIP
-heartwise data register --source nfhs5_household_pr --file IAPR7EDT.ZIP
-heartwise data extract && heartwise data clean && heartwise report data-quality
-heartwise data split
-heartwise train run && heartwise train select && heartwise train verify
-heartwise model build && heartwise evaluate final && heartwise report model-card
+heartguard data register --source nfhs5_women_ir     --file IAIR7EDT.ZIP
+heartguard data register --source nfhs5_men_mr       --file IAMR7EDT.ZIP
+heartguard data register --source nfhs5_household_pr --file IAPR7EDT.ZIP
+heartguard data extract && heartguard data clean && heartguard report data-quality
+heartguard data split
+heartguard train run && heartguard train select && heartguard train verify
+heartguard model build && heartguard evaluate final && heartguard report model-card
 python tools/reproducibility/check.py compare --baseline <baseline.json>
 
 # simulated cohort and 10-year models (no DHS data needed)
-heartwise cohort generate && heartwise cohort validate
-heartwise data merge
-heartwise cohort train && heartwise cohort evaluate
-heartwise cohort train --landmark 1 && heartwise cohort evaluate --landmark 1
-heartwise cohort train --landmark 5 && heartwise cohort evaluate --landmark 5
+heartguard cohort generate && heartguard cohort validate
+heartguard data merge
+heartguard cohort train && heartguard cohort evaluate
+heartguard cohort train --landmark 1 && heartguard cohort evaluate --landmark 1
+heartguard cohort train --landmark 5 && heartguard cohort evaluate --landmark 5
 ```
 
 The cohort regenerates byte-identically from `configs/cohort_simulation.yaml` and seed 20261018 (gate K2).
@@ -440,6 +450,19 @@ The cohort regenerates byte-identically from `configs/cohort_simulation.yaml` an
 14. Joseph P, Kutty VR, Mohan V, et al. CVD, mortality and modifiable risk factors in a South Asia cohort: a PURE substudy. *Eur Heart J* 2022;43:2831–2840.
 15. Anjana RM, Unnikrishnan R, Deepa M, et al. ICMR-INDIAB. *Lancet Diabetes Endocrinol* 2023;11:474–489.
 16. D'Agostino RB Sr, Vasan RS, Pencina MJ, et al. General cardiovascular risk profile for use in primary care (Framingham). *Circulation* 2008;117:743–753.
+17. Mohan S, Thirumalai C, Srivastava G. Effective heart disease prediction using hybrid machine learning techniques. *IEEE Access* 2019;7:81542–81554. doi:10.1109/ACCESS.2019.2923707.
+18. Ghosh P, Azam S, Jonkman M, et al. Efficient prediction of cardiovascular disease using machine learning algorithms with Relief and LASSO feature selection techniques. *IEEE Access* 2021;9:19304–19326. doi:10.1109/ACCESS.2021.3053759.
+19. Rahim A, Rasheed Y, Azam F, et al. An integrated machine learning framework for effective prediction of cardiovascular diseases. *IEEE Access* 2021;9:106575–106588. doi:10.1109/ACCESS.2021.3098688.
+20. Ali L, Niamat A, Khan JA, et al. An optimized stacked support vector machines based expert system for the effective prediction of heart failure. *IEEE Access* 2019;7:54007–54014. doi:10.1109/ACCESS.2019.2909969.
+21. Harikarthik SK, Praveen A, Kowshik G, Lokeshwaran T. Heart disease prediction using XGBoost and random forest models. *Proc. ICMCSI*, IEEE, 2024. doi:10.1109/ICMCSI61536.2024.00009.
+22. Naveen S, Ravindran SK, Shreya G, Ameen SN. Effective heart disease prediction framework using random forest and logistic regression. *Proc. ViTECoN*, IEEE, 2023. doi:10.1109/ViTECoN58111.2023.10157078.
+23. Chen Y-H, Wu C. Improving heart disease diagnosis via a voting ensemble approach. *Proc. AVSS*, IEEE, 2025. doi:10.1109/AVSS65446.2025.11149905.
+24. Sethi A, Dharmavaram S, Somasundaram SK. Explainable artificial intelligence (XAI) approach to heart disease prediction. *Proc. AIIoT*, IEEE, 2024. doi:10.1109/AIIoT58432.2024.10574635.
+25. Madhusai B, Aarthi VPMB, Jenila C, Ajayreddy B. Explainable AI for cardiovascular health: a SHAP-based framework. *Proc. ICPCT*, IEEE, 2025. doi:10.1109/ICPCT64145.2025.10940403.
+26. Nowrin NA, Al Mamun MR, Hossain SM, Uddin AI. Harnessing machine learning to forecast cardiovascular disease risk with explainable AI. *Proc. QPAIN*, IEEE, 2025. doi:10.1109/QPAIN66474.2025.11172267.
+27. Gadde A, Chintala S. Comprehensive study on heart disease prediction and risk stratification using explainable artificial intelligence technique. *Proc. ICISCN*, IEEE, 2025. doi:10.1109/ICISCN64258.2025.10934680.
+28. Jesmin Mofi S, Madhavan K, Pavithra S. Artificial intelligence and machine learning in cardiovascular risk prediction: a comprehensive review of models and validation and multimodal imaging approaches. *Proc. ICDSAAI*, IEEE, 2025. doi:10.1109/ICDSAAI65575.2025.11011725.
+29. Prakoso SD, Permanasari AE, Pratama AR. Heart disease prediction using machine learning: a systematic literature review. *Proc. ICITACEE*, IEEE, 2023. doi:10.1109/ICITACEE58587.2023.10277209.
 
 The full list, with what each source contributed and how it was checked, is in [docs/27](../docs/27_REFERENCES.md).
 

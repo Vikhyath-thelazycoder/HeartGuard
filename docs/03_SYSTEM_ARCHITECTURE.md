@@ -9,7 +9,7 @@
 1. **Two worlds, one contract.** Offline pipelines (ingest → train → evaluate) produce versioned artifacts; the online system — a local FastAPI service plus a static website — only *reads* those artifacts. It never trains, never touches raw data, and never recomputes reports.
 2. **One preprocessing pipeline.** The same fitted scikit-learn `Pipeline` object is used for evaluation and for every app prediction (loaded from the model artifact).
 3. **Fail closed.** If any validation, artifact or model step fails, the user sees a clear message and **no number**. A failed prediction is never replaced by a default, cached or random value.
-4. **Separation of concerns.** Validation, reliability, inference, explanation, simulation and guidance are separate modules with typed inputs and outputs (Pydantic models in `heartwise.contracts`).
+4. **Separation of concerns.** Validation, reliability, inference, explanation, simulation and guidance are separate modules with typed inputs and outputs (Pydantic models in `heartguard.contracts`).
 5. **Configuration over constants.** Column names, ranges, thresholds, paths and hyperparameters live in `configs/*.yaml`, validated at start-up.
 6. **Privacy by default.** User inputs exist only in browser memory and in the API request being processed; nothing is stored; logs contain metadata only.
 7. **Simplest thing that satisfies the requirements.** No database and no external services in v1 (D-08, D-09). The only web API is a localhost FastAPI service required by the 3D website (D-25).
@@ -19,30 +19,30 @@
 | # | Layer | Module(s) | Responsibilities | Must NOT |
 |---|---|---|---|---|
 | 1 | Presentation | `frontend/` (Vite website: Home with 3D heart, Model & Data page) | Render sections, 3D/anatomy, collect input, call the API, display results, warnings and caveats | Train, preprocess, compute metrics, hold business rules, store or log inputs, insert user text as HTML |
-| 1b | HTTP API | `heartwise.api` (FastAPI) | Thin endpoints mapping JSON ↔ Pydantic contracts and calling services; localhost only | Contain business logic; log request bodies; accept unvalidated fields |
-| 2 | Application services | `heartwise.services` | Orchestrate use cases: `AssessmentService`, `ScenarioService`, `ReportService` | Contain UI code; bypass validation |
-| 3 | Input validation | `heartwise.reliability.input_validation`, `heartwise.contracts.inputs` | Type, range, category, required-field and cross-field checks | Guess or fill values silently |
-| 4 | Data ingestion | `heartwise.data.ingestion` | Register/download sources, verify checksums, extract columns to interim Parquet | Modify raw files; select features ad hoc |
-| 5 | Data quality | `heartwise.data.validation`, `.profiling`, `.leakage_audit` | Pandera schemas, profiling, leakage checks, report data | Silently drop rows |
-| 6 | Preprocessing | `heartwise.features.preprocessing`, `heartwise.data.cleaning`, `.harmonization`, `.splitting` | Code maps, missing codes, split assignment, sklearn preprocessor construction | Fit on anything but train |
-| 7 | Model training | `heartwise.models.train` | Fit candidates, tuning, experiment logs | Read test split |
-| 8 | Model inference | `heartwise.models.inference`, `heartwise.models.registry` | Load verified artifacts, predict probability | Invent features; continue on schema mismatch |
-| 9 | Calibration & threshold | `heartwise.models.calibration`, `.thresholds` | Fit/choose calibrator (calibration split), choose reported thresholds (validation) | Use test split |
-| 9b | Future risk engine | `heartwise.risk.who_cvd` | WHO 2019 South-Asia 10-year risk, heart age, contributions, What-If ([25](25_FUTURE_RISK_ENGINE.md)) | Train on anything; output certainties, life expectancy or medicine advice |
-| 10 | Reliability assessment | `heartwise.reliability.plausibility`, `.distribution` (`.anomaly` optional) | Plausibility warnings, support/OOD checks | Produce a single "confidence %"; block valid-but-unusual inputs |
-| 11 | Explainability | `heartwise.explainability.shap_analysis` | Global and local SHAP explanations, plain-language text | Use causal language |
-| 12 | What-If simulation | `heartwise.simulation.what_if` | Build/validate scenarios, compare outputs via inference service | Mutate the original input; change model version mid-comparison |
-| 13 | Health guidance | `heartwise.guidance.references`, `.safety` | Serve curated references and fixed safety messages | Prescribe, diagnose, personalise treatment |
-| 14 | Persistence | *None in v1* — file artifacts via `heartwise.models.registry` and `heartwise.reporting` | Read/write manifests and reports | Store user inputs |
-| 15 | Configuration | `heartwise.config` | Load and validate YAML + environment settings | Hold secrets in code |
-| 16 | Logging & audit | `heartwise.observability` | Structured logs, pipeline audit trail | Log raw health inputs |
+| 1b | HTTP API | `heartguard.api` (FastAPI) | Thin endpoints mapping JSON ↔ Pydantic contracts and calling services; localhost only | Contain business logic; log request bodies; accept unvalidated fields |
+| 2 | Application services | `heartguard.services` | Orchestrate use cases: `AssessmentService`, `ScenarioService`, `ReportService` | Contain UI code; bypass validation |
+| 3 | Input validation | `heartguard.reliability.input_validation`, `heartguard.contracts.inputs` | Type, range, category, required-field and cross-field checks | Guess or fill values silently |
+| 4 | Data ingestion | `heartguard.data.ingestion` | Register/download sources, verify checksums, extract columns to interim Parquet | Modify raw files; select features ad hoc |
+| 5 | Data quality | `heartguard.data.validation`, `.profiling`, `.leakage_audit` | Pandera schemas, profiling, leakage checks, report data | Silently drop rows |
+| 6 | Preprocessing | `heartguard.features.preprocessing`, `heartguard.data.cleaning`, `.harmonization`, `.splitting` | Code maps, missing codes, split assignment, sklearn preprocessor construction | Fit on anything but train |
+| 7 | Model training | `heartguard.models.train` | Fit candidates, tuning, experiment logs | Read test split |
+| 8 | Model inference | `heartguard.models.inference`, `heartguard.models.registry` | Load verified artifacts, predict probability | Invent features; continue on schema mismatch |
+| 9 | Calibration & threshold | `heartguard.models.calibration`, `.thresholds` | Fit/choose calibrator (calibration split), choose reported thresholds (validation) | Use test split |
+| 9b | Future risk engine | `heartguard.risk.who_cvd` | WHO 2019 South-Asia 10-year risk, heart age, contributions, What-If ([25](25_FUTURE_RISK_ENGINE.md)) | Train on anything; output certainties, life expectancy or medicine advice |
+| 10 | Reliability assessment | `heartguard.reliability.plausibility`, `.distribution` (`.anomaly` optional) | Plausibility warnings, support/OOD checks | Produce a single "confidence %"; block valid-but-unusual inputs |
+| 11 | Explainability | `heartguard.explainability.shap_analysis` | Global and local SHAP explanations, plain-language text | Use causal language |
+| 12 | What-If simulation | `heartguard.simulation.what_if` | Build/validate scenarios, compare outputs via inference service | Mutate the original input; change model version mid-comparison |
+| 13 | Health guidance | `heartguard.guidance.references`, `.safety` | Serve curated references and fixed safety messages | Prescribe, diagnose, personalise treatment |
+| 14 | Persistence | *None in v1* — file artifacts via `heartguard.models.registry` and `heartguard.reporting` | Read/write manifests and reports | Store user inputs |
+| 15 | Configuration | `heartguard.config` | Load and validate YAML + environment settings | Hold secrets in code |
+| 16 | Logging & audit | `heartguard.observability` | Structured logs, pipeline audit trail | Log raw health inputs |
 | 17 | Testing | `tests/` | Unit, data, leakage, model, safety, integration tests | Depend on real survey data in unit tests (use fixtures) |
 
 ## 3. High-level architecture (diagram A)
 
 ```mermaid
 flowchart TB
-  subgraph Offline["Offline pipelines (CLI: heartwise ...)"]
+  subgraph Offline["Offline pipelines (CLI: heartguard ...)"]
     ING[data.ingestion] --> DQ[data.validation / profiling / leakage_audit]
     DQ --> PRE[cleaning / harmonization / splitting]
     PRE --> TRN[models.train]
@@ -56,7 +56,7 @@ flowchart TB
     REP[(reports/)]
   end
   subgraph Online["Website + local API (read-only)"]
-    UI[frontend: Home + Model & Data] -->|JSON over localhost| API[heartwise.api FastAPI]
+    UI[frontend: Home + Model & Data] -->|JSON over localhost| API[heartguard.api FastAPI]
     API --> SVC[services]
     SVC --> IV[input_validation]
     SVC --> REL[reliability]
@@ -170,7 +170,7 @@ sequenceDiagram
 
 ```mermaid
 flowchart TB
-  E[Exception raised] --> T{HeartwiseError subtype?}
+  E[Exception raised] --> T{HeartGuardError subtype?}
   T -->|InputValidationError| UI1[Show field-level messages<br/>no prediction]
   T -->|ReliabilityWithheld| UI2[Explain unsupported conditions<br/>no probability]
   T -->|ArtifactError / SchemaMismatchError| UI3[Model unavailable banner<br/>no prediction]
@@ -205,7 +205,7 @@ Data persistence diagram (F) is intentionally omitted: v1 persists no user data 
 
 ## 5. Component contracts
 
-All public functions use Pydantic models or typed pandas frames validated by Pandera. Exceptions derive from `heartwise.errors.HeartwiseError`.
+All public functions use Pydantic models or typed pandas frames validated by Pandera. Exceptions derive from `heartguard.errors.HeartGuardError`.
 
 | Component | Responsibility | Inputs | Outputs | Exceptions | Logging | Tests | Forbidden |
 |---|---|---|---|---|---|---|---|
@@ -240,7 +240,7 @@ All public functions use Pydantic models or typed pandas frames validated by Pan
 
 ### 5.2 Local HTTP API (D-25)
 
-FastAPI app in `heartwise.api`, started with `heartwise serve`, bound to `127.0.0.1`. JSON only; request and response bodies are the Pydantic contracts above; bodies are never logged.
+FastAPI app in `heartguard.api`, started with `heartguard serve`, bound to `127.0.0.1`. JSON only; request and response bodies are the Pydantic contracts above; bodies are never logged.
 
 | Method & path | Purpose | Request → Response | Errors |
 |---|---|---|---|

@@ -11,14 +11,14 @@ import pandas as pd
 import pytest
 import yaml
 
-from heartwise.cli import main
-from heartwise.cohort import dataset as ds
-from heartwise.cohort import metrics as m
-from heartwise.cohort.models import MODELS, make
-from heartwise.cohort.store import read_cohort
-from heartwise.config import load_settings
-from heartwise.config.cohort_model_config import SPLITS, load_cohort_model_config
-from heartwise.errors import ReevaluationRefused
+from heartguard.cli import main
+from heartguard.cohort import dataset as ds
+from heartguard.cohort import metrics as m
+from heartguard.cohort.models import MODELS, make
+from heartguard.cohort.store import read_cohort
+from heartguard.config import load_settings
+from heartguard.config.cohort_model_config import SPLITS, load_cohort_model_config
+from heartguard.errors import ReevaluationRefused
 
 pytestmark = pytest.mark.model
 REPO = Path(__file__).resolve().parents[2]
@@ -160,13 +160,13 @@ def test_train_then_evaluate_once(project: Path, monkeypatch: pytest.MonkeyPatch
         text = (project / "reports/cohort" / name).read_text("utf-8")
         assert "Simulated cohort" in text
     with pytest.raises(ReevaluationRefused):
-        from heartwise.cohort.evaluate import evaluate
+        from heartguard.cohort.evaluate import evaluate
 
         evaluate(load_settings(project, environ={}))
 
 
 def test_landmark_data_starts_at_the_visit_and_keeps_each_persons_split(project: Path) -> None:
-    from heartwise.cohort.evaluate import _prepare
+    from heartguard.cohort.evaluate import _prepare
 
     settings = load_settings(project, environ={})
     _, stored, base, split0, h0 = _prepare(settings, 0)

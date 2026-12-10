@@ -1,6 +1,6 @@
 # Data-quality report — nfhs5-v1
 
-Feature schema v1 (approved) · generated 2026-10-17 18:09 UTC
+Feature schema v1 (approved) · generated 2026-11-18 15:48 UTC
 
 **Usable labelled records: 821,915** — D-045: no fixed record-count target; every usable labelled record is used. Only rows whose heart-disease answer is missing or 'don't know' (or whose interview was incomplete) are excluded.
 

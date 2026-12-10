@@ -1,6 +1,6 @@
 # 07 · Explainability and What-If Analysis
 
-> **Authority:** SHAP design (D-16), explanation wording, What-If scenario engine (D-17). Components: `heartwise.explainability.shap_analysis`, `heartwise.simulation.what_if`, `heartwise.services.scenario_service`.
+> **Authority:** SHAP design (D-16), explanation wording, What-If scenario engine (D-17). Components: `heartguard.explainability.shap_analysis`, `heartguard.simulation.what_if`, `heartguard.services.scenario_service`.
 
 ---
 

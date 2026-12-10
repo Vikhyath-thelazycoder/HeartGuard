@@ -1,6 +1,6 @@
-# HEARTWISE
+# HeartGuard
 
-Educational heart-health website for Indian adults: 10-year risk of heart attack or stroke (WHO 2019 South-Asia model) plus what HEARTWISE's ML models learned from NFHS-5. **Not a medical device and not a diagnosis.**
+Educational heart-health website for Indian adults: 10-year risk of heart attack or stroke (WHO 2019 South-Asia model) plus what HeartGuard's ML models learned from NFHS-5. **Not a medical device and not a diagnosis.**
 
 Documentation: [docs/README.md](docs/README.md) · Plan: [docs/16_IMPLEMENTATION_PLAN.md](docs/16_IMPLEMENTATION_PLAN.md) · Simulated 10-year Indian cohort study (P13–P16, done 2026-10-18): [docs/26](docs/26_SIMULATED_COHORT_RESEARCH.md), results in [reports/cohort/](reports/cohort/) and on the Model & Data page
 
@@ -19,10 +19,10 @@ cp .env.example .env
 
 ```bash
 cd frontend && npm ci && npm run build && cd ..   # once, and after frontend changes
-heartwise serve                                     # http://127.0.0.1:8000
+heartguard serve                                     # http://127.0.0.1:8000
 ```
 
-For frontend development: `heartwise serve` in one terminal and `cd frontend && npm run dev` in another (http://127.0.0.1:5173, API proxied).
+For frontend development: `heartguard serve` in one terminal and `cd frontend && npm run dev` in another (http://127.0.0.1:5173, API proxied).
 
 ## Data and model pipeline
 

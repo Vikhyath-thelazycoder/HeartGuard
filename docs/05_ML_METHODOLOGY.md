@@ -22,7 +22,7 @@
 
 ## 2. Why accuracy is not enough (plain language)
 
-If roughly 1 in 12 respondents report CHD/MI (actual prevalence UNKNOWN until profiling), a model that always answers "no" is about 92 % accurate and completely useless. HEARTWISE therefore judges models on probability quality (log loss, Brier score, calibration), ranking ability (ROC-AUC, PR-AUC) and trade-offs at explicit thresholds.
+If roughly 1 in 12 respondents report CHD/MI (actual prevalence UNKNOWN until profiling), a model that always answers "no" is about 92 % accurate and completely useless. HeartGuard therefore judges models on probability quality (log loss, Brier score, calibration), ranking ability (ROC-AUC, PR-AUC) and trade-offs at explicit thresholds.
 
 ## 3. Data splitting (D-05)
 
@@ -122,7 +122,7 @@ Weighted versions (survey weights, D-06) of Brier, ROC-AUC and calibration are r
 
 ## 12. Final evaluation
 
-Performed once by `heartwise evaluate final --model-version <v>` after the configuration, calibrator and thresholds are frozen.
+Performed once by `heartguard evaluate final --model-version <v>` after the configuration, calibrator and thresholds are frozen.
 
 Report (`reports/final_evaluation/<model_version>/`):
 - Test-set definition, size, positives/negatives, prevalence (unweighted + weighted).

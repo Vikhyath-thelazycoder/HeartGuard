@@ -7,7 +7,7 @@
 ## 1. Tree (as implemented)
 
 ```text
-mini project/  (repository root, package name: heartwise)
+mini project/  (repository root, package name: heartguard)
 ├── frontend/                         # Website (P9, D-25) — Vite, ES modules
 │   ├── index.html  model.html        # Home (hero video, 3D anatomy journey, check, results) · Model & Data
 │   ├── ASSETS.md                     # licences and attribution
@@ -23,9 +23,9 @@ mini project/  (repository root, package name: heartwise)
 │   │   ├── content/anatomy.json      # part names, one-line functions, source
 │   │   └── styles/                   # tokens.css, base.css, home.css, model.css
 │   └── tests/                        # Vitest suites + JSON fixtures
-├── src/heartwise/
-│   ├── cli.py                        # `heartwise` data / train / model / evaluate / report / serve
-│   ├── errors.py                     # HeartwiseError hierarchy
+├── src/heartguard/
+│   ├── cli.py                        # `heartguard` data / train / model / evaluate / report / serve
+│   ├── errors.py                     # HeartGuardError hierarchy
 │   ├── api/app.py                    # FastAPI: health, schema, risk, scenario, assess, assess/scenario, guidance, reports, static site
 │   ├── config/                       # settings.py, datasets.py (sources + feature schema), model_config.py
 │   ├── contracts/                    # manifests.py, data_quality.py, ml.py, assessment.py (Pydantic)
@@ -58,29 +58,29 @@ mini project/  (repository root, package name: heartwise)
 Differences from the original proposal: `models/inference.py`, `thresholds.py`, `scenario_service.py` and the split reliability modules were folded into `services/assessment_service.py`, `models/calibration.py` and `reliability/checks.py` (fewer, cohesive modules); `risk/` was added for the WHO engine (D-28); `reliability/anomaly.py` (optional) was not built.
 
 Changes from the brief's draft and why:
-- `src/heartwise/` package (src layout) instead of `src/data`, `src/models`… — avoids import collisions with generic names and makes the package installable.
+- `src/heartguard/` package (src layout) instead of `src/data`, `src/models`… — avoids import collisions with generic names and makes the package installable.
 - `observability/` instead of `logging/` — a package named `logging` shadows the standard library.
 - `database/` removed (D-08); `contracts/`, `errors.py`, `registry.py`, `splitting.py`, `reporting/` added for explicit contracts.
 - `drift_detection.py`/`uncertainty.py` replaced by `distribution.py`; per-prediction uncertainty is not in v1 (D-15).
 - `guidance/rules.py` removed — guidance is static content, not rule-generated (D-18).
-- Streamlit `app/` replaced by `frontend/` website + `heartwise.api` FastAPI layer (D-25, owner request for a scroll-driven 3D heart).
+- Streamlit `app/` replaced by `frontend/` website + `heartguard.api` FastAPI layer (D-25, owner request for a scroll-driven 3D heart).
 
 ## 2. Responsibilities and boundaries
 
 | Path | Purpose | Inputs | Outputs | Depends on | Must not contain |
 |---|---|---|---|---|---|
 | `frontend/` | Website UI only | JSON from `/api/*` | rendered sections, 3D scene | npm packages, API | business rules, model logic, storage of inputs (no localStorage of answers), `innerHTML` with dynamic data, runtime CDN calls |
-| `heartwise.api` | Thin HTTP layer | JSON | JSON | services, contracts | business logic, request-body logging |
-| `heartwise.services` | Use-case orchestration | contracts | contracts | reliability, models.registry, explainability, simulation, risk, guidance, reporting | FastAPI/HTTP imports |
-| `heartwise.contracts` | Typed data contracts | — | Pydantic models | config (for schema-driven enums) | I/O |
-| `heartwise.data` | Offline data pipeline | raw files, configs | interim/processed Parquet, reports data | config, contracts | model code, web code |
-| `heartwise.features` | Preprocessor construction | feature schema | unfitted transformer | config | fitting logic tied to data splits |
-| `heartwise.models` | Training, calibration, evaluation, registry, inference | processed data, configs | artifacts, reports | features, contracts | web code, raw data access |
-| `heartwise.reliability` | Validity, plausibility, support | AssessmentInput, reference profile | reports | contracts, config | model fitting |
-| `heartwise.explainability` | SHAP | LoadedModel, frames | explanations | models.registry | causal wording |
-| `heartwise.simulation` | Scenario engine | base input, changes | ScenarioResult | services.assessment_service (via interface), contracts | state mutation of base |
-| `heartwise.guidance` | Curated content + safety copy | YAML | references/messages | config | generated advice |
-| `heartwise.reporting` | Build JSON/MD reports & model card | pipeline outputs | reports | contracts | recomputation in UI |
+| `heartguard.api` | Thin HTTP layer | JSON | JSON | services, contracts | business logic, request-body logging |
+| `heartguard.services` | Use-case orchestration | contracts | contracts | reliability, models.registry, explainability, simulation, risk, guidance, reporting | FastAPI/HTTP imports |
+| `heartguard.contracts` | Typed data contracts | — | Pydantic models | config (for schema-driven enums) | I/O |
+| `heartguard.data` | Offline data pipeline | raw files, configs | interim/processed Parquet, reports data | config, contracts | model code, web code |
+| `heartguard.features` | Preprocessor construction | feature schema | unfitted transformer | config | fitting logic tied to data splits |
+| `heartguard.models` | Training, calibration, evaluation, registry, inference | processed data, configs | artifacts, reports | features, contracts | web code, raw data access |
+| `heartguard.reliability` | Validity, plausibility, support | AssessmentInput, reference profile | reports | contracts, config | model fitting |
+| `heartguard.explainability` | SHAP | LoadedModel, frames | explanations | models.registry | causal wording |
+| `heartguard.simulation` | Scenario engine | base input, changes | ScenarioResult | services.assessment_service (via interface), contracts | state mutation of base |
+| `heartguard.guidance` | Curated content + safety copy | YAML | references/messages | config | generated advice |
+| `heartguard.reporting` | Build JSON/MD reports & model card | pipeline outputs | reports | contracts | recomputation in UI |
 | `configs/` | All tunables and copy that may change | — | — | — | secrets |
 | `tests/` | All tests | fixtures | results | package | real survey extracts (except `requires_data` tests reading local `data/`) |
 

@@ -8,10 +8,10 @@ import numpy as np
 import pytest
 import yaml
 
-from heartwise.config.model_config import load_model_config
-from heartwise.contracts.ml import ExperimentRecord, ModelComparison
-from heartwise.errors import TrainingError
-from heartwise.models import candidates, metrics, train
+from heartguard.config.model_config import load_model_config
+from heartguard.contracts.ml import ExperimentRecord, ModelComparison
+from heartguard.errors import TrainingError
+from heartguard.models import candidates, metrics, train
 
 pytestmark = pytest.mark.model
 

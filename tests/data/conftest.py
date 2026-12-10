@@ -14,8 +14,8 @@ import pandas as pd
 import pytest
 import yaml
 
-from heartwise.config import Settings, load_settings
-from heartwise.config.datasets import (
+from heartguard.config import Settings, load_settings
+from heartguard.config.datasets import (
     DatasetSourcesConfig,
     FeatureSchema,
     load_dataset_sources,
@@ -187,8 +187,8 @@ def write_model_frame(settings: Settings, frame: pd.DataFrame) -> None:
     """Write a model frame + cleaning manifest exactly where cleaning would."""
     from datetime import UTC, datetime
 
-    from heartwise.contracts.data_quality import CleaningManifest
-    from heartwise.data import cleaning, ingestion
+    from heartguard.contracts.data_quality import CleaningManifest
+    from heartguard.data import cleaning, ingestion
 
     out = cleaning.processed_dir(settings)
     out.mkdir(parents=True, exist_ok=True)

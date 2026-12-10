@@ -6,7 +6,7 @@
 
 ## 1. Intended use
 
-An **educational, experimental academic prototype**. It estimates a person's **10-year risk of heart attack or stroke** and **heart age** using the published WHO 2019 cardiovascular risk model recalibrated for South Asia ([25](25_FUTURE_RISK_ENGINE.md)), and shows what HEARTWISE's own ML models learned from India's NFHS-5 survey. It is an estimate for people with similar values, not a diagnosis or a certainty.
+An **educational, experimental academic prototype**. It estimates a person's **10-year risk of heart attack or stroke** and **heart age** using the published WHO 2019 cardiovascular risk model recalibrated for South Asia ([25](25_FUTURE_RISK_ENGINE.md)), and shows what HeartGuard's own ML models learned from India's NFHS-5 survey. It is an estimate for people with similar values, not a diagnosis or a certainty.
 
 ## 2. Prohibited uses and claims
 

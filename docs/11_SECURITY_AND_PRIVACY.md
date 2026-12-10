@@ -6,7 +6,7 @@
 
 ## 1. Context and assumptions
 
-- Runs locally on a student laptop: FastAPI (`heartwise serve`) bound to `127.0.0.1` and the website served by Vite (dev) or by FastAPI as static files (demo). A public deployment is **not** part of v1; if one is ever made, §9 applies.
+- Runs locally on a student laptop: FastAPI (`heartguard serve`) bound to `127.0.0.1` and the website served by Vite (dev) or by FastAPI as static files (demo). A public deployment is **not** part of v1; if one is ever made, §9 applies.
 - Single user per session; no accounts, no authentication (no requirement for it — adding login would create credentials to protect without protecting anything of value).
 - Health-related inputs are treated as sensitive even though they are entered voluntarily and not identifying.
 - Training data are de-identified NFHS-5 files obtained under DHS Program terms (no redistribution — never committed or published); re-identification or linkage attempts are prohibited (OQ-03).
@@ -31,7 +31,7 @@
 | XSS via rendering | User text echoed as HTML | No free-text inputs; dynamic values escaped; no `unsafe_allow_html` with dynamic content | Static scan test for `unsafe_allow_html` usage |
 | Sensitive data in logs | Logging the input dict | Logging policy (§6); log filter test | Log capture test |
 | Data exfiltration to third parties | Analytics / LLM calls | No outbound calls with user data; no analytics scripts; all JS/fonts/3D assets bundled locally (no CDN) | Build test: no external URLs in built assets |
-| Cross-site requests to the local API | A malicious website calling `localhost:8000` | Bind 127.0.0.1; CORS allow-list = the HEARTWISE origin only; JSON-only endpoints; no state-changing endpoints; request body size limit (16 KB) | CORS + size-limit tests |
+| Cross-site requests to the local API | A malicious website calling `localhost:8000` | Bind 127.0.0.1; CORS allow-list = the HeartGuard origin only; JSON-only endpoints; no state-changing endpoints; request body size limit (16 KB) | CORS + size-limit tests |
 | Third-party asset licence violation | Unlicensed 3D heart model or font | Licence recorded in `frontend/ASSETS.md` before use; attribution in footer | Review at T-9.2 |
 | Denial of service (local) | Very expensive SHAP | Fixed background size; one explanation per request; timeouts documented | Benchmark |
 | Dependency vulnerabilities | Vulnerable package | Pinned versions; `pip-audit` before each release tag | Release checklist |
@@ -46,7 +46,7 @@
 
 ## 5. Secret management
 
-- v1 needs no secrets. `.env.example` documents optional settings (`HEARTWISE_ENV`, `HEARTWISE_LOG_LEVEL`, `HEARTWISE_ARTIFACT_DIR`) with non-secret defaults.
+- v1 needs no secrets. `.env.example` documents optional settings (`HEARTGUARD_ENV`, `HEARTGUARD_LOG_LEVEL`, `HEARTGUARD_ARTIFACT_DIR`) with non-secret defaults.
 - Settings loaded via Pydantic models from environment variables; missing/invalid values fail start-up with a clear message.
 - Never commit: API keys, passwords, database URLs with credentials, tokens, any survey extracts or personal health records.
 
@@ -57,7 +57,7 @@
 | Event type (`assessment_requested`, `assessment_completed`, `validation_failed`), model version, latency, counts of validation errors by field **name**, reliability status code, exception type + stack trace (with locals disabled) | Field **values**, probabilities tied to inputs, full records, raw exception messages that include values (wrapped first) |
 
 - Pipelines may log aggregate counts and file paths.
-- Log location: `logs/heartwise.log` (gitignored), rotating, 7-day retention by default.
+- Log location: `logs/heartguard.log` (gitignored), rotating, 7-day retention by default.
 - A logging filter redacts any dict/Series payload accidentally passed to the logger; tested.
 
 ## 7. File security
@@ -83,7 +83,7 @@ Out of v1 scope. Before any shared deployment: reverse proxy with HTTPS, CORS re
 - **Does data leave the machine?** No. The app makes no outbound calls with your answers and uses no external AI services.
 - **Logs:** technical events without your answers.
 - **Deletion:** close the tab or press "Clear inputs"; restarting the app clears everything.
-- **Remaining limitations:** anyone with access to the running computer could see the screen; browser extensions are outside HEARTWISE's control.
+- **Remaining limitations:** anyone with access to the running computer could see the screen; browser extensions are outside HeartGuard's control.
 
 ## 11. Residual risks
 

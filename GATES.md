@@ -1,6 +1,6 @@
 # Gates: P2 data, WHO risk engine (T-7.0a/b), P8 guidance & safety, P9 website
 
-OWNS: frontend/**, configs/safety.yaml, configs/guidance_references.yaml, configs/app_config.yaml, configs/who_cvd_south_asia_charts.json, src/heartwise/api/**, src/heartwise/services/**, src/heartwise/guidance/**, tools/heart_model/**, docs/08_DESIGN_SYSTEM.md, docs/09_UI_UX_SPECIFICATION.md, docs/15_MEDICAL_SAFETY_AND_GUIDANCE.md, README.md, configs/who_cvd_coefficients.yaml, src/heartwise/risk/**, tools/who_cvd/**, docs/25_FUTURE_RISK_ENGINE.md, configs/dataset_sources.yaml, configs/feature_schema.yaml, src/heartwise/config/**, src/heartwise/contracts/**, src/heartwise/data/**, src/heartwise/cli.py, tests/**, docs/04_DATA_ARCHITECTURE.md, docs/16_IMPLEMENTATION_PLAN.md, docs/19_CONFIGURATION_AND_SETUP.md, docs/22_DECISIONS_AND_OPEN_QUESTIONS.md, data/README.md, pyproject.toml
+OWNS: frontend/**, configs/safety.yaml, configs/guidance_references.yaml, configs/app_config.yaml, configs/who_cvd_south_asia_charts.json, src/heartguard/api/**, src/heartguard/services/**, src/heartguard/guidance/**, tools/heart_model/**, docs/08_DESIGN_SYSTEM.md, docs/09_UI_UX_SPECIFICATION.md, docs/15_MEDICAL_SAFETY_AND_GUIDANCE.md, README.md, configs/who_cvd_coefficients.yaml, src/heartguard/risk/**, tools/who_cvd/**, docs/25_FUTURE_RISK_ENGINE.md, configs/dataset_sources.yaml, configs/feature_schema.yaml, src/heartguard/config/**, src/heartguard/contracts/**, src/heartguard/data/**, src/heartguard/cli.py, tests/**, docs/04_DATA_ARCHITECTURE.md, docs/16_IMPLEMENTATION_PLAN.md, docs/19_CONFIGURATION_AND_SETUP.md, docs/22_DECISIONS_AND_OPEN_QUESTIONS.md, data/README.md, pyproject.toml
 
 Scope: (1) config-driven NFHS-5 registration and extraction with SHA-256 provenance, counts and a dictionary-verified feature schema v0, proven on synthetic DHS-like files; real-data runs wait for the owner's DHS approval (T-2.0). (2) WHO South Asia 10-year risk, heart age, contributions and What-If, proven against the published charts.
 
@@ -14,10 +14,10 @@ Scope: (1) config-driven NFHS-5 registration and extraction with SHA-256 provena
   EXPECT: /^\d+ passed/m
   EVIDENCE: automatic-evidence=v1; definition-sha256=cb6238800086898ec641ef4aed48d2994538dff97a132b1b827500ef532c27ff; exit=0; EXPECT=matched; output-sha256=b9eedf3892e9ad3fd06f481e30773a61b50b6269f846a222105158b47ce3f699; output-bytes=113; shell=/bin/sh; cwd=/Users/vikhyathmgowda007/Developer/mini project; path=8f7eef7c9157/31 entries
 
-- [x] G3: the `heartwise data` CLI is installed and drives register and extract
-  CHECK: .venv/bin/heartwise data --help
+- [x] G3: the `heartguard data` CLI is installed and drives register and extract
+  CHECK: .venv/bin/heartguard data --help
   EXPECT: register
-  EVIDENCE: automatic-evidence=v1; definition-sha256=9aaa5eb6b83fb63b60bf4198d153b9513e76c52f2e6f887c2723df05e96b9cf5; exit=0; EXPECT=matched; output-sha256=7d99d378511e32a134aa3eb04edca434f6d5e9e6d7bbe1e9a02f4cb4b664eed8; output-bytes=639; shell=/bin/sh; cwd=/Users/vikhyathmgowda007/Developer/mini project; path=8f7eef7c9157/31 entries
+  EVIDENCE: automatic-evidence=v1; definition-sha256=959b2f092959e87c730df2621f552460c60ab64f1e12983ded796a15424c068d; exit=0; EXPECT=matched; output-sha256=1f577c63216094defeba16dd6ed518e3f3c1330a166700d08b92f032216ca97e; output-bytes=773; shell=/bin/sh; cwd=/Users/vikhyathmgowda007/Developer/mini project; path=ae0486dbd14d/34 entries
 
 - [x] G4: full fast suite, lint, format and types pass
   CHECK: .venv/bin/ruff check . && .venv/bin/ruff format --check . && .venv/bin/mypy && .venv/bin/pytest -q -p no:cacheprovider -m "not slow and not requires_data" && echo P2-FAST-CHECKS-OK
@@ -134,7 +134,7 @@ Scope: (1) config-driven NFHS-5 registration and extraction with SHA-256 provena
 - [x] J7: UAT-1…7 passed by ≥ 2 evaluators (NFR-USE-01; T-10.5)
   EVIDENCE: owner attestation 2026-10-18 ("1 to 5: everything is good, and I approve it. Everything is done"); recorded as stated by the owner, without per-person records
 
-- [ ] J8: clean-clone re-run reproduces hashes, split id and metrics within 1e-6 (NFR-REP-01; T-10.7)
+- [x] J8: clean-clone re-run reproduces hashes, split id and metrics within 1e-6 (NFR-REP-01; T-10.7)
   EVIDENCE: pending — baseline recorded (reports/reproducibility/baseline.json); owner runs the clean clone and `check.py compare`
 
 ## Gate K — P14 simulated cohort (T-14.1–T-14.6)
@@ -145,19 +145,19 @@ Scope: (1) config-driven NFHS-5 registration and extraction with SHA-256 provena
   EVIDENCE: automatic-evidence=v1; definition-sha256=82601ab5875de5a0fa885813beb71bb2c1270cedb9bebe3b67779ece5c8bc767; exit=0; EXPECT=matched; output-sha256=99ba5bfd248e0beabd1cd7ae7383f4d50e04545a0db071bbcd40bc538503eac7; output-bytes=99; shell=/bin/sh; cwd=/Users/vikhyathmgowda007/Developer/mini project; path=8c5071a21652/30 entries
 
 - [x] K2: the 10-lakh cohort regenerates byte-identically from the frozen config (same outcomes file hash)
-  CHECK: .venv/bin/heartwise cohort generate --name main
+  CHECK: .venv/bin/heartguard cohort generate --name main
   EXPECT: /outcomes +1,000,000 rows +sha256 48d8aaae4578611f/
-  EVIDENCE: automatic-evidence=v1; definition-sha256=44305a192cef15a91baf05f1f2428034d157bcb85c4f246bc3972eafea85b74e; exit=0; EXPECT=matched; output-sha256=b6e3bbd06e01d00af4d0111713dabc4d9427620107ad8f7cc857e42623248ae1; output-bytes=388; shell=/bin/sh; cwd=/Users/vikhyathmgowda007/Developer/mini project; path=8c5071a21652/30 entries
+  EVIDENCE: automatic-evidence=v1; definition-sha256=147f5a00595105dd11d51a33feb4fe36c9ee16bfb4854e3d8d7cc4445e985588; exit=0; EXPECT=matched; output-sha256=9934d1dc2d7972b88dba62191cbd80243f364c59bb2f6a1f873b549debf15a8d; output-bytes=389; shell=/bin/sh; cwd=/Users/vikhyathmgowda007/Developer/mini project; path=ae0486dbd14d/34 entries
 
 - [x] K3: every validation target within tolerance or explained, none failed (T-14.4; reports/cohort/validation.md)
-  CHECK: .venv/bin/heartwise cohort validate
+  CHECK: .venv/bin/heartguard cohort validate
   EXPECT: / 0 fail/
-  EVIDENCE: automatic-evidence=v1; definition-sha256=952cf3fe6ef5df1d1d9d95f0e41604578d2ce3ab60a791e7794f143b0eeb3f68; exit=0; EXPECT=matched; output-sha256=8b7e53a3864d725810ed08955997685676a4df0dedcb3eb18b3a3be05a180db8; output-bytes=139; shell=/bin/sh; cwd=/Users/vikhyathmgowda007/Developer/mini project; path=8c5071a21652/30 entries
+  EVIDENCE: automatic-evidence=v1; definition-sha256=d64094b6d1aa4c8c213f5f4b68c0546671fa56c98cd25b508f198af7282a1be0; exit=0; EXPECT=matched; output-sha256=8b7e53a3864d725810ed08955997685676a4df0dedcb3eb18b3a3be05a180db8; output-bytes=139; shell=/bin/sh; cwd=/Users/vikhyathmgowda007/Developer/mini project; path=ae0486dbd14d/34 entries
 
 - [x] K4: the merge tags every row with its source and counts the simulated cohort (T-14.6)
-  CHECK: .venv/bin/heartwise data merge
+  CHECK: .venv/bin/heartguard data merge
   EXPECT: /simulated_cohort +simulated +1,000,000 rows/
-  EVIDENCE: automatic-evidence=v1; definition-sha256=fc43af9f29895159dbfe69ae9c59823be823fda079db9c37fc9dbcf73808473d; exit=0; EXPECT=matched; output-sha256=f4a4853be267775c56fabcd467b3c2f3540cb59cfe5c8d7eccb22966c14e1a02; output-bytes=159; shell=/bin/sh; cwd=/Users/vikhyathmgowda007/Developer/mini project; path=8c5071a21652/30 entries
+  EVIDENCE: automatic-evidence=v1; definition-sha256=dc649cf638b23474ea05e896b4eb540cde62b091ada99f3f4312e0ca61e471bc; exit=0; EXPECT=matched; output-sha256=f4a4853be267775c56fabcd467b3c2f3540cb59cfe5c8d7eccb22966c14e1a02; output-bytes=159; shell=/bin/sh; cwd=/Users/vikhyathmgowda007/Developer/mini project; path=ae0486dbd14d/34 entries
 
 - [x] K5: owner approves reports/cohort/gate_k.md (parameters frozen, validation accepted) (T-14.5)
   EVIDENCE: owner approval 2026-10-18 ("Approve gate K."); config sha256 47de9bf37a882d14…, outcomes sha256 48d8aaae4578611f…
@@ -170,19 +170,19 @@ Scope: (1) config-driven NFHS-5 registration and extraction with SHA-256 provena
   EVIDENCE: automatic-evidence=v1; definition-sha256=b8b7cd0a06aaed88e2081e7b2669c7cfeabdcb554315b2691b4c17464266e51b; exit=0; EXPECT=matched; output-sha256=66407a4912da81a9af97c5fe6eb719078830a9052b43e00d1f5ee05d13073a49; output-bytes=99; shell=/bin/sh; cwd=/Users/vikhyathmgowda007/Developer/mini project; path=8c5071a21652/30 entries
 
 - [x] L2: the test split has been read exactly once: a second evaluation is refused
-  CHECK: .venv/bin/heartwise cohort evaluate 2>&1 | grep -q "already evaluated" && echo TEST-SPLIT-READ-ONCE
+  CHECK: .venv/bin/heartguard cohort evaluate 2>&1 | grep -q "already evaluated" && echo TEST-SPLIT-READ-ONCE
   EXPECT: TEST-SPLIT-READ-ONCE
-  EVIDENCE: automatic-evidence=v1; definition-sha256=b103e5ad3e19cc3e5c6b60eed1e03af1ff73645ae25a8eb25fd4fc1edee9d790; exit=0; EXPECT=matched; output-sha256=9b4c01a7e7763795634cb48d7ac215106d594176af68c46c361da260c7a21fec; output-bytes=21; shell=/bin/sh; cwd=/Users/vikhyathmgowda007/Developer/mini project; path=8c5071a21652/30 entries
+  EVIDENCE: automatic-evidence=v1; definition-sha256=ce00f9bf70f768452ddecf752839a57b88e18d655092132c98a95e0c9babf2c9; exit=0; EXPECT=matched; output-sha256=9b4c01a7e7763795634cb48d7ac215106d594176af68c46c361da260c7a21fec; output-bytes=21; shell=/bin/sh; cwd=/Users/vikhyathmgowda007/Developer/mini project; path=ae0486dbd14d/34 entries
 
 - [x] L3: the evaluated model loads only through its SHA-256 manifest and is the model named in reports/cohort/evaluation.json
-  CHECK: .venv/bin/python -c "import json; from heartwise.config import load_settings; from heartwise.cohort.evaluate import load_model; s=load_settings(); v=json.load(open('reports/cohort/evaluation.json'))['model_version']; load_model(s, v); print('MODEL-VERIFIED', v)"
+  CHECK: .venv/bin/python -c "import json; from heartguard.config import load_settings; from heartguard.cohort.evaluate import load_model; s=load_settings(); v=json.load(open('reports/cohort/evaluation.json'))['model_version']; load_model(s, v); print('MODEL-VERIFIED', v)"
   EXPECT: MODEL-VERIFIED
-  EVIDENCE: automatic-evidence=v1; definition-sha256=0e1e676d67da5b28388d60620a0c80598b005b5060556c3439c4387864adb64e; exit=0; EXPECT=matched; output-sha256=12accc02172c04796506c4cd90fc8372d02481bfcab4806bd0d0172cf4c4f8f6; output-bytes=35; shell=/bin/sh; cwd=/Users/vikhyathmgowda007/Developer/mini project; path=8c5071a21652/30 entries
+  EVIDENCE: automatic-evidence=v1; definition-sha256=0a97c7dd6e3f178d7dfd18796ecdda002d1a05f07a0280ef92edda08c9d88983; exit=0; EXPECT=matched; output-sha256=12accc02172c04796506c4cd90fc8372d02481bfcab4806bd0d0172cf4c4f8f6; output-bytes=35; shell=/bin/sh; cwd=/Users/vikhyathmgowda007/Developer/mini project; path=ae0486dbd14d/34 entries
 
 - [x] L4: owner approves reports/cohort/gate_l.md (models, test results, WHO comparison) (T-15.6)
   EVIDENCE: owner approval 2026-10-18 ("I approve the gate L"); model 20261018-062527-cox, sha256 ed7a0407ce201dd5…
 
 - [x] L5: landmark models from the year-1 and year-5 visits were each evaluated once on the test split and recorded (T-15.7, owner request)
-  CHECK: .venv/bin/heartwise cohort evaluate --landmark 1 2>&1 | grep -q "already evaluated" && .venv/bin/heartwise cohort evaluate --landmark 5 2>&1 | grep -q "already evaluated" && grep -q "Year 5 visit | next 5 years" reports/cohort/model_card.md && echo LANDMARKS-READ-ONCE
+  CHECK: .venv/bin/heartguard cohort evaluate --landmark 1 2>&1 | grep -q "already evaluated" && .venv/bin/heartguard cohort evaluate --landmark 5 2>&1 | grep -q "already evaluated" && grep -q "Year 5 visit | next 5 years" reports/cohort/model_card.md && echo LANDMARKS-READ-ONCE
   EXPECT: LANDMARKS-READ-ONCE
-  EVIDENCE: automatic-evidence=v1; definition-sha256=ea1b44a36034d22f51d250023b45fd5d2d7a771950df4d49207c41e2deeca4bd; exit=0; EXPECT=matched; output-sha256=237e48d1d709ed3b15b56e48e276dd1b272071e3724b76ebe69fa57b42d3910a; output-bytes=20; shell=/bin/sh; cwd=/Users/vikhyathmgowda007/Developer/mini project; path=8c5071a21652/30 entries
+  EVIDENCE: automatic-evidence=v1; definition-sha256=93d68db2a31dd4a5bd4f20bc6203f24ca5190b12df5045eb7ec6443997e7da53; exit=0; EXPECT=matched; output-sha256=237e48d1d709ed3b15b56e48e276dd1b272071e3724b76ebe69fa57b42d3910a; output-bytes=20; shell=/bin/sh; cwd=/Users/vikhyathmgowda007/Developer/mini project; path=ae0486dbd14d/34 entries

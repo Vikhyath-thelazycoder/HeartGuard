@@ -172,3 +172,18 @@
 | T-16.3 | P1 | T-15.6 | Academic report + model card sections | `reports/` | link check | AC-DOC-04 | — | M |
 | T-16.4 | P1 | T-16.1, T-16.2 | Integration test on a small cohort sample; Gate J re-run | `tests/integration/` | integration | Green | — | S |
 
+## P18 · IoT live vital-sign monitoring and caregiver alerts (Gate M, D-54)
+
+| ID | Pri | Depends | Description | Files | Tests | Acceptance | Risks | Cx |
+|---|---|---|---|---|---|---|---|---|
+| T-18.1 | P1 | T-10.7, T-17.5 | Device and data-access decision (OQ-16): smartwatch + API, or ESP32 + MAX30102 (+ AD8232); BP cuff | `docs/22` | — | Owner decision recorded | Watch APIs need a phone app; watch BP unreliable | S |
+| T-18.2 | P1 | T-18.1 | Design doc: architecture, vitals, thresholds with sources, consent, retention, threat model, DPDP Act 2023 | `docs/28_IOT_LIVE_MONITORING.md`, `configs/iot.yaml` | — | Every threshold sourced | Unsafe thresholds | M |
+| T-18.3 | P1 | T-18.2 | Seeded device simulator (normal, exercise, spike, drop, sensor-off, artifact, dropout) and reading contract; `/api/iot/readings` with device-token auth | `src/heartguard/iot/`, `src/heartguard/api/` | unit, api | Bad readings and bad tokens rejected | Spoofed devices | M |
+| T-18.4 | P1 | T-18.3 | Consent-gated time-series storage (SQLite), encrypted fields, retention, delete-my-data | `src/heartguard/iot/storage.py` | unit, privacy | Nothing stored without consent | Health-data leak | M |
+| T-18.5 | P1 | T-18.1, T-18.3 | ESP32 firmware or smartwatch connector; BP cuff reader | `firmware/`, `src/heartguard/iot/connectors/` | manual | Real 30-minute session ingested | Hardware delays, Wi-Fi drops | L |
+| T-18.6 | P1 | T-18.3 | Alert engine: sustained thresholds, debounce, artifact/sensor-off checks, personal baseline, cancel window, escalation; optional anomaly flag | `src/heartguard/iot/alerts.py` | unit, safety | Expected result for every simulator scenario | False alarms; missed alerts | L |
+| T-18.7 | P1 | T-18.6 | Caregiver notifications (Telegram bot, email; SMS optional), opt-in, rate limit | `src/heartguard/iot/notify.py` | unit, privacy | Test caregiver receives alert with 112 guidance | Bot token leak; spam | M |
+| T-18.8 | P1 | T-18.4, T-18.6 | Live monitor page: WebSocket stream, charts, device status, alert history, caregiver settings | `frontend/` | vitest | Live updates from simulator | Battery/CPU on phones | M |
+| T-18.9 | P2 | T-18.4 | 7-day mean SBP offered to the WHO engine after user confirmation | `src/heartguard/risk/`, `frontend/` | risk | Minimum readings enforced; HR never used | Single noisy reading changes risk | S |
+| T-18.10 | P1 | T-18.5, T-18.7, T-18.8 | Validation vs reference devices (RMSE, bias), alert latency, false-alarm rate | `reports/iot/` | benchmark | Measured numbers only | Small test group | M |
+| T-18.11 | P1 | T-18.9, T-18.10 | Gate M: security/privacy tests, docs, academic report and IEEE paper sections | `reports/`, `docs/` | security, safety | Owner approval | Overclaiming | S |

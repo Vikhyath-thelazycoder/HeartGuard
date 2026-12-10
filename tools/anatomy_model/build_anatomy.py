@@ -1,4 +1,4 @@
-"""Build the HEARTWISE anatomy assets with Blender (P12): a realistic, cut-open heart + skeleton.
+"""Build the HeartGuard anatomy assets with Blender (P12): a realistic, cut-open heart + skeleton.
 
 Source: BodyParts3D release 4.0, PART-OF and IS-A trees, polygon reduction 99%
 (https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html). Licence: "BodyParts3D,

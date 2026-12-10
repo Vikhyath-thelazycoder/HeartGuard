@@ -10,15 +10,15 @@ import pytest
 import yaml
 from pydantic import BaseModel
 
-from heartwise.config import Settings, load_settings
-from heartwise.config.cohort_config import (
+from heartguard.config import Settings, load_settings
+from heartguard.config.cohort_config import (
     COHORT_CONFIG_FILE,
     Param,
     TableRef,
     load_cohort_config,
     resolve,
 )
-from heartwise.errors import ConfigError
+from heartguard.errors import ConfigError
 
 pytestmark = pytest.mark.unit
 REPO = Path(__file__).resolve().parents[2]

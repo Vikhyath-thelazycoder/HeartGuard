@@ -19,18 +19,18 @@ python3.11 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
 pip install -r requirements.txt -r requirements-dev.txt
-pip install -e . --no-deps  # installs the heartwise package; dependencies come from the locks
+pip install -e . --no-deps  # installs the heartguard package; dependencies come from the locks
 ```
 
 ## 3. Environment variables (`.env.example`, no secrets)
 
 ```dotenv
 # Copy to .env (gitignored). No secrets are required in v1.
-HEARTWISE_ENV=development          # development | demo
-HEARTWISE_LOG_LEVEL=INFO
-HEARTWISE_ARTIFACT_DIR=artifacts
-HEARTWISE_DATA_DIR=data
-HEARTWISE_REPORTS_DIR=reports
+HEARTGUARD_ENV=development          # development | demo
+HEARTGUARD_LOG_LEVEL=INFO
+HEARTGUARD_ARTIFACT_DIR=artifacts
+HEARTGUARD_DATA_DIR=data
+HEARTGUARD_REPORTS_DIR=reports
 ```
 
 ## 4. Configuration files (examples; final values set in implementation)
@@ -87,26 +87,30 @@ demo_profiles: []          # 3 fictional Indian-named profiles, filled at T-9.5
 ## 5. Local execution (planned commands)
 
 ```bash
-heartwise data register --source nfhs5_women_ir --file <downloaded DHS zip>
-heartwise data register --source nfhs5_men_mr --file <downloaded DHS zip>
-heartwise data extract
-heartwise data build            # validate → clean → harmonize → leakage audit → splits
-heartwise report data-quality
-heartwise train --all
-heartwise calibrate --model <run_id>
-heartwise evaluate final --model-version <v>
-heartwise report model-card --model-version <v>
-cd frontend && npm ci && npm run build   # build the website once (served by heartwise serve)
-heartwise serve                  # FastAPI on http://127.0.0.1:8000 — implemented (risk, What-If, guidance, reports)
+heartguard data register --source nfhs5_women_ir --file <downloaded DHS zip>
+heartguard data register --source nfhs5_men_mr --file <downloaded DHS zip>
+heartguard data extract
+heartguard data build            # validate → clean → harmonize → leakage audit → splits
+heartguard report data-quality
+heartguard train --all
+heartguard calibrate --model <run_id>
+heartguard evaluate final --model-version <v>
+heartguard report model-card --model-version <v>
+cd frontend && npm ci && npm run build   # build the website once (served by heartguard serve)
+heartguard serve                  # FastAPI on http://127.0.0.1:8000 — implemented (risk, What-If, guidance, reports)
 cd frontend && npm run dev       # development server http://127.0.0.1:5173 (proxies /api)
 
 # Simulated cohort (P14, docs/26 §8) — implemented
-heartwise cohort generate        # 10 lakh people -> data/simulated/main/ (+ manifest.json); about 11 s
-heartwise cohort validate        # targets vs generated -> reports/cohort/validation.md; exits 1 on a failed target
-heartwise cohort generate --name sens_corr05 --corr-scale 0.5   # sensitivity variant (D-053)
-heartwise data merge             # every source in configs/merged_dataset.yaml -> data/merged/ (source-tagged)
-heartwise cohort train           # P15: fit, select, calibrate the 10-year models (no test data) -> artifacts/cohort_models/
-heartwise cohort evaluate        # P15: test split read ONCE -> reports/cohort/evaluation.md, model_card.md
+heartguard cohort generate        # 10 lakh people -> data/simulated/main/ (+ manifest.json); about 11 s
+heartguard cohort validate        # targets vs generated -> reports/cohort/validation.md; exits 1 on a failed target
+heartguard cohort generate --name sens_corr05 --corr-scale 0.5   # sensitivity variant (D-053)
+heartguard data merge             # every source in configs/merged_dataset.yaml -> data/merged/ (source-tagged)
+heartguard cohort train           # P15: fit, select, calibrate the 10-year models (no test data) -> artifacts/cohort_models/
+heartguard cohort evaluate        # P15: test split read ONCE -> reports/cohort/evaluation.md, model_card.md
+
+# IoT device simulator (P18, docs/28 §11) — implemented; limits in configs/iot.yaml
+heartguard iot scenarios          # list the 12 scenarios and the result each must give
+heartguard iot simulate --scenario fall_still --out fall.jsonl   # Bluetooth frames as JSON lines (arrival_s, channel, hex)
 ```
 
 ## 6. Testing
@@ -155,5 +159,5 @@ Notes: pandas 3.x is a major release (copy-on-write by default, string dtype cha
 | `XGBoostError: library not loaded … libomp` | Missing OpenMP runtime on macOS | Install `libomp`; record in §1 |
 | Memory pressure during extract | Too many columns / large chunks | Reduce `chunksize`; confirm column list |
 | App shows "Model unavailable" | `ACTIVE` missing or hash mismatch | Re-run training/promotion; check manifest |
-| Model & Data page empty | Report not generated for this dataset version | `heartwise report data-quality` |
+| Model & Data page empty | Report not generated for this dataset version | `heartguard report data-quality` |
 | `requires_data` tests skipped | `data/processed` absent | Run data pipeline |

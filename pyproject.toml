@@ -3,9 +3,9 @@ requires = ["setuptools>=75", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "heartwise"
+name = "heartguard"
 version = "0.1.0"
-description = "HEARTWISE: educational heart-disease risk estimation for Indian adults (NFHS-5)."
+description = "HeartGuard: educational heart-disease risk estimation for Indian adults (NFHS-5)."
 readme = "README.md"
 requires-python = ">=3.11,<3.12"
 dependencies = [
@@ -36,7 +36,7 @@ dev = [
 ]
 
 [project.scripts]
-heartwise = "heartwise.cli:main"
+heartguard = "heartguard.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -74,7 +74,7 @@ markers = [
 ]
 
 [tool.coverage.run]
-source = ["heartwise"]
+source = ["heartguard"]
 branch = true
 
 [tool.coverage.report]
@@ -82,12 +82,12 @@ show_missing = true
 
 [tool.mypy]
 python_version = "3.11"
-files = ["src/heartwise", "tests", "tools"]
+files = ["src/heartguard", "tests", "tools"]
 # Blender-only asset scripts (run with `blender -b --python`; bpy has no type stubs). Linted by ruff.
 exclude = ["tools/anatomy_model/"]
 
 [[tool.mypy.overrides]]
-module = ["heartwise.contracts.*", "heartwise.reliability.*", "heartwise.simulation.*", "heartwise.config.*", "heartwise.observability.*", "heartwise.errors"]
+module = ["heartguard.contracts.*", "heartguard.reliability.*", "heartguard.simulation.*", "heartguard.config.*", "heartguard.observability.*", "heartguard.errors"]
 strict = true
 
 [[tool.mypy.overrides]]

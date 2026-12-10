@@ -414,3 +414,39 @@ results:
   result: VERIFIED
   evidence: all tasks verified 2026-10-18 (owner attestation)
   at: '2026-10-18T06:53:05+00:00'
+- task: T-10.7
+  result: VERIFIED
+  evidence: reports/reproducibility/result.md
+  at: '2026-11-18T15:23:33+00:00'
+- task: T-17.1
+  result: VERIFIED
+  evidence: pytest 327 passed (2 pre-existing untracked-file failures), vitest 93 passed, ruff+mypy clean
+  at: '2026-11-18T15:48:44+00:00'
+- task: T-17.2
+  result: VERIFIED
+  evidence: pytest 327 passed (2 pre-existing untracked-file failures), vitest 93 passed, ruff+mypy clean
+  at: '2026-11-18T15:48:45+00:00'
+- task: T-17.3
+  result: VERIFIED
+  evidence: pytest 327 passed (2 pre-existing untracked-file failures), vitest 93 passed, ruff+mypy clean
+  at: '2026-11-18T15:48:45+00:00'
+- task: T-17.4
+  result: VERIFIED
+  evidence: pytest 327 passed (2 pre-existing untracked-file failures), vitest 93 passed, ruff+mypy clean
+  at: '2026-11-18T15:48:45+00:00'
+- task: T-17.5
+  result: VERIFIED
+  evidence: pytest 327 passed (2 pre-existing untracked-file failures), vitest 93 passed, ruff+mypy clean
+  at: '2026-11-18T15:48:45+00:00'
+- task: T-18.1
+  result: VERIFIED
+  evidence: docs/22 D-55 (owner delegated choice 2026-11-18)
+  at: '2026-11-18T16:24:36+00:00'
+- task: T-18.2
+  result: VERIFIED
+  evidence: docs/28 approved by owner 2026-11-19
+  at: '2026-11-18T18:58:25+00:00'
+- task: T-18.3
+  result: VERIFIED
+  evidence: tests/iot 56 passed; full pytest 383 passed (2 pre-existing untracked-file failures); ruff+mypy clean
+  at: '2026-11-18T19:02:41+00:00'

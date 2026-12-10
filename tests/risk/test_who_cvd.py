@@ -10,9 +10,9 @@ from typing import Any
 
 import pytest
 
-from heartwise.config import load_settings
-from heartwise.errors import ConfigError, ScenarioValidationError
-from heartwise.risk.who_cvd import (
+from heartguard.config import load_settings
+from heartguard.errors import ConfigError, ScenarioValidationError
+from heartguard.risk.who_cvd import (
     OUTCOMES,
     HeartAge,
     RiskComparison,

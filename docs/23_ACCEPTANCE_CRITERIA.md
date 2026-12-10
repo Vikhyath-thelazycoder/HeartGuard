@@ -1,6 +1,6 @@
 # 23 · Acceptance Criteria and Traceability
 
-> **Authority:** acceptance criteria (AC-…) for the finished HEARTWISE v1 and the requirement-to-test traceability matrix. Requirements: [01](01_PRD.md). Tasks and gates: [16](16_IMPLEMENTATION_PLAN.md), [17](17_TASK_BACKLOG.md). Criteria are measurable or explicitly qualitative where measurement is not yet possible. **None are met yet.**
+> **Authority:** acceptance criteria (AC-…) for the finished HeartGuard v1 and the requirement-to-test traceability matrix. Requirements: [01](01_PRD.md). Tasks and gates: [16](16_IMPLEMENTATION_PLAN.md), [17](17_TASK_BACKLOG.md). Criteria are measurable or explicitly qualitative where measurement is not yet possible. **None are met yet.**
 
 ---
 
@@ -120,7 +120,7 @@ AC-UI-01 … AC-UI-07 are defined per section/page in [09](09_UI_UX_SPECIFICATIO
 
 | Requirement | Component(s) | Doc section | Task(s) / Gate | Tests | Acceptance |
 |---|---|---|---|---|---|
-| FR-RK-01…05 | `heartwise.risk.who_cvd`, `api` `/api/risk` | [25](25_FUTURE_RISK_ENGINE.md) | T-7.0a, T-7.0b / R | risk-engine tests | AC-RK-01…05 |
+| FR-RK-01…05 | `heartguard.risk.who_cvd`, `api` `/api/risk` | [25](25_FUTURE_RISK_ENGINE.md) | T-7.0a, T-7.0b / R | risk-engine tests | AC-RK-01…05 |
 | FR-DP-01 | `data.ingestion` | [04 §3](04_DATA_ARCHITECTURE.md) | T-2.3 / A | provenance tests | AC-DQ-01 |
 | FR-DP-02 | `data.ingestion` | [04 §4](04_DATA_ARCHITECTURE.md) | T-2.3 / A | extraction tests | AC-DQ-02 |
 | FR-DP-03 | `data.validation`, `.cleaning`, `.harmonization` | [04 §7–8](04_DATA_ARCHITECTURE.md) | T-3.1, T-3.2 / B | data tests | AC-DQ-03, AC-DQ-04 |

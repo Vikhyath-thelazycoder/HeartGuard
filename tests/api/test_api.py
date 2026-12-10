@@ -10,9 +10,9 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from heartwise.api.app import create_app
-from heartwise.config import Settings, load_settings
-from heartwise.services.risk_service import RiskRequest
+from heartguard.api.app import create_app
+from heartguard.config import Settings, load_settings
+from heartguard.services.risk_service import RiskRequest
 
 pytestmark = pytest.mark.api
 

@@ -1,13 +1,13 @@
 # 21 · Model Card Template
 
-> Filled automatically by `heartwise report model-card --model-version <v>` from the manifest and reports, then reviewed by a human. Sections marked ✍ require written review. **Never fill a field by hand with a number that is not in a report file.**
+> Filled automatically by `heartguard report model-card --model-version <v>` from the manifest and reports, then reviewed by a human. Sections marked ✍ require written review. **Never fill a field by hand with a number that is not in a report file.**
 
 ---
 
-# Model card — HEARTWISE `{model_version}`
+# Model card — HeartGuard `{model_version}`
 
 ## 1. Model purpose ✍
-HEARTWISE's NFHS-5 ML model: estimates how likely an Indian respondent with these measured values reports having heart disease (existing condition). The user-facing future risk comes from the separate WHO engine ([25](25_FUTURE_RISK_ENGINE.md)), documented there. Not a diagnostic tool.
+HeartGuard's NFHS-5 ML model: estimates how likely an Indian respondent with these measured values reports having heart disease (existing condition). The user-facing future risk comes from the separate WHO engine ([25](25_FUTURE_RISK_ENGINE.md)), documented there. Not a diagnostic tool.
 
 ## 2. Target
 - Definition: NFHS-5 self-reported heart disease item `{target_variable}` (yes = 1, no = 0; other answers excluded).

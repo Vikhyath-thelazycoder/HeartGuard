@@ -8,9 +8,9 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from heartwise.cohort.generate import Cohort, generate
-from heartwise.config import Settings, load_settings
-from heartwise.config.cohort_config import CohortConfig, load_cohort_config
+from heartguard.cohort.generate import Cohort, generate
+from heartguard.config import Settings, load_settings
+from heartguard.config.cohort_config import CohortConfig, load_cohort_config
 
 pytestmark = pytest.mark.unit
 REPO = Path(__file__).resolve().parents[2]

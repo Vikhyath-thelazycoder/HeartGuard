@@ -13,12 +13,12 @@ Another student with the same NFHS-5 files (obtained under their own DHS approva
 | Item | Mechanism (as implemented) |
 |---|---|
 | Code, configs, docs | Git commits |
-| Raw data | SHA-256 pinned in `configs/dataset_sources.yaml`; per-source record `data/raw/nfhs5/<source_id>/SOURCE.json` (`heartwise data register`) |
+| Raw data | SHA-256 pinned in `configs/dataset_sources.yaml`; per-source record `data/raw/nfhs5/<source_id>/SOURCE.json` (`heartguard data register`) |
 | Extracts | `data/interim/<stem>.parquet` + `<stem>.json` manifest (output hash, row count, count check, peak RSS, seconds) |
 | Processed dataset | `data/processed/model_frame.parquet`; `cleaning_manifest.json` holds input hashes, exclusions with reasons and `output_sha256` |
 | Split | `split_id` = content hash of the assignment table; `data/processed/split_manifest.json` (seed, fractions, held-out states, model-frame hash) |
 | Experiments | `reports/experiments/<run_id>/<candidate>.json` (search, best params, CV metrics, fold scores, duration, peak RSS, environment) + `model_comparison.json` |
-| Selection | `selected_model` frozen in `configs/model_config.yaml` by `heartwise train select`; `heartwise train verify` re-scores it |
+| Selection | `selected_model` frozen in `configs/model_config.yaml` by `heartguard train select`; `heartguard train verify` re-scores it |
 | Models | `artifacts/models/<model_version>/manifest.json` + SHA-256 of every artifact, verified before `joblib.load`; `artifacts/models/ACTIVE` |
 | Final evaluation | `reports/final_evaluation/<model_version>/` (`evaluation.json`, `calibration.json`, `shap_global.json`, `evaluation_log.json`, `model_card.md`) |
 | Benchmarks | `reports/benchmarks/` (`tools/benchmarks/benchmark.py`) |
@@ -36,13 +36,13 @@ Another student with the same NFHS-5 files (obtained under their own DHS approva
 ## 5. Promotion workflow (commands)
 
 ```bash
-heartwise data register --source <id> --file <zip>   # once per source (women IR, men MR, household PR)
-heartwise data extract && heartwise data clean && heartwise report data-quality
-heartwise data split
-heartwise train run && heartwise train select && heartwise train verify
-heartwise model build
-heartwise evaluate final          # once; makes the model ACTIVE
-heartwise report model-card
+heartguard data register --source <id> --file <zip>   # once per source (women IR, men MR, household PR)
+heartguard data extract && heartguard data clean && heartguard report data-quality
+heartguard data split
+heartguard train run && heartguard train select && heartguard train verify
+heartguard model build
+heartguard evaluate final          # once; makes the model ACTIVE
+heartguard report model-card
 ```
 
 Steps:
@@ -59,7 +59,7 @@ Local file store (`mlruns/`, gitignored) logging the same params/metrics/artifac
 
 ## 7. Drift and "monitoring" (descriptive only)
 
-Because no outcome feedback exists, HEARTWISE only reports **descriptive** shift: women vs men and regional feature distributions (population stability index or simple proportion differences per category) and the temporal-check metrics. It does not claim live monitoring (Model & Data page, D-25).
+Because no outcome feedback exists, HeartGuard only reports **descriptive** shift: women vs men and regional feature distributions (population stability index or simple proportion differences per category) and the temporal-check metrics. It does not claim live monitoring (Model & Data page, D-25).
 
 ## 8. Reproducibility check (NFR-REP-01, T-10.7)
 

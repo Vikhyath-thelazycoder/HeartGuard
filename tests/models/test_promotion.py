@@ -10,14 +10,14 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from heartwise.config import Settings
-from heartwise.config.datasets import FeatureSchema
-from heartwise.config.model_config import ModelConfig, load_model_config
-from heartwise.contracts.ml import CalibrationReport, FinalEvaluation
-from heartwise.data import cleaning, splitting
-from heartwise.errors import ArtifactError
-from heartwise.models import build, calibration, evaluate, registry, train
-from heartwise.reporting.model_card import write_model_card
+from heartguard.config import Settings
+from heartguard.config.datasets import FeatureSchema
+from heartguard.config.model_config import ModelConfig, load_model_config
+from heartguard.contracts.ml import CalibrationReport, FinalEvaluation
+from heartguard.data import cleaning, splitting
+from heartguard.errors import ArtifactError
+from heartguard.models import build, calibration, evaluate, registry, train
+from heartguard.reporting.model_card import write_model_card
 from tests.data.conftest import synthetic_model_frame, write_model_frame
 
 pytestmark = pytest.mark.model

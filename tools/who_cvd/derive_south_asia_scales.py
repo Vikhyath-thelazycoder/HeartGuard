@@ -22,8 +22,8 @@ from pathlib import Path
 import numpy as np
 from scipy.optimize import least_squares, minimize
 
-from heartwise.config import load_settings
-from heartwise.risk.who_cvd import OUTCOMES, WhoCvdConfig, WhoCvdEngine, load_who_cvd_config
+from heartguard.config import load_settings
+from heartguard.risk.who_cvd import OUTCOMES, WhoCvdConfig, WhoCvdEngine, load_who_cvd_config
 
 ROOT = Path(__file__).resolve().parents[2]
 CHARTS = ROOT / "configs" / "who_cvd_south_asia_charts.json"

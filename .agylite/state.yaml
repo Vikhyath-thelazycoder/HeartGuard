@@ -7,7 +7,7 @@ project:
 stack: []
 plan:
   path: docs/16_IMPLEMENTATION_PLAN.md
-  current_phase: P10
+  current_phase: P18
 answers:
   product-goal: 'Users: students demonstrating, faculty evaluating methodology, developers, researchers, and users exploring
     a clearly labelled educational prototype (not a clinical tool). First release outcome: a reproducible, explainable, data-quality-aware
@@ -18,15 +18,14 @@ answers:
   backend: Python 3.11 + FastAPI/Uvicorn local API over the heartwise package (D-20, D-25)
   deployment: Local only on the reference Mac; API bound to 127.0.0.1, no cloud hosting in v1 (docs/19 §4)
 verification:
-  mode: local-test-first
-  browser_visual_verification: disabled
-  chrome_devtools: disabled
-  screenshot_verification: disabled
+  mode: tests-and-browser
+  browser_verification: enabled
+  simulator_recording_loop: disabled
   last: &id001
-    task: P9
+    task: T-18.3
     result: VERIFIED
-    evidence: all tasks verified 2026-10-18 (owner attestation)
-    at: '2026-10-18T06:53:05+00:00'
+    evidence: tests/iot 56 passed; full pytest 383 passed (2 pre-existing untracked-file failures); ruff+mypy clean
+    at: '2026-11-18T19:02:41+00:00'
   last_task: *id001
-updated: '2026-10-18T06:59:52+00:00'
+updated: '2026-11-18T19:02:41+00:00'
 pending_questions: []

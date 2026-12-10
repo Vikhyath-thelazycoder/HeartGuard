@@ -1,4 +1,4 @@
-# 00 · HEARTWISE — Master Project Specification
+# 00 · HeartGuard — Master Project Specification
 
 > **Authority:** the top-level overview. It summarises and links; detailed rules live in the documents it links to (one authoritative source per topic — see [README.md](README.md)). Documentation phase completed 2026-10-11; **no implementation has started.**
 
@@ -8,17 +8,18 @@
 
 | Item | Value |
 |---|---|
-| Name | HEARTWISE |
+| Name | HeartGuard |
 | Type | Academic AI/ML mini project (small student team) |
 | Working title (original) | Confidence-Aware Explainable Machine Learning for Personalized Heart Disease Risk Assessment and What-If Analysis |
-| Title (revision 3) | **HEARTWISE: Explainable 10-Year Heart Attack and Stroke Risk Prediction for India, with Machine-Learning Insights and What-If Analysis** |
+| Title (revision 3) | **HeartGuard: Explainable 10-Year Heart Attack and Stroke Risk Prediction for India, with Machine-Learning Insights and What-If Analysis** |
+| Title (revision 4, owner 2026-10-23) | **HeartGuard: Heart Attack and Stroke Risk Prediction with What-If Analysis using Machine Learning** |
 | Why the title changes | The only large, free, well-documented data support classification of an **existing, self-reported** condition (CHD/angina or heart attack), not future "risk"; "confidence-aware" implies a single confidence score that the project deliberately avoids ([02 §6.2](02_DATASET_RESEARCH.md), D-23) |
 
-**Goal statement (revision 3, D-28):** HEARTWISE is an India-focused, explainable heart-health website. It predicts a person's **10-year risk of heart attack or stroke** and their **heart age** from age, sex, smoking, blood pressure, cholesterol and diabetes using the WHO 2019 cardiovascular risk model recalibrated for South Asia, explains which factors drive the risk, and shows What-If changes in concrete numbers. Alongside it, HEARTWISE's own machine-learning models (Logistic Regression, Random Forest, XGBoost), trained with full data-quality, calibration and explainability practice on India's NFHS-5 survey, show which measured factors are linked with heart disease in Indian data. A guidance layer gives general advice and a doctor/112 message, never diagnoses or prescribes.
+**Goal statement (revision 3, D-28):** HeartGuard is an India-focused, explainable heart-health website. It predicts a person's **10-year risk of heart attack or stroke** and their **heart age** from age, sex, smoking, blood pressure, cholesterol and diabetes using the WHO 2019 cardiovascular risk model recalibrated for South Asia, explains which factors drive the risk, and shows What-If changes in concrete numbers. Alongside it, HeartGuard's own machine-learning models (Logistic Regression, Random Forest, XGBoost), trained with full data-quality, calibration and explainability practice on India's NFHS-5 survey, show which measured factors are linked with heart disease in Indian data. A guidance layer gives general advice and a doctor/112 message, never diagnoses or prescribes.
 
 ## 2. Problem statement
 
-Typical student "heart disease prediction" projects report accuracy on small or poorly documented datasets and present outputs as personal risk. They hide leakage, miscalibration, target ambiguity, population mismatch and unsafe claims. HEARTWISE demonstrates the full responsible-ML lifecycle instead, making each of those issues visible, tested and documented ([01 §2](01_PRD.md)).
+Typical student "heart disease prediction" projects report accuracy on small or poorly documented datasets and present outputs as personal risk. They hide leakage, miscalibration, target ambiguity, population mismatch and unsafe claims. HeartGuard demonstrates the full responsible-ML lifecycle instead, making each of those issues visible, tested and documented ([01 §2](01_PRD.md)).
 
 ## 3. Goals, scope and non-goals
 
@@ -61,7 +62,7 @@ Full register (D-01 … D-23) and open questions (OQ-01 … OQ-10): [22](22_DECI
 
 ## 7. Architecture in one paragraph
 
-A WHO 2019 South-Asia risk engine computes 10-year risk, heart age and What-If ([25](25_FUTURE_RISK_ENGINE.md)). Offline CLI pipelines (`heartwise data/train/evaluate/report`) turn verified NFHS-5 files into a validated model frame, compare models on fixed splits, calibrate, evaluate once and write hash-verified artifacts and JSON reports. A local FastAPI service exposes typed services to a red/white website (3D heart, anatomy, check, result, What-If, guidance; technical metrics on a separate Model & Data page). The services that validate input, run reliability checks, predict with the same serialized pipeline, explain with SHAP, run constrained scenarios and serve curated guidance; it fails closed and stores nothing ([03](03_SYSTEM_ARCHITECTURE.md), [13](13_REPOSITORY_STRUCTURE.md)).
+A WHO 2019 South-Asia risk engine computes 10-year risk, heart age and What-If ([25](25_FUTURE_RISK_ENGINE.md)). Offline CLI pipelines (`heartguard data/train/evaluate/report`) turn verified NFHS-5 files into a validated model frame, compare models on fixed splits, calibrate, evaluate once and write hash-verified artifacts and JSON reports. A local FastAPI service exposes typed services to a red/white website (3D heart, anatomy, check, result, What-If, guidance; technical metrics on a separate Model & Data page). The services that validate input, run reliability checks, predict with the same serialized pipeline, explain with SHAP, run constrained scenarios and serve curated guidance; it fails closed and stores nothing ([03](03_SYSTEM_ARCHITECTURE.md), [13](13_REPOSITORY_STRUCTURE.md)).
 
 ## 8. Implementation boundaries
 

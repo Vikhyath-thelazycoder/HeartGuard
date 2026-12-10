@@ -74,7 +74,7 @@ function setOffline(message) {
   form.querySelector('[data-submit]').disabled = true;
 }
 
-api('/api/health').catch(() => setOffline("The estimate service isn't running. Start it with: heartwise serve"));
+api('/api/health').catch(() => setOffline("The estimate service isn't running. Start it with: heartguard serve"));
 api('/api/schema')
   .then((schema) => {
     demoProfiles = schema.demo_profiles ?? [];
@@ -150,7 +150,7 @@ form.addEventListener('submit', async (event) => {
   } catch (error) {
     results.hidden = true;
     if (error instanceof ApiError && error.kind === 'invalid') showErrors(form, apiFieldErrors(error.body));
-    else if (error instanceof ApiError && error.kind === 'offline') setOffline("The estimate service isn't running. Start it with: heartwise serve");
+    else if (error instanceof ApiError && error.kind === 'offline') setOffline("The estimate service isn't running. Start it with: heartguard serve");
     else showErrors(form, { age: 'The estimate could not be calculated. No number is shown.' });
   } finally {
     button.disabled = false;
@@ -163,5 +163,5 @@ api('/api/guidance')
   .then((guidance) => renderTopics(document.querySelector('[data-topics]'), guidance))
   .catch(() => {
     document.querySelector('[data-topics]').textContent =
-      'Guidance could not be loaded. Start the local service with: heartwise serve';
+      'Guidance could not be loaded. Start the local service with: heartguard serve';
   });

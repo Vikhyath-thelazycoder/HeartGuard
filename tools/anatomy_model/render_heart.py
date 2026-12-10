@@ -1,4 +1,4 @@
-"""Render the HEARTWISE heart with Blender (P12): preview stills and the home-page hero video.
+"""Render the HeartGuard heart with Blender (P12): preview stills and the home-page hero video.
 
 Uses <build>/anatomy.blend from build_anatomy.py. Tissue materials are procedural (wet muscle with
 subsurface scattering and a clear coat, fat along the vessels from the COLOR_0 mask, fibrous cut

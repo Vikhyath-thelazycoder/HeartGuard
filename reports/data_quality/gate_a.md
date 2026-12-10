@@ -5,7 +5,7 @@
 ## Sources (T-2.0, T-2.1)
 
 NFHS-5 India 2019–21 (IIPS and ICF, 2021), obtained from The DHS Program under the approved project
-"HEARTWISE: Educational cardiovascular risk awareness for Indian adults using NFHS-5".
+"HeartGuard: Educational cardiovascular risk awareness for Indian adults using NFHS-5".
 Access, terms of use and citation: [docs/evidence/P2_dhs_access_and_terms.md](../../docs/evidence/P2_dhs_access_and_terms.md).
 
 | Source | Archive | SHA-256 (pinned in configs/dataset_sources.yaml) |
@@ -52,6 +52,6 @@ rows or other-source rows.
 |---|---|
 | G1 config contracts | 13 passed |
 | G2 synthetic register/extract, tamper and limit rejections | 26 passed |
-| G3 `heartwise data` CLI | register and extract available |
+| G3 `heartguard data` CLI | register and extract available |
 | G4 ruff, format, mypy, fast suite | P2-FAST-CHECKS-OK (188 passed) |
 | G5 real extracts: provenance re-hash, columns, counts | 1 passed |

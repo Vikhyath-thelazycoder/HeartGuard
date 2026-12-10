@@ -6,7 +6,7 @@
 
 ## 1. Why a simulated cohort
 
-HEARTWISE's ML model is trained on NFHS-5, which is cross-sectional. It can describe *current* reported heart disease, but cannot learn *future* events (D-28).
+HeartGuard's ML model is trained on NFHS-5, which is cross-sectional. It can describe *current* reported heart disease, but cannot learn *future* events (D-28).
 
 No public, individual-level Indian follow-up cohort is available today:
 
@@ -237,7 +237,7 @@ Non-CVD death probability = all-cause nqx (§4.6a) × (1 − CVD share). 5-year 
 
 ## 8. Data-generating mechanism (T-13.3, 2026-10-18)
 
-Every number used below is in [configs/cohort_simulation.yaml](../configs/cohort_simulation.yaml) with its `source` and check `level` (V verified, S summary only, A assumption, D design choice). The loader (`heartwise.config.cohort_config`) rejects the file if a value has no source, an evidence table's SHA-256 has changed, the size is under 10 lakh, or men are not the majority (D-050). Large tables are read from `docs/evidence/` and never retyped.
+Every number used below is in [configs/cohort_simulation.yaml](../configs/cohort_simulation.yaml) with its `source` and check `level` (V verified, S summary only, A assumption, D design choice). The loader (`heartguard.config.cohort_config`) rejects the file if a value has no source, an evidence table's SHA-256 has changed, the size is under 10 lakh, or men are not the majority (D-050). Large tables are read from `docs/evidence/` and never retyped.
 
 **1. People.** Draw `cohort.size` people. Sex follows `sex_share` (default men 70 : women 30) and residence follows `residence_share`. Baseline age is drawn with equal numbers in each 5-year band of 30–74, so every age band has enough people for the per-age checks. Each person gets a `person_id` and the row tag `source = simulated_cohort` (D-051).
 

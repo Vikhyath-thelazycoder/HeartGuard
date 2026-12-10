@@ -1,14 +1,14 @@
 # 06 · Reliability and Uncertainty
 
-> **Authority:** input validity, plausibility, distribution compatibility, uncertainty communication and withholding rules (D-14, D-15). Components: `heartwise.reliability.*` ([03](03_SYSTEM_ARCHITECTURE.md)).
+> **Authority:** input validity, plausibility, distribution compatibility, uncertainty communication and withholding rules (D-14, D-15). Components: `heartguard.reliability.*` ([03](03_SYSTEM_ARCHITECTURE.md)).
 
 ---
 
-## 1. Why HEARTWISE has no "confidence score"
+## 1. Why HeartGuard has no "confidence score"
 
-A single number such as "91 % reliable" mixes different questions — *is the input valid? is it typical? are the model's probabilities trustworthy? how variable is the estimate?* — into a figure nobody can interpret or check. HEARTWISE answers each question separately and says plainly when it cannot answer one.
+A single number such as "91 % reliable" mixes different questions — *is the input valid? is it typical? are the model's probabilities trustworthy? how variable is the estimate?* — into a figure nobody can interpret or check. HeartGuard answers each question separately and says plainly when it cannot answer one.
 
-| Concept | Question | Level | How HEARTWISE handles it | UI effect |
+| Concept | Question | Level | How HeartGuard handles it | UI effect |
 |---|---|---|---|---|
 | A. Input validity | Is the input structurally valid and within allowed values? | Per input | Pydantic contract + cross-field rules | **Blocking**: field errors, no prediction |
 | B. Input plausibility | Is the value believable for its definition? | Per input | Soft rules (`configs/plausibility_rules.yaml`) | **Warning**: "please confirm"; prediction allowed |

@@ -9,12 +9,12 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from heartwise.config import load_settings
-from heartwise.config.datasets import FeatureSchema, load_feature_schema
-from heartwise.config.model_config import SPLITS, ModelConfig, load_model_config
-from heartwise.data import cleaning, splitting
-from heartwise.errors import ProvenanceError, SplitError
-from heartwise.features.preprocessing import NOT_REPORTED, build_preprocessor, model_inputs
+from heartguard.config import load_settings
+from heartguard.config.datasets import FeatureSchema, load_feature_schema
+from heartguard.config.model_config import SPLITS, ModelConfig, load_model_config
+from heartguard.data import cleaning, splitting
+from heartguard.errors import ProvenanceError, SplitError
+from heartguard.features.preprocessing import NOT_REPORTED, build_preprocessor, model_inputs
 
 from .conftest import synthetic_model_frame, write_model_frame
 

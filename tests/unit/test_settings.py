@@ -4,8 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from heartwise.config import AppConfig, find_project_root, load_settings, load_yaml_config
-from heartwise.errors import ConfigError
+from heartguard.config import AppConfig, find_project_root, load_settings, load_yaml_config
+from heartguard.errors import ConfigError
 
 pytestmark = pytest.mark.unit
 
@@ -34,7 +34,7 @@ def test_defaults_resolve_paths_against_project_root(project_root: Path) -> None
 def test_environment_overrides_paths_and_level(project_root: Path) -> None:
     settings = load_settings(
         project_root,
-        environ={"HEARTWISE_LOG_LEVEL": "DEBUG", "HEARTWISE_DATA_DIR": "elsewhere/data"},
+        environ={"HEARTGUARD_LOG_LEVEL": "DEBUG", "HEARTGUARD_DATA_DIR": "elsewhere/data"},
     )
     assert settings.runtime.log_level == "DEBUG"
     assert settings.data_dir == project_root.resolve() / "elsewhere" / "data"
@@ -42,35 +42,35 @@ def test_environment_overrides_paths_and_level(project_root: Path) -> None:
 
 def test_env_file_is_read_and_environment_wins(project_root: Path) -> None:
     (project_root / ".env").write_text(
-        "# comment\nHEARTWISE_ENV=demo   # inline comment\nHEARTWISE_LOG_LEVEL=WARNING\n",
+        "# comment\nHEARTGUARD_ENV=demo   # inline comment\nHEARTGUARD_LOG_LEVEL=WARNING\n",
         encoding="utf-8",
     )
-    settings = load_settings(project_root, environ={"HEARTWISE_LOG_LEVEL": "ERROR"})
+    settings = load_settings(project_root, environ={"HEARTGUARD_LOG_LEVEL": "ERROR"})
     assert settings.runtime.env == "demo"
     assert settings.runtime.log_level == "ERROR"
 
 
 def test_env_example_is_valid() -> None:
-    from heartwise.config.settings import read_env_file
+    from heartguard.config.settings import read_env_file
 
     variables = read_env_file(REPO_ROOT / ".env.example")
     settings = load_settings(REPO_ROOT, environ=variables)
     assert settings.runtime.env == "development"
 
 
-def test_unknown_heartwise_variable_fails_clearly(project_root: Path) -> None:
-    with pytest.raises(ConfigError, match="HEARTWISE_LOGLEVEL"):
-        load_settings(project_root, environ={"HEARTWISE_LOGLEVEL": "INFO"})
+def test_unknown_heartguard_variable_fails_clearly(project_root: Path) -> None:
+    with pytest.raises(ConfigError, match="HEARTGUARD_LOGLEVEL"):
+        load_settings(project_root, environ={"HEARTGUARD_LOGLEVEL": "INFO"})
 
 
 def test_invalid_log_level_names_field_not_value(project_root: Path) -> None:
     with pytest.raises(ConfigError, match="log_level") as excinfo:
-        load_settings(project_root, environ={"HEARTWISE_LOG_LEVEL": "LOUD-SECRET"})
+        load_settings(project_root, environ={"HEARTGUARD_LOG_LEVEL": "LOUD-SECRET"})
     assert "LOUD-SECRET" not in str(excinfo.value)
 
 
 def test_malformed_env_file_line_fails(project_root: Path) -> None:
-    (project_root / ".env").write_text("HEARTWISE_ENV\n", encoding="utf-8")
+    (project_root / ".env").write_text("HEARTGUARD_ENV\n", encoding="utf-8")
     with pytest.raises(ConfigError, match="line 1"):
         load_settings(project_root, environ={})
 
@@ -129,3 +129,17 @@ def test_settings_are_immutable(project_root: Path) -> None:
     settings = load_settings(project_root, environ={})
     with pytest.raises(ValueError, match="frozen"):
         settings.runtime.log_level = "DEBUG"
+
+
+def test_legacy_heartwise_variables_still_work_with_warning(project_root: Path) -> None:
+    with pytest.warns(UserWarning, match="HEARTWISE_LOG_LEVEL"):
+        settings = load_settings(
+            project_root,
+            environ={
+                "HEARTWISE_LOG_LEVEL": "DEBUG",
+                "HEARTWISE_ENV": "demo",
+                "HEARTGUARD_ENV": "development",
+            },
+        )
+    assert settings.runtime.log_level == "DEBUG"
+    assert settings.runtime.env == "development"  # the new name wins

@@ -37,7 +37,7 @@ The public page shows only what a visitor needs; all technical numbers (records 
   - AC-UI-09: GLB ≤ 8 MB compressed, ≥ 50 fps median during the scroll scene on the reference MacBook **[benchmark]**.
 
 ### §C The check — "Know your heart numbers"
-- Intro: *"Enter your details and your latest blood-pressure and cholesterol readings. HEARTWISE estimates your chance of a heart attack or stroke in the next 10 years, using the WHO risk model for South Asia."*
+- Intro: *"Enter your details and your latest blood-pressure and cholesterol readings. HeartGuard estimates your chance of a heart attack or stroke in the next 10 years, using the WHO risk model for South Asia."*
 - Emergency banner with **112**.
 - Form fieldsets (risk-engine inputs per [25 §4](25_FUTURE_RISK_ENGINE.md); ML inputs per NFHS-5 schema at Gate B):
   - **About you:** age (years), sex.
@@ -127,7 +127,7 @@ Stored in `configs/app_config.yaml`: e.g. "Ravi, 55–59, smoker, inactive", "Me
 
 | State | Copy |
 |---|---|
-| API not running | "The estimate service isn't running. Start it with `heartwise serve`." (form disabled) |
+| API not running | "The estimate service isn't running. Start it with `heartguard serve`." (form disabled) |
 | Model unavailable | "Estimates are switched off because the model could not be loaded safely." |
 | Withheld | "These answers are outside what the model was trained on, so no estimate is shown." |
 | Explanation failed | Result shown + "Explanation unavailable for this result." |

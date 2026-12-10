@@ -1,6 +1,6 @@
 """End-to-end integration (T-10.1, Gate J): raw zips -> CLI pipeline -> registry -> API -> site.
 
-Everything is SYNTHETIC. The whole documented command sequence runs through ``heartwise.cli.main``
+Everything is SYNTHETIC. The whole documented command sequence runs through ``heartguard.cli.main``
 in a throwaway project root; the API is then exercised with the model it produced, and the
 built website (when ``frontend/dist`` exists) is served from the same app.
 """
@@ -21,11 +21,11 @@ import pandas as pd
 import pytest
 from fastapi.testclient import TestClient
 
-from heartwise.api.app import FRONTEND_DIST, create_app
-from heartwise.cli import main
-from heartwise.config import Settings, load_settings
-from heartwise.config.datasets import load_feature_schema
-from heartwise.models import registry
+from heartguard.api.app import FRONTEND_DIST, create_app
+from heartguard.cli import main
+from heartguard.config import Settings, load_settings
+from heartguard.config.datasets import load_feature_schema
+from heartguard.models import registry
 from tests.data.conftest import MEN, REPO_ROOT, STATES, WOMEN, write_sources
 from tests.data.test_cleaning import _base
 from tests.models.conftest import shrink_config
@@ -161,7 +161,7 @@ def test_built_site_is_served(settings: Settings, root: Path) -> None:
         pytest.skip("frontend/dist not built (run `npx vite build` in frontend/)")
     client = TestClient(create_app(settings))
     home = client.get("/")
-    assert home.status_code == 200 and "HEARTWISE" in home.text
+    assert home.status_code == 200 and "HeartGuard" in home.text
     assert client.get("/model").status_code == 200
     asset = next(p for p in (root / FRONTEND_DIST / "assets").iterdir() if p.suffix == ".js")
     assert client.get(f"/assets/{asset.name}").status_code == 200

@@ -11,15 +11,15 @@ import pandas as pd
 import pytest
 import yaml
 
-from heartwise.cli import main
-from heartwise.cohort.contracts import validate_cohort
-from heartwise.cohort.generate import Cohort, generate
-from heartwise.cohort.store import cohort_dir, read_cohort
-from heartwise.config import Settings, load_settings
-from heartwise.config.cohort_config import CohortConfig, load_cohort_config
-from heartwise.config.merge_config import MERGE_CONFIG_FILE, load_merge_config
-from heartwise.data.merge import merge_sources
-from heartwise.errors import DataValidationError
+from heartguard.cli import main
+from heartguard.cohort.contracts import validate_cohort
+from heartguard.cohort.generate import Cohort, generate
+from heartguard.cohort.store import cohort_dir, read_cohort
+from heartguard.config import Settings, load_settings
+from heartguard.config.cohort_config import CohortConfig, load_cohort_config
+from heartguard.config.merge_config import MERGE_CONFIG_FILE, load_merge_config
+from heartguard.data.merge import merge_sources
+from heartguard.errors import DataValidationError
 
 pytestmark = pytest.mark.unit
 REPO = Path(__file__).resolve().parents[2]
