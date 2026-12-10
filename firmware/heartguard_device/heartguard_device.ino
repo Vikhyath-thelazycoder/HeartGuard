@@ -28,6 +28,10 @@ const uint32_t CONTACT_IR_MIN = 50000;         // finger on the window: bench IR
 const float PI_ZERO = 0.05f, PI_FULL = 0.5f;   // perfusion index % mapped to quality 0..1
 const float MOTION_OK_G = 0.05f, MOTION_BAD_G = 0.5f;  // deviation of |a| from 1 g mapped to quality 1..0
 const int NO_BEAT_QUALITY_CAP = 30;            // no beat in the last 3 s -> quality below the 40 cut-off
+const float SPO2_A = 104.0f, SPO2_B = 17.0f;  // SpO2 = A - B*R, Maxim's linear approximation; calibrate in T-18.10
+const int SPO2_AVG = 5;                       // seconds averaged
+const bool SPO2_DEBUG = false;              // prints the SpO2 inputs each second while tuning
+uint8_t LED_AMP = 0x1F;                       // LED current; 0x3C makes IR pulses > 1000 and checkForBeat rejects every beat
 const float BATT_NONE_V = 2.5f;                // below this the divider sees no battery: USB only
 
 // ---------- contract (little-endian, packed) ----------
@@ -77,7 +81,7 @@ uint32_t lastBeatMs = 0;
 uint32_t irMin = UINT32_MAX, irMax = 0; uint64_t irSum = 0; uint32_t irN = 0;
 uint32_t spoIr[100], spoRed[100]; int spoN = 0;  // 25 samples/s × 4 s for the Maxim algorithm
 uint32_t decIr = 0, decRed = 0; int decK = 0;
-int lastSpo2 = 0; uint32_t lastSpo2Ms = 0;
+uint32_t lastSpo2Ms = 0;
 
 // MPU6050 (100 Hz)
 float peakG = 0, maxDevG = 0;
@@ -150,7 +154,7 @@ void maxSample(uint32_t ir, uint32_t red) {
   }
   decIr += ir; decRed += red;
   if (++decK == 4) {                         // 100 -> 25 samples/s
-    if (spoN == 100) { memmove(spoIr, spoIr + 25, 75 * 4); memmove(spoRed, spoRed + 25, 75 * 4); spoN = 75; }
+    if (spoN == 100) { memmove(spoIr, spoIr + 1, 99 * 4); memmove(spoRed, spoRed + 1, 99 * 4); spoN = 99; }  // slide by one: window stays full
     spoIr[spoN] = decIr / 4; spoRed[spoN] = decRed / 4; spoN++;
     decIr = decRed = 0; decK = 0;
   }
@@ -163,14 +167,33 @@ int heartRate(uint32_t now) {
   return s / HR_AVG;
 }
 
+// AC as RMS after removing the window's straight-line trend (breathing / pressure drift), DC as the mean.
+static void acDc(const uint32_t *x, float &ac, float &dc) {
+  // least-squares line over i = 0..99
+  double sx = 0, sxy = 0; const double n = 100, mi = 49.5, sii = 83325.0;  // sum (i - 49.5)^2
+  for (int i = 0; i < 100; i++) { sx += x[i]; sxy += (i - mi) * x[i]; }
+  double mean = sx / n, slope = sxy / sii, ss = 0;
+  for (int i = 0; i < 100; i++) { double r = x[i] - (mean + slope * (i - mi)); ss += r * r; }
+  ac = sqrt(ss / n); dc = mean;
+}
+
 int spo2Now(uint32_t now, bool contact) {
-  if (!contact) { lastSpo2 = 0; return 0; }
+  static float hist[SPO2_AVG]; static int histN = 0, histI = 0;
+  if (!contact) { histN = 0; return 0; }
   if (spoN == 100) {
     int32_t spo2, hr; int8_t spoValid, hrValid;
-    maxim_heart_rate_and_oxygen_saturation(spoIr, 100, spoRed, &spo2, &spoValid, &hr, &hrValid);
-    if (spoValid && spo2 >= 50 && spo2 <= 100) { lastSpo2 = spo2; lastSpo2Ms = now; }
+    maxim_heart_rate_and_oxygen_saturation(spoIr, 100, spoRed, &spo2, &spoValid, &hr, &hrValid);  // used as a validity gate
+    float acR, dcR, acI, dcI;
+    acDc(spoRed, acR, dcR); acDc(spoIr, acI, dcI);
+    float R = (acI > 0 && dcR > 0) ? (acR / dcR) / (acI / dcI) : 0;
+    float est = SPO2_A - SPO2_B * R;
+    bool ok = spoValid && R > 0.2f && R < 2.0f;
+    if (ok) { hist[histI++ % SPO2_AVG] = min(est, 100.0f); if (histN < SPO2_AVG) histN++; lastSpo2Ms = now; }
+    if (SPO2_DEBUG) Serial.printf("  spo2dbg R=%.3f est=%.1f maxim=%ld valid=%d\n", R, est, (long)spo2, spoValid);
   }
-  return (now - lastSpo2Ms < 5000) ? lastSpo2 : 0;
+  if (histN == 0 || now - lastSpo2Ms > 5000) return 0;
+  float sum = 0; for (int i = 0; i < histN; i++) sum += hist[i];
+  return (int)(sum / histN + 0.5f);
 }
 
 uint8_t batteryPct() {
@@ -307,7 +330,7 @@ void setup() {
   Wire.setClock(400000);
 
   haveMax = max3010x.begin(Wire, I2C_SPEED_FAST);
-  if (haveMax) max3010x.setup(0x1F, 4, 2, 400, 411, 4096);  // red+IR, 400 Hz / avg 4 = 100 samples/s
+  if (haveMax) max3010x.setup(LED_AMP, 4, 2, 400, 411, 4096);  // red+IR, 400 Hz / avg 4 = 100 samples/s
   haveMpu = mpuInit();
   Serial.printf("MAX30102: %s   MPU6050: %s", haveMax ? "OK" : "MISSING", haveMpu ? "OK" : "MISSING");
   if (haveMpu) Serial.printf(" (0x%02X)", mpuAddr);
