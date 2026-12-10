@@ -118,7 +118,7 @@ One custom GATT service. All multi-byte numbers little-endian. The same layout i
 | `buffer` | notify | after reconnect | Buffered `vitals` records in order, then an end marker |
 
 - **MTU:** ECG frames are 44 bytes, above the 20-byte default payload, so the app requests MTU 247 at connection. UUIDs, layouts and byte test vectors: `heartguard.iot.contract` and `tests/fixtures/iot/contract_vectors.json`; the buffer replay ends with 16 bytes of `0xFF`.
-- **Offline buffer:** the ESP32 keeps the last 30 minutes of `vitals` in RAM (1,800 records × 16 bytes ≈ 29 kB) and replays them on reconnect; the app de-duplicates by `seq`.
+- **Offline buffer:** the ESP32 keeps the last 30 minutes of `vitals` in RAM (1,800 records × 16 bytes ≈ 29 kB) and replays them on reconnect; the app de-duplicates by `seq`. `control` cmd 4 takes `arg` = the last `seq` the app holds (0 = everything held); replayed records carry flag bit1 and are packed several per notification (MTU − 3 bytes). `seq` restarts at 0 when the kit reboots; the app spots a reboot by `device_time_ms` going backwards. Firmware: `firmware/heartguard_device/` (bench-checked over BLE 2026-12-10).
 - **Pairing:** BLE bonding; the app also stores a per-device token written at first pairing, so a stranger's phone cannot read the kit.
 - **Signal quality** combines perfusion amplitude from the MAX30102 and motion from the MPU6050; readings with quality below the *tunable* cut-off (start: 40) are shown as "unreliable" and never trigger an emergency on their own.
 
