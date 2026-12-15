@@ -12,7 +12,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import android.widget.Toast
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -22,13 +24,21 @@ import dev.heartguard.app.data.DemoPlayer
 import dev.heartguard.app.data.MonitorRepository
 import dev.heartguard.app.engine.Emergency
 import dev.heartguard.app.engine.EmergencyState
+import dev.heartguard.app.online.AlertOutbox
+import dev.heartguard.app.online.Online
+import dev.heartguard.app.online.friendlyError
 import dev.heartguard.app.service.MonitorService
+import dev.heartguard.app.ui.screens.CaregiverScreen
+import dev.heartguard.app.ui.screens.CaregiverStartScreen
+import dev.heartguard.app.ui.screens.ContactsScreen
 import dev.heartguard.app.ui.screens.EmergencyScreen
 import dev.heartguard.app.ui.screens.LiveScreen
 import dev.heartguard.app.ui.screens.OnboardingScreen
 import dev.heartguard.app.ui.screens.PairScreen
 import dev.heartguard.app.ui.screens.ProfileScreen
+import dev.heartguard.app.ui.screens.RoleScreen
 import dev.heartguard.app.ui.theme.HeartGuardTheme
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -37,6 +47,9 @@ class MainActivity : ComponentActivity() {
         val prefs = AppPrefs(this)
         BpStore.load(this)
         val start = when {
+            prefs.role == null -> "role"
+            prefs.role == "caregiver" ->
+                if (prefs.caregiverConsent && Online.session.value != null) "caregiver" else "caregiver_start"
             !prefs.consentGiven -> "onboarding"
             prefs.profile == null -> "profile"
             prefs.deviceAddress == null -> "pair"
@@ -47,6 +60,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             HeartGuardTheme {
                 val emergency by Emergency.state.collectAsStateWithLifecycle()
+                val outbox by AlertOutbox.items.collectAsStateWithLifecycle()
                 val alarming = emergency != EmergencyState.Monitoring
                 LaunchedEffect(alarming) {
                     // Show over the lock screen and wake it only while an alarm is up.
@@ -60,6 +74,24 @@ class MainActivity : ComponentActivity() {
                 Scaffold { pad ->
                     Box(Modifier.fillMaxSize().padding(pad), contentAlignment = Alignment.TopCenter) {
                         NavHost(nav, startDestination = start) {
+                            composable("role") {
+                                RoleScreen(
+                                    onPatient = { prefs.role = "patient"; go("onboarding") },
+                                    onCaregiver = { prefs.role = "caregiver"; go("caregiver_start") },
+                                )
+                            }
+                            composable("caregiver_start") {
+                                CaregiverStartScreen(
+                                    onSignedIn = { prefs.caregiverConsent = true; go("caregiver") },
+                                    onBack = { prefs.role = "patient"; go("onboarding") },
+                                )
+                            }
+                            composable("caregiver") {
+                                CaregiverScreen(onSignedOut = { go("caregiver_start") })
+                            }
+                            composable("contacts") {
+                                ContactsScreen(onBack = { go("live") })
+                            }
                             composable("onboarding") {
                                 OnboardingScreen { prefs.consentGiven = true; go("profile") }
                             }
@@ -75,24 +107,41 @@ class MainActivity : ComponentActivity() {
                             }
                             composable("live") {
                                 LiveScreen(
+                                    onContacts = { nav.navigate("contacts") },
                                     onStop = { MonitorService.stop(this@MainActivity) },
                                     onDeleteData = {
-                                        MonitorService.stop(this@MainActivity)
-                                        prefs.clearAll()
-                                        DemoPlayer.stop()
-                                        MonitorRepository.clear()
-                                        BpStore.clear()
-                                        Emergency.reset()
-                                        go("onboarding")
+                                        lifecycleScope.launch {
+                                            // Online first: once the local keys are gone the account cannot be reached.
+                                            try {
+                                                Online.deleteMyData()
+                                            } catch (e: Exception) {
+                                                Toast.makeText(this@MainActivity, "Online data not deleted: ${friendlyError(e)}", Toast.LENGTH_LONG).show()
+                                                return@launch
+                                            }
+                                            MonitorService.stop(this@MainActivity)
+                                            prefs.clearAll()
+                                            Online.clearLocal()
+                                            AlertOutbox.clear()
+                                            DemoPlayer.stop()
+                                            MonitorRepository.clear()
+                                            BpStore.clear()
+                                            Emergency.reset()
+                                            go("role")
+                                        }
                                     },
                                 )
                             }
                         }
                         if (alarming) {
+                            val sent = emergency as? EmergencyState.AlertSent
                             EmergencyScreen(
                                 emergency,
+                                alert = sent?.let { s -> outbox.firstOrNull { it.atMs == s.atMs } },
                                 onImOk = { Emergency.imOk(System.currentTimeMillis()) },
-                                onResolved = { Emergency.resolve(System.currentTimeMillis()) },
+                                onResolved = {
+                                    AlertOutbox.resolveLatest()
+                                    Emergency.resolve(System.currentTimeMillis())
+                                },
                             )
                         }
                     }

@@ -10,6 +10,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -67,7 +68,7 @@ fun OnboardingScreen(onAccept: () -> Unit) {
 }
 
 @Composable
-private fun Bullet(text: String) {
+internal fun Bullet(text: String) {
     Row(horizontalArrangement = Arrangement.spacedBy(Tokens.s2)) {
         Text("•", color = MaterialTheme.colorScheme.primary)
         Text(text, style = MaterialTheme.typography.bodyMedium)
@@ -75,9 +76,26 @@ private fun Bullet(text: String) {
 }
 
 @Composable
-private fun Consent(checked: Boolean, onChange: (Boolean) -> Unit, label: String) {
+internal fun Consent(checked: Boolean, onChange: (Boolean) -> Unit, label: String) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Checkbox(checked = checked, onCheckedChange = onChange)
         Text(label, style = MaterialTheme.typography.bodyMedium)
+    }
+}
+
+/** First screen of a new install: the kit wearer or a caregiver (docs/28 §7, step 2). */
+@Composable
+fun RoleScreen(onPatient: () -> Unit, onCaregiver: () -> Unit) {
+    Column(
+        Modifier.verticalScroll(rememberScrollState()).padding(Tokens.s5).widthIn(max = 640.dp),
+        verticalArrangement = Arrangement.spacedBy(Tokens.s5),
+    ) {
+        SectionHeader("HeartGuard", "Who is this phone for?")
+        Button(onClick = onPatient, modifier = Modifier.fillMaxWidth()) { Text("I wear the HeartGuard kit") }
+        OutlinedButton(onClick = onCaregiver, modifier = Modifier.fillMaxWidth()) { Text("I look after someone who wears it") }
+        Text(
+            "Caregivers get an alert on this phone when the person they look after does not answer a danger check.",
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }

@@ -49,6 +49,7 @@ import dev.heartguard.app.data.LoggedEvent
 import dev.heartguard.app.data.MonitorRepository
 import dev.heartguard.app.engine.AlertLogEntry
 import dev.heartguard.app.engine.Emergency
+import dev.heartguard.app.online.Online
 import dev.heartguard.app.ui.theme.Tokens
 import dev.heartguard.app.ui.theme.successColor
 import dev.heartguard.app.ui.theme.warningColor
@@ -58,7 +59,7 @@ import java.util.Date
 
 /** Live monitor (docs/28 §5): phone = one column, tablet (≥ 600 dp) = two columns. */
 @Composable
-fun LiveScreen(onStop: () -> Unit, onDeleteData: () -> Unit) {
+fun LiveScreen(onContacts: () -> Unit, onStop: () -> Unit, onDeleteData: () -> Unit) {
     val link by MonitorRepository.link.collectAsStateWithLifecycle()
     val history by MonitorRepository.history.collectAsStateWithLifecycle()
     val events by MonitorRepository.events.collectAsStateWithLifecycle()
@@ -80,6 +81,7 @@ fun LiveScreen(onStop: () -> Unit, onDeleteData: () -> Unit) {
         val status: @Composable () -> Unit = { StatusPanel(link, last, silentSeconds, demo) }
         val vitals: @Composable () -> Unit = { VitalsPanel(last, history) }
         val side: @Composable () -> Unit = {
+            ContactsPanel(onContacts)
             BloodPressurePanel()
             DemoPanel(demo)
             EventsPanel(events, alerts, onStop, onDeleteData)
@@ -240,6 +242,33 @@ private fun linkWord(link: LinkState) = when (link) {
     LinkState.BLUETOOTH_OFF -> "⚠ Bluetooth off"
     LinkState.NO_PERMISSION -> "✕ No permission"
     LinkState.IDLE -> "Not monitoring"
+}
+
+/** Who gets an alert if the countdown runs out (T-18.7). */
+@Composable
+private fun ContactsPanel(onOpen: () -> Unit) {
+    val session by Online.session.collectAsStateWithLifecycle()
+    val contacts by Online.contacts.collectAsStateWithLifecycle()
+    LaunchedEffect(session) {
+        if (session != null) try { Online.refreshContacts() } catch (_: java.io.IOException) {} // shown as last known
+    }
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(Tokens.s4), verticalArrangement = Arrangement.spacedBy(Tokens.s2)) {
+            Text("EMERGENCY CONTACTS", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            val linked = contacts.count { it.accepted }
+            when {
+                session == null -> Text("Not set up. If you don’t answer the countdown, nobody is told.", style = MaterialTheme.typography.bodyMedium)
+                contacts.isEmpty() -> Text("No contacts yet. If you don’t answer the countdown, nobody is told.", style = MaterialTheme.typography.bodyMedium)
+                else -> Text(
+                    "$linked of ${contacts.size} linked: " + contacts.joinToString { (if (it.accepted) "✓ " else "") + it.name },
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+            OutlinedButton(onClick = onOpen, modifier = Modifier.fillMaxWidth()) {
+                Text(if (session == null) "Set up contacts" else "Manage contacts")
+            }
+        }
+    }
 }
 
 /** Cuff readings typed in by the user, with advice from the two BP rules (docs/28 §6.1). */

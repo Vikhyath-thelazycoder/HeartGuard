@@ -13,6 +13,8 @@
     <string name="emergency_countdown_title">%1$s. Are you OK?</string>
     <string name="emergency_countdown_body">Tap I\'m OK if you are fine. If nobody answers, an alert is sent.</string>
     <string name="emergency_sent_title">Alert: %1$s</string>
-    <string name="emergency_sent_body">No answer to the countdown. Emergency contacts are not set up yet. If this is an emergency, call 112.</string>
+    <string name="emergency_sent_body">No answer to the countdown. Open HeartGuard to see whether your contacts were told. If this is an emergency, call 112.</string>
     <string name="im_ok">I\'m OK</string>
+    <string name="channel_caregiver">Alerts from people you look after</string>
+    <string name="open_map">Open map</string>
 </resources>

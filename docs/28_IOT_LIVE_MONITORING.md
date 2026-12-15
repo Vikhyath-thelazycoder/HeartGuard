@@ -197,6 +197,8 @@ stateDiagram-v2
 
 SMS and phone calls to contacts without the app are open question OQ-17.
 
+Built (T-18.7, 2026-12-15): the alert is stored on the patient's phone first (outbox), with the location if the patient allowed it, uploaded with retries, then followed until a caregiver answers or resolves it. Demo alarms reach contacts only when the patient turns that on, and arrive marked TEST. Setup and the end-to-end check: docs/30.
+
 ## 8. IoT risk mode (T-18.9)
 
 - Separate screen: the user taps **IoT**; the website and app check flow stay unchanged.

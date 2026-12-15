@@ -12,13 +12,23 @@ data class Profile(
     val weightKg: Int,
 )
 
-/** Small key-value store for consent, profile and the paired kit. */
+/** Small key-value store for role, consent, profile and the paired kit. */
 class AppPrefs(context: Context) {
     private val p = context.getSharedPreferences("heartguard", Context.MODE_PRIVATE)
 
     var consentGiven: Boolean
         get() = p.getBoolean("consent", false)
         set(v) = p.edit().putBoolean("consent", v).apply()
+
+    /** "patient" (wears the kit) or "caregiver"; null until chosen. Installs from before T-18.7 are patients. */
+    var role: String?
+        get() = p.getString("role", null) ?: if (consentGiven) "patient" else null
+        set(v) = p.edit().putString("role", v).apply()
+
+    /** Caregiver accepted the notice before signing in (T-18.7). */
+    var caregiverConsent: Boolean
+        get() = p.getBoolean("caregiver_consent", false)
+        set(v) = p.edit().putBoolean("caregiver_consent", v).apply()
 
     var deviceAddress: String?
         get() = p.getString("device", null)

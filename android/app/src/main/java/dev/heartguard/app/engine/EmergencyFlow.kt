@@ -11,21 +11,30 @@ sealed interface EmergencyState {
 
 data class AlertLogEntry(val atMs: Long, val sign: Sign, val outcome: String)
 
+/** An alert the phone must send to the contacts (T-18.7); [moreSevere] = a worse sign after one was sent. */
+data class AlertRequest(val sign: Sign, val startedMs: Long, val atMs: Long, val moreSevere: Boolean)
+
 /**
  * Danger sign → alarm and "I'm OK?" countdown → alert if nobody answers. Pure state machine: the
- * service plays the alarm and shows the screen; T-18.7 sends the alert to contacts.
+ * service plays the alarm and shows the screen. Each alert to send is queued in [sends]; the caller
+ * drains it and hands it to the outbox (T-18.7).
  */
 class EmergencyFlow(private val countdownMs: Long = IotConfig.COUNTDOWN_SECONDS * 1000L) {
     var state: EmergencyState = EmergencyState.Monitoring
         private set
     val log = mutableListOf<AlertLogEntry>()
+    val sends = mutableListOf<AlertRequest>()
 
     fun onDanger(d: EngineOutput.Danger) {
         state = when (val s = state) {
             EmergencyState.Monitoring -> EmergencyState.Countdown(d.sign, d.atMs, d.atMs + countdownMs)
             is EmergencyState.Countdown -> if (d.sign.rank > s.sign.rank) s.copy(sign = d.sign) else s
             is EmergencyState.AlertSent ->
-                if (d.sign.rank > s.sign.rank) EmergencyState.AlertSent(d.sign, d.atMs).also { record(it.atMs, d.sign, "alert sent (more severe)") } else s
+                if (d.sign.rank > s.sign.rank) {
+                    sends.add(AlertRequest(d.sign, d.atMs, d.atMs, moreSevere = true))
+                    record(d.atMs, d.sign, "alert sent (more severe)")
+                    EmergencyState.AlertSent(d.sign, d.atMs)
+                } else s
         }
     }
 
@@ -34,6 +43,7 @@ class EmergencyFlow(private val countdownMs: Long = IotConfig.COUNTDOWN_SECONDS 
         val s = state as? EmergencyState.Countdown ?: return false
         if (nowMs < s.endsMs) return false
         state = EmergencyState.AlertSent(s.sign, nowMs)
+        sends.add(AlertRequest(s.sign, s.startedMs, nowMs, moreSevere = false))
         record(nowMs, s.sign, "alert sent (no answer in ${countdownMs / 1000} s)")
         return true
     }
@@ -56,6 +66,7 @@ class EmergencyFlow(private val countdownMs: Long = IotConfig.COUNTDOWN_SECONDS 
     fun reset() {
         state = EmergencyState.Monitoring
         log.clear()
+        sends.clear()
     }
 
     private fun record(atMs: Long, sign: Sign, outcome: String) {

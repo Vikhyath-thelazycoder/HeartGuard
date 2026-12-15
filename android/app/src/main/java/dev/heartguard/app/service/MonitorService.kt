@@ -20,6 +20,9 @@ import dev.heartguard.app.data.IotConfig
 import dev.heartguard.app.data.LinkState
 import dev.heartguard.app.data.MonitorRepository
 import dev.heartguard.app.engine.Emergency
+import dev.heartguard.app.engine.EmergencyState
+import dev.heartguard.app.online.AlertOutbox
+import dev.heartguard.app.online.LocationFix
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.isActive
@@ -28,7 +31,9 @@ import kotlinx.coroutines.launch
 /**
  * Keeps the Bluetooth link alive in the background with a persistent notification (docs/28 §5).
  * The emergency engine (T-18.6) runs here: a 1-s tick for the disconnect warning and the countdown,
- * and [AlarmController] for the alarm and the "I'm OK?" screen.
+ * and [AlarmController] for the alarm and the "I'm OK?" screen. It also runs the alert outbox
+ * (T-18.7), and holds the location service type when the patient allows location, so a fix can be
+ * taken for an alert while the phone is locked.
  */
 class MonitorService : LifecycleService() {
     private var connection: KitConnection? = null
@@ -40,11 +45,16 @@ class MonitorService : LifecycleService() {
         nm.createNotificationChannel(
             NotificationChannel(CHANNEL, getString(R.string.channel_monitoring), NotificationManager.IMPORTANCE_LOW),
         )
-        val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE else 0
-        ServiceCompat.startForeground(this, NOTIFICATION_ID, notification(getString(R.string.notif_starting)), type)
+        promote(getString(R.string.notif_starting))
 
         val alarm = AlarmController(this).also { alarm = it }
-        lifecycleScope.launch { Emergency.state.collect { alarm.show(it) } }
+        lifecycleScope.launch {
+            Emergency.state.collect {
+                alarm.show(it)
+                if (it is EmergencyState.Countdown) AlertOutbox.prefetchLocation()
+            }
+        }
+        lifecycleScope.launch { AlertOutbox.run() }
         lifecycleScope.launch {
             while (isActive) {
                 Emergency.tick(System.currentTimeMillis())
@@ -77,6 +87,7 @@ class MonitorService : LifecycleService() {
             stopSelf()
             return START_NOT_STICKY
         }
+        promote(null) // location may have been allowed since the service started
         if (connection == null) {
             val address = AppPrefs(this).deviceAddress ?: run { stopSelf(); return START_NOT_STICKY }
             connection = KitConnection(this, address, lifecycleScope).also { it.start() }
@@ -92,7 +103,27 @@ class MonitorService : LifecycleService() {
         super.onDestroy()
     }
 
+    /** Foreground with the connected-device type, plus location when it is allowed. */
+    private fun promote(text: String?) {
+        val n = notification(text ?: lastText)
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+            ServiceCompat.startForeground(this, NOTIFICATION_ID, n, 0)
+            return
+        }
+        val device = ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE
+        val withLocation = device or ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION
+        try {
+            ServiceCompat.startForeground(this, NOTIFICATION_ID, n, if (LocationFix.permitted(this)) withLocation else device)
+        } catch (_: SecurityException) {
+            // Android refuses the location type when the service restarts in the background.
+            ServiceCompat.startForeground(this, NOTIFICATION_ID, n, device)
+        }
+    }
+
+    private var lastText = ""
+
     private fun notification(text: String): Notification {
+        lastText = text
         val open = PendingIntent.getActivity(
             this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE,
         )

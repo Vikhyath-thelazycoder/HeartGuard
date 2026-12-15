@@ -20,6 +20,9 @@ object Emergency {
     private val _warnings = MutableStateFlow<Set<Sign>>(emptySet())
     val warnings: StateFlow<Set<Sign>> = _warnings.asStateFlow()
 
+    /** Receives each alert to send to the contacts; set once by the application (T-18.7). */
+    @Volatile var onAlert: (AlertRequest) -> Unit = {}
+
     private val _log = MutableStateFlow<List<AlertLogEntry>>(emptyList())
     val log: StateFlow<List<AlertLogEntry>> = _log.asStateFlow()
 
@@ -58,6 +61,9 @@ object Emergency {
     }
 
     private fun publish() {
+        val toSend = flow.sends.toList()
+        flow.sends.clear()
+        toSend.forEach { onAlert(it) }
         _state.value = flow.state
         _warnings.value = engine.activeWarnings
         _log.value = flow.log.toList()

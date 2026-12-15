@@ -8,15 +8,18 @@ rejects bodies over the configured size and never logs request bodies or values.
 from __future__ import annotations
 
 import json
+import time
 from datetime import date
 from pathlib import Path
 from typing import Any
+from uuid import UUID
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
+from starlette.concurrency import run_in_threadpool
 from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
 
 from heartguard import __version__
@@ -30,6 +33,7 @@ from heartguard.contracts.assessment import (
 from heartguard.errors import DataValidationError, HeartGuardError, ScenarioValidationError
 from heartguard.guidance.references import load_guidance, stale_references
 from heartguard.guidance.safety import emergency_message, load_safety_config
+from heartguard.online.relay import AlertStore, PushSender, relay, verify
 from heartguard.risk.who_cvd import WhoCvdEngine, load_who_cvd_config
 from heartguard.services.assessment_service import AssessmentService
 from heartguard.services.reports import ReportService
@@ -76,8 +80,29 @@ class _BodyLimit(BaseHTTPMiddleware):
         return response
 
 
-def create_app(settings: Settings) -> FastAPI:
-    """Build the API around one validated settings object."""
+RelayBackend = tuple[str, AlertStore, PushSender]
+
+
+def _relay_from_env() -> RelayBackend | None:
+    from heartguard.online.services import FcmSender, RelayConfig, SupabaseStore
+
+    cfg = RelayConfig.from_env()
+    if cfg is None:
+        return None
+    return (
+        cfg.relay_secret,
+        SupabaseStore(cfg.supabase_url, cfg.service_key),
+        FcmSender(cfg.fcm_credentials),
+    )
+
+
+def create_app(settings: Settings, relay_backend: RelayBackend | None = None) -> FastAPI:
+    """Build the API around one validated settings object.
+
+    The caregiver relay reads its keys from the environment unless [relay_backend] is given
+    (tests); without them it answers 503 and alerts wait in Supabase.
+    """
+    backend = relay_backend if relay_backend is not None else _relay_from_env()
     safety = load_safety_config(settings)
     guidance = load_guidance(settings)
     engine = WhoCvdEngine(load_who_cvd_config(settings))
@@ -180,6 +205,33 @@ def create_app(settings: Settings) -> FastAPI:
             "disclaimers": safety.disclaimers.model_dump(),
             "stale_references": [r.ref_id for r in stale_references(guidance, date.today())],
         }
+
+    @app.post("/api/iot/alerts/relay", include_in_schema=False)
+    async def alerts_relay(request: Request) -> JSONResponse:
+        # Called by Supabase only (T-18.7). Logs and answers carry ids and counts, never vitals.
+        if backend is None:
+            return JSONResponse({"error": "relay_not_configured"}, status_code=503)
+        secret, store, sender = backend
+        try:
+            body = await request.json()
+            alert_id = str(UUID(str(body["alert_id"])))
+        except (ValueError, KeyError, TypeError):
+            return JSONResponse({"error": "invalid_input"}, status_code=422)
+        if not verify(
+            secret,
+            request.headers.get("x-heartguard-timestamp"),
+            alert_id,
+            request.headers.get("x-heartguard-signature"),
+            time.time(),
+        ):
+            return JSONResponse({"error": "bad_signature"}, status_code=401)
+        try:
+            result = await run_in_threadpool(relay, alert_id, store, sender)
+        except Exception:  # noqa: BLE001 - Supabase retries; the alert stays stored
+            return JSONResponse({"error": "relay_failed"}, status_code=502)
+        return JSONResponse(
+            {"status": result.status, "delivered": result.delivered, "failed": result.failed}
+        )
 
     @app.get("/api/reports/{name}")
     def report(name: str) -> JSONResponse:

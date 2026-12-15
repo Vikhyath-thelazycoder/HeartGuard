@@ -121,4 +121,24 @@ class EmergencyEngineTest {
         assertEquals(EmergencyState.Monitoring, flow.state)
         assertEquals(listOf("resolved", "alert sent (no answer in 30 s)", "user answered I'm OK"), flow.log.map { it.outcome })
     }
+
+    @Test
+    fun eachAlertIsQueuedOnceForTheContacts() {
+        val flow = EmergencyFlow(countdownMs = 30_000)
+        flow.onDanger(EngineOutput.Danger(Sign.LOW_SPO2, 1_000))
+        flow.imOk(5_000)
+        assertTrue(flow.sends.isEmpty()) // answered: nobody is told
+
+        flow.onDanger(EngineOutput.Danger(Sign.LOW_SPO2, 10_000))
+        flow.tick(40_000)
+        flow.tick(41_000) // already sent: no second alert
+        assertEquals(listOf(AlertRequest(Sign.LOW_SPO2, 10_000, 40_000, moreSevere = false)), flow.sends)
+
+        flow.onDanger(EngineOutput.Danger(Sign.LOW_HR, 50_000))   // same rank: no new alert
+        flow.onDanger(EngineOutput.Danger(Sign.NO_PULSE, 60_000)) // worse: a second alert
+        assertEquals(AlertRequest(Sign.NO_PULSE, 60_000, 60_000, moreSevere = true), flow.sends.last())
+        assertEquals(2, flow.sends.size)
+        flow.reset()
+        assertTrue(flow.sends.isEmpty())
+    }
 }

@@ -24,6 +24,10 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+# Caregiver alert relay on Render (T-18.7): signs the FCM service-account token.
+online = [
+    "google-auth>=2.40,<3",
+]
 dev = [
     "pytest>=9.1,<10",
     "pytest-cov>=7.1,<8",
