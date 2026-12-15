@@ -120,12 +120,15 @@ class KitConnection(
 
     private suspend fun subscribe(uuid: UUID) {
         op("subscribe $uuid", Op.DESCRIPTOR) { g ->
-            val ch = g.getService(Contract.SERVICE)?.getCharacteristic(uuid) ?: return@op false
-            val d = ch.getDescriptor(CCCD) ?: return@op false
+            val svc = g.getService(Contract.SERVICE) ?: return@op false.also { Log.w(TAG, "service missing") }
+            val ch = svc.getCharacteristic(uuid) ?: return@op false.also { Log.w(TAG, "$uuid missing") }
+            val d = ch.getDescriptor(CCCD) ?: return@op false.also { Log.w(TAG, "$uuid has no CCCD") }
             g.setCharacteristicNotification(ch, true)
             val on = BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                g.writeDescriptor(d, on) == 0
+                val code = g.writeDescriptor(d, on)
+                if (code != 0) Log.w(TAG, "writeDescriptor $uuid returned $code")
+                code == 0
             } else {
                 @Suppress("DEPRECATION")
                 d.value = on
@@ -135,12 +138,26 @@ class KitConnection(
         }
     }
 
+    /**
+     * Android keeps a copy of the kit's services per address. A copy saved while the board ran an
+     * older sketch lacks this service, so drop it before each discovery (hidden API, best effort).
+     */
+    private fun refreshCache() {
+        try {
+            val ok = gatt?.javaClass?.getMethod("refresh")?.invoke(gatt) as? Boolean
+            Log.d(TAG, "gatt cache refresh: $ok")
+        } catch (e: Exception) {
+            Log.w(TAG, "gatt cache refresh unavailable: ${e.message}")
+        }
+    }
+
     /** MTU, services, notifications, clock, then the buffered readings. */
     private fun setUp() {
         setupJob?.cancel()
         setupJob = scope.launch {
             try {
                 op("mtu", Op.MTU) { it.requestMtu(Contract.REQUIRED_MTU) }
+                refreshCache()
                 op("discover", Op.DISCOVER) { it.discoverServices() }
                 for (u in listOf(Contract.VITALS, Contract.EVENT, Contract.ECG, Contract.BUFFER)) subscribe(u)
                 send(ControlFrame(ControlCommand.TIME_SYNC, System.currentTimeMillis() / 1000))
