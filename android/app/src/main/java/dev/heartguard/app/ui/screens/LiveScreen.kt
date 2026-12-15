@@ -78,10 +78,12 @@ fun LiveScreen(onContacts: () -> Unit, onStop: () -> Unit, onDeleteData: () -> U
 
     BoxWithConstraints(Modifier.padding(Tokens.s4)) {
         val wide = maxWidth >= 600.dp
-        val status: @Composable () -> Unit = { StatusPanel(link, last, silentSeconds, demo) }
+        val status: @Composable () -> Unit = {
+            StatusPanel(link, last, silentSeconds, demo)
+            ContactsPanel(onContacts) // near the top: without contacts an alarm tells nobody
+        }
         val vitals: @Composable () -> Unit = { VitalsPanel(last, history) }
         val side: @Composable () -> Unit = {
-            ContactsPanel(onContacts)
             BloodPressurePanel()
             DemoPanel(demo)
             EventsPanel(events, alerts, onStop, onDeleteData)

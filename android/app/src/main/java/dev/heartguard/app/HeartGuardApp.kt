@@ -15,7 +15,7 @@ class HeartGuardApp : Application() {
         Online.init(this)
         AlertOutbox.init(this)
         // Every alert the countdown sends goes to the outbox; demo alerts are marked TEST.
-        Emergency.onAlert = { AlertOutbox.enqueue(it, demo = MonitorRepository.demo.value != null) }
+        Emergency.onAlert = { AlertOutbox.enqueue(it, demo = MonitorRepository.wasDemoAt(it.startedMs)) }
     }
 
     /**

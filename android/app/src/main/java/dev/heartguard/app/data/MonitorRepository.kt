@@ -38,14 +38,25 @@ object MonitorRepository {
     private val _demo = MutableStateFlow<String?>(null)
     val demo: StateFlow<String?> = _demo.asStateFlow()
 
+    @Volatile private var demoFromMs = Long.MAX_VALUE
+    @Volatile private var demoToMs = Long.MIN_VALUE
+
+    /**
+     * True if a demo was running at [ms]. A demo ends a few seconds after its last reading, before
+     * the countdown it caused runs out, so an alert asks about the moment its countdown began.
+     */
+    fun wasDemoAt(ms: Long): Boolean = ms in demoFromMs..demoToMs
+
     /** Starts a demo on an empty screen; kit readings are ignored until [endDemo]. */
     fun beginDemo(name: String) {
+        demoFromMs = System.currentTimeMillis(); demoToMs = Long.MAX_VALUE
         _history.value = emptyList()
         _events.value = emptyList()
         _demo.value = name
     }
 
     fun endDemo() {
+        if (_demo.value != null) demoToMs = System.currentTimeMillis()
         _demo.value = null
         _history.value = emptyList()
         _events.value = emptyList()
