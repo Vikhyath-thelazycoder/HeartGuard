@@ -246,3 +246,30 @@ def simulate(name: str, config: IotConfig, seed: int = 0) -> Scenario:
     run = _Run(random.Random(f"{name}:{seed}"))  # noqa: S311 - test data, not security
     spec.build(run, config)
     return Scenario(name, spec.description, spec.action, spec.sign, tuple(run.deliveries))
+
+
+FIXTURE_SEEDS = (0, 1, 2)
+
+
+def fixture(config: IotConfig, seeds: tuple[int, ...] = FIXTURE_SEEDS) -> dict[str, object]:
+    """Every scenario at every seed, for the Kotlin engine tests (T-18.6).
+
+    Each delivery is "arrival_s channel hex" so the file stays small and diff-friendly.
+    """
+    runs = []
+    for name in SCENARIOS:
+        for seed in seeds:
+            sc = simulate(name, config, seed)
+            runs.append(
+                {
+                    "name": name,
+                    "seed": seed,
+                    "expected_action": sc.expected_action,
+                    "expected_sign": sc.expected_sign,
+                    "deliveries": [
+                        f"{d.arrival_s:g} {d.channel} {d.frame.encode().hex()}"
+                        for d in sc.deliveries
+                    ],
+                }
+            )
+    return {"generated_by": "heartguard iot fixtures", "runs": runs}

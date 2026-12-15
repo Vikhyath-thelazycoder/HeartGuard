@@ -23,6 +23,9 @@ android {
         }
     }
 
+    // Debug builds carry the simulator scenarios for the demo mode (T-18.8); release builds do not.
+    sourceSets.getByName("debug").assets.srcDir(rootProject.projectDir.parentFile.resolve("tests/fixtures/iot"))
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

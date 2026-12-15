@@ -9,4 +9,10 @@
     <string name="notif_sensor_off">Sensor off: put your finger back</string>
     <string name="notif_unreliable">Signal unreliable: keep your hand still</string>
     <string name="notif_vitals">Heart %1$d bpm · Oxygen %2$d %%</string>
+    <string name="channel_emergency">Emergency alarm</string>
+    <string name="emergency_countdown_title">%1$s. Are you OK?</string>
+    <string name="emergency_countdown_body">Tap I\'m OK if you are fine. If nobody answers, an alert is sent.</string>
+    <string name="emergency_sent_title">Alert: %1$s</string>
+    <string name="emergency_sent_body">No answer to the countdown. Emergency contacts are not set up yet. If this is an emergency, call 112.</string>
+    <string name="im_ok">I\'m OK</string>
 </resources>

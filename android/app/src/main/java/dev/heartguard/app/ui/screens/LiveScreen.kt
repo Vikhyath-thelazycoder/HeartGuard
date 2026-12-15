@@ -10,7 +10,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -18,10 +21,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.contentDescription
@@ -31,10 +37,18 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.heartguard.app.contract.EventType
 import dev.heartguard.app.contract.VitalsFlag
 import dev.heartguard.app.contract.VitalsFrame
+import dev.heartguard.app.data.BpAdvice
+import dev.heartguard.app.data.BpReading
+import dev.heartguard.app.data.BpStore
+import dev.heartguard.app.data.DemoPlayer
 import dev.heartguard.app.data.IotConfig
+import dev.heartguard.app.data.bpAdvice
+import dev.heartguard.app.data.bpInputProblem
 import dev.heartguard.app.data.LinkState
 import dev.heartguard.app.data.LoggedEvent
 import dev.heartguard.app.data.MonitorRepository
+import dev.heartguard.app.engine.AlertLogEntry
+import dev.heartguard.app.engine.Emergency
 import dev.heartguard.app.ui.theme.Tokens
 import dev.heartguard.app.ui.theme.successColor
 import dev.heartguard.app.ui.theme.warningColor
@@ -49,6 +63,8 @@ fun LiveScreen(onStop: () -> Unit, onDeleteData: () -> Unit) {
     val history by MonitorRepository.history.collectAsStateWithLifecycle()
     val events by MonitorRepository.events.collectAsStateWithLifecycle()
     val lastSeen by MonitorRepository.lastSeenMillis.collectAsStateWithLifecycle()
+    val alerts by Emergency.log.collectAsStateWithLifecycle()
+    val demo by MonitorRepository.demo.collectAsStateWithLifecycle()
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) {
         while (true) {
@@ -61,9 +77,13 @@ fun LiveScreen(onStop: () -> Unit, onDeleteData: () -> Unit) {
 
     BoxWithConstraints(Modifier.padding(Tokens.s4)) {
         val wide = maxWidth >= 600.dp
-        val status: @Composable () -> Unit = { StatusPanel(link, last, silentSeconds) }
+        val status: @Composable () -> Unit = { StatusPanel(link, last, silentSeconds, demo) }
         val vitals: @Composable () -> Unit = { VitalsPanel(last, history) }
-        val side: @Composable () -> Unit = { EventsPanel(events, onStop, onDeleteData) }
+        val side: @Composable () -> Unit = {
+            BloodPressurePanel()
+            DemoPanel(demo)
+            EventsPanel(events, alerts, onStop, onDeleteData)
+        }
         if (wide) {
             Row(horizontalArrangement = Arrangement.spacedBy(Tokens.s5)) {
                 Column(Modifier.weight(1.4f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(Tokens.s4)) {
@@ -82,9 +102,12 @@ fun LiveScreen(onStop: () -> Unit, onDeleteData: () -> Unit) {
 }
 
 @Composable
-private fun StatusPanel(link: LinkState, last: VitalsFrame?, silentSeconds: Int) {
+private fun StatusPanel(link: LinkState, last: VitalsFrame?, silentSeconds: Int, demo: String?) {
     Column(verticalArrangement = Arrangement.spacedBy(Tokens.s3)) {
         SectionHeader("Live", "Your heart now")
+        if (demo != null) {
+            Notice(Tone.WARNING, "Demo: simulated readings", "Playing \"$demo\". These are not your readings. Kit readings resume when it ends.")
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(Tokens.s2)) {
             val linkColor = if (link == LinkState.CONNECTED) successColor else warningColor
             Chip(linkWord(link), linkColor)
@@ -123,7 +146,9 @@ private fun VitalsPanel(last: VitalsFrame?, history: List<VitalsFrame>) {
         }
         if (last.has(VitalsFlag.FALL_CANDIDATE)) Notice(Tone.WARNING, "Strong impact detected", "If you fell and are hurt, call 112.")
     }
-    HrChart(history.takeLast(300))
+    val recent = history.takeLast(300)
+    TrendChart("HEART RATE, LAST 5 MIN", "Heart rate", "bpm", recent, 40f, 160f, listOf(60f, 100f, 140f)) { it.hrBpm }
+    TrendChart("OXYGEN (SpO₂), LAST 5 MIN", "Oxygen", "%", recent, 80f, 100f, listOf(85f, 90f, 95f)) { it.spo2Pct }
     EmergencyBanner()
 }
 
@@ -140,22 +165,24 @@ private fun Metric(label: String, value: String, unit: String, modifier: Modifie
     }
 }
 
-/** Heart rate over the last 5 minutes; gaps where there was no reliable value. */
+/** One vital over the last 5 minutes; gaps where there was no reliable value. */
 @Composable
-private fun HrChart(points: List<VitalsFrame>) {
+private fun TrendChart(
+    title: String, name: String, unit: String, points: List<VitalsFrame>,
+    lo: Float, hi: Float, gridAt: List<Float>, value: (VitalsFrame) -> Int,
+) {
     val line = MaterialTheme.colorScheme.primary
     val grid = MaterialTheme.colorScheme.outlineVariant
-    val valid = points.filter { it.contact && it.hrBpm > 0 }
-    val summary = if (valid.isEmpty()) "No heart-rate readings yet" else
-        "Heart rate last ${points.size / 60 + 1} min: ${valid.minOf { it.hrBpm }} to ${valid.maxOf { it.hrBpm }} bpm"
+    val ok = { p: VitalsFrame -> p.contact && p.signalQuality >= IotConfig.SIGNAL_QUALITY_MIN && value(p) > 0 }
+    val valid = points.filter(ok)
+    val summary = if (valid.isEmpty()) "No ${name.lowercase()} readings yet" else
+        "$name last ${points.size / 60 + 1} min: ${valid.minOf(value)} to ${valid.maxOf(value)} $unit"
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(Tokens.s4), verticalArrangement = Arrangement.spacedBy(Tokens.s2)) {
-            Text("HEART RATE, LAST 5 MIN", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Canvas(Modifier.fillMaxWidth().height(140.dp).semantics { contentDescription = summary }) {
-                val lo = 40f
-                val hi = 160f
-                for (bpm in listOf(60f, 100f, 140f)) {
-                    val y = size.height * (1 - (bpm - lo) / (hi - lo))
+            Text(title, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Canvas(Modifier.fillMaxWidth().height(120.dp).semantics { contentDescription = summary }) {
+                for (g in gridAt) {
+                    val y = size.height * (1 - (g - lo) / (hi - lo))
                     drawLine(grid, Offset(0f, y), Offset(size.width, y), 1f)
                 }
                 if (points.size < 2) return@Canvas
@@ -163,10 +190,10 @@ private fun HrChart(points: List<VitalsFrame>) {
                 var drawing = false
                 points.forEachIndexed { i, p ->
                     val x = size.width * i / (points.size - 1)
-                    if (!p.contact || p.hrBpm == 0) {
+                    if (!ok(p)) {
                         drawing = false
                     } else {
-                        val y = size.height * (1 - ((p.hrBpm.toFloat() - lo) / (hi - lo)).coerceIn(0f, 1f))
+                        val y = size.height * (1 - ((value(p).toFloat() - lo) / (hi - lo)).coerceIn(0f, 1f))
                         if (drawing) path.lineTo(x, y) else path.moveTo(x, y)
                         drawing = true
                     }
@@ -179,8 +206,14 @@ private fun HrChart(points: List<VitalsFrame>) {
 }
 
 @Composable
-private fun EventsPanel(events: List<LoggedEvent>, onStop: () -> Unit, onDeleteData: () -> Unit) {
+private fun EventsPanel(events: List<LoggedEvent>, alerts: List<AlertLogEntry>, onStop: () -> Unit, onDeleteData: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(Tokens.s3)) {
+        Text("ALERT HISTORY", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (alerts.isEmpty()) Text("No danger signs so far.", style = MaterialTheme.typography.bodySmall)
+        val clock = DateFormat.getTimeInstance(DateFormat.SHORT)
+        for (a in alerts.take(10)) {
+            Text("${clock.format(Date(a.atMs))} · ${a.sign.label}: ${a.outcome}", style = MaterialTheme.typography.bodyMedium)
+        }
         Text("RECENT EVENTS", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (events.isEmpty()) Text("None yet.", style = MaterialTheme.typography.bodySmall)
         val time = DateFormat.getTimeInstance(DateFormat.SHORT)
@@ -207,4 +240,77 @@ private fun linkWord(link: LinkState) = when (link) {
     LinkState.BLUETOOTH_OFF -> "⚠ Bluetooth off"
     LinkState.NO_PERMISSION -> "✕ No permission"
     LinkState.IDLE -> "Not monitoring"
+}
+
+/** Cuff readings typed in by the user, with advice from the two BP rules (docs/28 §6.1). */
+@Composable
+private fun BloodPressurePanel() {
+    val context = LocalContext.current
+    val readings by BpStore.readings.collectAsStateWithLifecycle()
+    var sys by remember { mutableStateOf("") }
+    var dia by remember { mutableStateOf("") }
+    var problem by remember { mutableStateOf<String?>(null) }
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(Tokens.s4), verticalArrangement = Arrangement.spacedBy(Tokens.s2)) {
+            Text("BLOOD PRESSURE (FROM A CUFF)", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Row(horizontalArrangement = Arrangement.spacedBy(Tokens.s2)) {
+                OutlinedTextField(
+                    sys, { sys = it.filter(Char::isDigit).take(3) }, label = { Text("Top") }, singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.weight(1f),
+                )
+                OutlinedTextField(
+                    dia, { dia = it.filter(Char::isDigit).take(3) }, label = { Text("Bottom") }, singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.weight(1f),
+                )
+            }
+            Button(
+                onClick = {
+                    problem = bpInputProblem(sys.toIntOrNull(), dia.toIntOrNull())
+                    if (problem == null) {
+                        BpStore.add(context, BpReading(System.currentTimeMillis(), sys.toInt(), dia.toInt()))
+                        sys = ""; dia = ""
+                    }
+                },
+                modifier = Modifier.fillMaxWidth(),
+            ) { Text("Save reading") }
+            problem?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+            readings.firstOrNull()?.let { r ->
+                when (bpAdvice(r.systolic, r.diastolic)) {
+                    BpAdvice.CRISIS -> Notice(
+                        Tone.ERROR, "Very high: ${r.systolic}/${r.diastolic}",
+                        "Sit quietly 5 minutes and measure again. If it stays this high, or you have chest pain, breathlessness, weakness or trouble speaking, call 112.",
+                    )
+                    BpAdvice.LOW -> Notice(
+                        Tone.WARNING, "Low: ${r.systolic}/${r.diastolic}",
+                        "Sit or lie down and measure again. If you feel faint, confused or short of breath, call 112.",
+                    )
+                    BpAdvice.NONE -> Unit
+                }
+            }
+            val clock = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT)
+            for (r in readings.take(5)) {
+                Text("${clock.format(Date(r.atMs))} · ${r.systolic}/${r.diastolic} mmHg", style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+    }
+}
+
+/** Debug builds: replay a simulator scenario to show the screens and the alarm without the kit. */
+@Composable
+private fun DemoPanel(demo: String?) {
+    val context = LocalContext.current
+    if (!remember { DemoPlayer.available(context) }) return
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(Tokens.s4), verticalArrangement = Arrangement.spacedBy(Tokens.s2)) {
+            Text("DEMO (TEST BUILD ONLY)", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("Plays simulated readings through the real alarm. Danger demos sound the alarm after about 1–2 minutes.", style = MaterialTheme.typography.bodySmall)
+            if (demo != null) {
+                OutlinedButton(onClick = { DemoPlayer.stop() }, modifier = Modifier.fillMaxWidth()) { Text("Stop demo") }
+            } else {
+                for ((key, label) in DemoPlayer.SHOWN) {
+                    OutlinedButton(onClick = { DemoPlayer.start(context, key) }, modifier = Modifier.fillMaxWidth()) { Text(label) }
+                }
+            }
+        }
+    }
 }

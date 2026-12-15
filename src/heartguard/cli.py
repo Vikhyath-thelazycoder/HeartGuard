@@ -137,6 +137,12 @@ def _build_parser() -> argparse.ArgumentParser:
     simulate.add_argument("--scenario", required=True, help="Scenario name (see `iot scenarios`).")
     simulate.add_argument("--seed", type=int, default=0, help="Noise seed (default 0).")
     simulate.add_argument("--out", type=Path, help="Write to this file instead of stdout.")
+    fixtures = iot_commands.add_parser(
+        "fixtures", help="Write every scenario to the shared fixture the app's engine tests replay."
+    )
+    fixtures.add_argument(
+        "--out", type=Path, default=Path("tests/fixtures/iot/scenarios.json"), help="Output file."
+    )
     return parser
 
 
@@ -418,9 +424,16 @@ def _cohort(settings: Settings, args: argparse.Namespace) -> None:
 
 
 def _iot(settings: Settings, args: argparse.Namespace) -> None:
-    from heartguard.config.iot_config import load_iot_config
-    from heartguard.iot.simulator import SCENARIOS, simulate
+    import json
 
+    from heartguard.config.iot_config import load_iot_config
+    from heartguard.iot.simulator import SCENARIOS, fixture, simulate
+
+    if args.iot_command == "fixtures":
+        data = fixture(load_iot_config(settings))
+        args.out.write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8")
+        print(f"wrote {len(data['runs'])} scenario runs -> {args.out}")  # type: ignore[arg-type]
+        return
     if args.iot_command == "scenarios":
         for name, spec in SCENARIOS.items():
             sign = f" ({spec.sign})" if spec.sign else ""

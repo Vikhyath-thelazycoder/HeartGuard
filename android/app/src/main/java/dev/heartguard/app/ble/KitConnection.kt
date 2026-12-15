@@ -9,6 +9,7 @@ import android.bluetooth.BluetoothGattCharacteristic
 import android.bluetooth.BluetoothGattDescriptor
 import android.bluetooth.BluetoothManager
 import android.bluetooth.BluetoothProfile
+import android.bluetooth.BluetoothStatusCodes
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
@@ -107,7 +108,7 @@ class KitConnection(
         op("write ${frame.cmd}", Op.WRITE) { g ->
             val ch = g.getService(Contract.SERVICE)?.getCharacteristic(Contract.CONTROL) ?: return@op false
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                g.writeCharacteristic(ch, bytes, BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT) == 0
+                g.writeCharacteristic(ch, bytes, BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT) == BluetoothStatusCodes.SUCCESS
             } else {
                 @Suppress("DEPRECATION")
                 ch.value = bytes
@@ -127,8 +128,8 @@ class KitConnection(
             val on = BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 val code = g.writeDescriptor(d, on)
-                if (code != 0) Log.w(TAG, "writeDescriptor $uuid returned $code")
-                code == 0
+                if (code != BluetoothStatusCodes.SUCCESS) Log.w(TAG, "writeDescriptor $uuid returned $code")
+                code == BluetoothStatusCodes.SUCCESS
             } else {
                 @Suppress("DEPRECATION")
                 d.value = on

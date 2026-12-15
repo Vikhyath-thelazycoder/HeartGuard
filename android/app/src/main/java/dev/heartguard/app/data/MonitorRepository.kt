@@ -3,6 +3,7 @@ package dev.heartguard.app.data
 import dev.heartguard.app.contract.EventFrame
 import dev.heartguard.app.contract.VitalsFlag
 import dev.heartguard.app.contract.VitalsFrame
+import dev.heartguard.app.engine.Emergency
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -33,11 +34,29 @@ object MonitorRepository {
 
     fun setLink(state: LinkState) = _link.update { state }
 
+    /** Name of the simulator scenario being replayed (debug builds), or null for the real kit. */
+    private val _demo = MutableStateFlow<String?>(null)
+    val demo: StateFlow<String?> = _demo.asStateFlow()
+
+    /** Starts a demo on an empty screen; kit readings are ignored until [endDemo]. */
+    fun beginDemo(name: String) {
+        _history.value = emptyList()
+        _events.value = emptyList()
+        _demo.value = name
+    }
+
+    fun endDemo() {
+        _demo.value = null
+        _history.value = emptyList()
+        _events.value = emptyList()
+    }
+
     /** Last seq held, for the buffer request after a reconnect (0 = ask for everything). */
     fun lastSeq(): Long = _history.value.lastOrNull()?.seq ?: 0L
 
-    fun add(frames: List<VitalsFrame>) {
-        if (frames.isEmpty()) return
+    fun add(frames: List<VitalsFrame>, demo: Boolean = false) {
+        if (frames.isEmpty() || (_demo.value != null) != demo) return
+        Emergency.onVitals(frames, System.currentTimeMillis())
         _history.update { old ->
             // A reboot restarts seq at 0: device time going backwards starts a new series.
             val first = frames.first()
@@ -56,7 +75,9 @@ object MonitorRepository {
         _lastSeenMillis.value = 0L
     }
 
-    fun addEvent(e: EventFrame) {
+    fun addEvent(e: EventFrame, demo: Boolean = false) {
+        if ((_demo.value != null) != demo) return
+        Emergency.onEvent(e, System.currentTimeMillis())
         _events.update { (listOf(LoggedEvent(System.currentTimeMillis(), e)) + it).take(100) }
     }
 }

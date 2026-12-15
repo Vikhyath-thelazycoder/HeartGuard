@@ -9,13 +9,21 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.ui.Alignment
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import dev.heartguard.app.data.AppPrefs
+import dev.heartguard.app.data.BpStore
+import dev.heartguard.app.data.DemoPlayer
 import dev.heartguard.app.data.MonitorRepository
+import dev.heartguard.app.engine.Emergency
+import dev.heartguard.app.engine.EmergencyState
 import dev.heartguard.app.service.MonitorService
+import dev.heartguard.app.ui.screens.EmergencyScreen
 import dev.heartguard.app.ui.screens.LiveScreen
 import dev.heartguard.app.ui.screens.OnboardingScreen
 import dev.heartguard.app.ui.screens.PairScreen
@@ -27,6 +35,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val prefs = AppPrefs(this)
+        BpStore.load(this)
         val start = when {
             !prefs.consentGiven -> "onboarding"
             prefs.profile == null -> "profile"
@@ -37,6 +46,15 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             HeartGuardTheme {
+                val emergency by Emergency.state.collectAsStateWithLifecycle()
+                val alarming = emergency != EmergencyState.Monitoring
+                LaunchedEffect(alarming) {
+                    // Show over the lock screen and wake it only while an alarm is up.
+                    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O_MR1) {
+                        setShowWhenLocked(alarming)
+                        setTurnScreenOn(alarming)
+                    }
+                }
                 val nav = rememberNavController()
                 fun go(route: String) = nav.navigate(route) { popUpTo(0) }
                 Scaffold { pad ->
@@ -61,11 +79,21 @@ class MainActivity : ComponentActivity() {
                                     onDeleteData = {
                                         MonitorService.stop(this@MainActivity)
                                         prefs.clearAll()
+                                        DemoPlayer.stop()
                                         MonitorRepository.clear()
+                                        BpStore.clear()
+                                        Emergency.reset()
                                         go("onboarding")
                                     },
                                 )
                             }
+                        }
+                        if (alarming) {
+                            EmergencyScreen(
+                                emergency,
+                                onImOk = { Emergency.imOk(System.currentTimeMillis()) },
+                                onResolved = { Emergency.resolve(System.currentTimeMillis()) },
+                            )
                         }
                     }
                 }

@@ -159,3 +159,11 @@ def test_cli_lists_and_writes_scenarios(tmp_path: Path, capsys: pytest.CaptureFi
     out = tmp_path / "flatline.jsonl"
     assert main(["iot", "simulate", "--scenario", "flatline", "--out", str(out)]) == 0
     assert len(out.read_text("utf-8").splitlines()) == len(simulate("flatline", CONFIG).deliveries)
+
+
+def test_shared_fixture_is_current() -> None:
+    """The Kotlin engine tests replay this file; regenerate with `heartguard iot fixtures`."""
+    from heartguard.iot.simulator import fixture
+
+    on_disk = json.loads((REPO_ROOT / "tests/fixtures/iot/scenarios.json").read_text("utf-8"))
+    assert on_disk == fixture(CONFIG)
