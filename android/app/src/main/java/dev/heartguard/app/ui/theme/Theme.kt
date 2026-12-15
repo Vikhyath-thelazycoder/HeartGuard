@@ -82,6 +82,10 @@ private val Type = Typography(
     labelMedium = TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 13.sp, lineHeight = 18.sp, letterSpacing = 0.8.sp),
 )
 
+/** Warning and success colours that keep their contrast in both themes (docs/08 §2.1, §2.2). */
+val warningColor: Color @Composable get() = if (isSystemInDarkTheme()) Tokens.DarkWarning else Tokens.Warning
+val successColor: Color @Composable get() = if (isSystemInDarkTheme()) Color(0xFF6FCF97) else Tokens.Success
+
 @Composable
 fun HeartGuardTheme(content: @Composable () -> Unit) {
     MaterialTheme(colorScheme = if (isSystemInDarkTheme()) Dark else Light, typography = Type, content = content)

@@ -20,6 +20,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.heartguard.app.ui.theme.Tokens
+import dev.heartguard.app.ui.theme.successColor
+import dev.heartguard.app.ui.theme.warningColor
 
 /** Eyebrow label + display title + one-sentence intro (docs/08 §6 "Section header"). */
 @Composable
@@ -56,9 +58,9 @@ enum class Tone { NEUTRAL, WARNING, ERROR, SUCCESS }
 @Composable
 fun Notice(tone: Tone, title: String, body: String, modifier: Modifier = Modifier) {
     val color = when (tone) {
-        Tone.WARNING -> Tokens.Warning
+        Tone.WARNING -> warningColor
         Tone.ERROR -> MaterialTheme.colorScheme.error
-        Tone.SUCCESS -> Tokens.Success
+        Tone.SUCCESS -> successColor
         Tone.NEUTRAL -> MaterialTheme.colorScheme.onSurfaceVariant
     }
     val icon = when (tone) {

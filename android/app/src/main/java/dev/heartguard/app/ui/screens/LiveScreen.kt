@@ -36,6 +36,8 @@ import dev.heartguard.app.data.LinkState
 import dev.heartguard.app.data.LoggedEvent
 import dev.heartguard.app.data.MonitorRepository
 import dev.heartguard.app.ui.theme.Tokens
+import dev.heartguard.app.ui.theme.successColor
+import dev.heartguard.app.ui.theme.warningColor
 import kotlinx.coroutines.delay
 import java.text.DateFormat
 import java.util.Date
@@ -84,11 +86,11 @@ private fun StatusPanel(link: LinkState, last: VitalsFrame?, silentSeconds: Int)
     Column(verticalArrangement = Arrangement.spacedBy(Tokens.s3)) {
         SectionHeader("Live", "Your heart now")
         Row(horizontalArrangement = Arrangement.spacedBy(Tokens.s2)) {
-            val linkColor = if (link == LinkState.CONNECTED) Tokens.Success else Tokens.Warning
+            val linkColor = if (link == LinkState.CONNECTED) successColor else warningColor
             Chip(linkWord(link), linkColor)
             if (last != null) {
                 val batt = last.batteryPct
-                Chip("Battery $batt %", if (batt <= IotConfig.BATTERY_LOW_PCT) Tokens.Warning else MaterialTheme.colorScheme.onSurfaceVariant)
+                Chip("Battery $batt %", if (batt <= IotConfig.BATTERY_LOW_PCT) warningColor else MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         when {
@@ -115,7 +117,7 @@ private fun VitalsPanel(last: VitalsFrame?, history: List<VitalsFrame>) {
         Row(horizontalArrangement = Arrangement.spacedBy(Tokens.s2)) {
             Chip(
                 if (reliable) "✓ Signal good (${last.signalQuality})" else "⚠ Unreliable signal (${last.signalQuality})",
-                if (reliable) Tokens.Success else Tokens.Warning,
+                if (reliable) successColor else warningColor,
             )
             Chip("Movement ${"%.2f".format(last.motionG)} g", MaterialTheme.colorScheme.onSurfaceVariant)
         }
