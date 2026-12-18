@@ -1,0 +1,732 @@
+{
+ "label": "NHANES III 1988-1994 with NCHS public-use linked mortality (external)",
+ "caveat": "Risk of dying from heart disease, learned from US adults (NHANES). It is not the risk of a heart attack or stroke that you survive, and it is not a diagnosis.",
+ "outcome": "heart",
+ "feature_set": "office",
+ "model_version": "20261218-043400-heart_office-cox",
+ "selected": "cox",
+ "people": 1500,
+ "events": 143,
+ "other_deaths": 99,
+ "integrated_brier": 0.055215,
+ "horizons": [
+  {
+   "years": 1.0,
+   "c_index": {
+    "estimate": 0.7151,
+    "ci_low": 0.6183,
+    "ci_high": 0.8264
+   },
+   "auc": {
+    "estimate": 0.7163,
+    "ci_low": 0.6188,
+    "ci_high": 0.8282
+   },
+   "o_e": {
+    "estimate": 0.7537,
+    "ci_low": 0.4759,
+    "ci_high": 1.0
+   },
+   "calibration_slope": {
+    "estimate": 0.8125,
+    "ci_low": 0.3961,
+    "ci_high": 1.3577
+   }
+  },
+  {
+   "years": 1.5,
+   "c_index": {
+    "estimate": 0.7532,
+    "ci_low": 0.6769,
+    "ci_high": 0.8265
+   },
+   "auc": {
+    "estimate": 0.7558,
+    "ci_low": 0.6783,
+    "ci_high": 0.8287
+   },
+   "o_e": {
+    "estimate": 0.7481,
+    "ci_low": 0.476,
+    "ci_high": 0.9104
+   },
+   "calibration_slope": {
+    "estimate": 0.9816,
+    "ci_low": 0.5884,
+    "ci_high": 1.4292
+   }
+  },
+  {
+   "years": 2.0,
+   "c_index": {
+    "estimate": 0.77,
+    "ci_low": 0.6768,
+    "ci_high": 0.8133
+   },
+   "auc": {
+    "estimate": 0.7747,
+    "ci_low": 0.6794,
+    "ci_high": 0.8165
+   },
+   "o_e": {
+    "estimate": 0.8594,
+    "ci_low": 0.633,
+    "ci_high": 0.9958
+   },
+   "calibration_slope": {
+    "estimate": 1.0513,
+    "ci_low": 0.6023,
+    "ci_high": 1.3476
+   }
+  },
+  {
+   "years": 3.0,
+   "c_index": {
+    "estimate": 0.7779,
+    "ci_low": 0.7127,
+    "ci_high": 0.8184
+   },
+   "auc": {
+    "estimate": 0.7834,
+    "ci_low": 0.7201,
+    "ci_high": 0.8227
+   },
+   "o_e": {
+    "estimate": 0.88,
+    "ci_low": 0.7438,
+    "ci_high": 0.9854
+   },
+   "calibration_slope": {
+    "estimate": 1.0748,
+    "ci_low": 0.7477,
+    "ci_high": 1.3425
+   }
+  },
+  {
+   "years": 5.0,
+   "c_index": {
+    "estimate": 0.7816,
+    "ci_low": 0.7401,
+    "ci_high": 0.8134
+   },
+   "auc": {
+    "estimate": 0.7913,
+    "ci_low": 0.7548,
+    "ci_high": 0.8212
+   },
+   "o_e": {
+    "estimate": 1.1228,
+    "ci_low": 1.0144,
+    "ci_high": 1.2647
+   },
+   "calibration_slope": {
+    "estimate": 1.1086,
+    "ci_low": 0.9134,
+    "ci_high": 1.2786
+   }
+  },
+  {
+   "years": 7.0,
+   "c_index": {
+    "estimate": 0.7803,
+    "ci_low": 0.7482,
+    "ci_high": 0.8139
+   },
+   "auc": {
+    "estimate": 0.7993,
+    "ci_low": 0.7736,
+    "ci_high": 0.8323
+   },
+   "o_e": {
+    "estimate": 1.1826,
+    "ci_low": 1.0529,
+    "ci_high": 1.3533
+   },
+   "calibration_slope": {
+    "estimate": 1.2203,
+    "ci_low": 1.0874,
+    "ci_high": 1.4944
+   }
+  },
+  {
+   "years": 10.0,
+   "c_index": {
+    "estimate": 0.775,
+    "ci_low": 0.738,
+    "ci_high": 0.8025
+   },
+   "auc": {
+    "estimate": 0.7904,
+    "ci_low": 0.751,
+    "ci_high": 0.8315
+   },
+   "o_e": {
+    "estimate": 1.1936,
+    "ci_low": 1.0887,
+    "ci_high": 1.3274
+   },
+   "calibration_slope": {
+    "estimate": 1.1696,
+    "ci_low": 0.9869,
+    "ci_high": 1.4681
+   }
+  }
+ ],
+ "calibration": [
+  {
+   "years": 1.0,
+   "observed": 0.01467,
+   "predicted": 0.01946,
+   "o_e": 0.7537,
+   "intercept": -0.9536,
+   "slope": 0.8125,
+   "by_group": [
+    {
+     "group": 1,
+     "people": 150,
+     "predicted": 0.00227,
+     "observed": 0.00667
+    },
+    {
+     "group": 2,
+     "people": 150,
+     "predicted": 0.00364,
+     "observed": 0.00667
+    },
+    {
+     "group": 3,
+     "people": 150,
+     "predicted": 0.00506,
+     "observed": 0.01333
+    },
+    {
+     "group": 4,
+     "people": 150,
+     "predicted": 0.00717,
+     "observed": 0.00667
+    },
+    {
+     "group": 5,
+     "people": 150,
+     "predicted": 0.00977,
+     "observed": 0.0
+    },
+    {
+     "group": 6,
+     "people": 150,
+     "predicted": 0.01366,
+     "observed": 0.00667
+    },
+    {
+     "group": 7,
+     "people": 150,
+     "predicted": 0.01901,
+     "observed": 0.0
+    },
+    {
+     "group": 8,
+     "people": 150,
+     "predicted": 0.02587,
+     "observed": 0.02667
+    },
+    {
+     "group": 9,
+     "people": 150,
+     "predicted": 0.03697,
+     "observed": 0.03333
+    },
+    {
+     "group": 10,
+     "people": 150,
+     "predicted": 0.07117,
+     "observed": 0.04667
+    }
+   ]
+  },
+  {
+   "years": 1.5,
+   "observed": 0.0201,
+   "predicted": 0.02686,
+   "o_e": 0.7481,
+   "intercept": -0.3719,
+   "slope": 0.9816,
+   "by_group": [
+    {
+     "group": 1,
+     "people": 150,
+     "predicted": 0.00319,
+     "observed": 0.00667
+    },
+    {
+     "group": 2,
+     "people": 150,
+     "predicted": 0.00511,
+     "observed": 0.00667
+    },
+    {
+     "group": 3,
+     "people": 150,
+     "predicted": 0.0071,
+     "observed": 0.01333
+    },
+    {
+     "group": 4,
+     "people": 150,
+     "predicted": 0.01005,
+     "observed": 0.00667
+    },
+    {
+     "group": 5,
+     "people": 150,
+     "predicted": 0.01367,
+     "observed": 0.00685
+    },
+    {
+     "group": 6,
+     "people": 150,
+     "predicted": 0.01907,
+     "observed": 0.00667
+    },
+    {
+     "group": 7,
+     "people": 150,
+     "predicted": 0.02646,
+     "observed": 0.0
+    },
+    {
+     "group": 8,
+     "people": 150,
+     "predicted": 0.0359,
+     "observed": 0.02667
+    },
+    {
+     "group": 9,
+     "people": 150,
+     "predicted": 0.05107,
+     "observed": 0.05396
+    },
+    {
+     "group": 10,
+     "people": 150,
+     "predicted": 0.097,
+     "observed": 0.07348
+    }
+   ]
+  },
+  {
+   "years": 2.0,
+   "observed": 0.02843,
+   "predicted": 0.03308,
+   "o_e": 0.8594,
+   "intercept": -0.0267,
+   "slope": 1.0513,
+   "by_group": [
+    {
+     "group": 1,
+     "people": 150,
+     "predicted": 0.00398,
+     "observed": 0.00667
+    },
+    {
+     "group": 2,
+     "people": 150,
+     "predicted": 0.00638,
+     "observed": 0.00667
+    },
+    {
+     "group": 3,
+     "people": 150,
+     "predicted": 0.00886,
+     "observed": 0.02033
+    },
+    {
+     "group": 4,
+     "people": 150,
+     "predicted": 0.01252,
+     "observed": 0.00667
+    },
+    {
+     "group": 5,
+     "people": 150,
+     "predicted": 0.01702,
+     "observed": 0.00685
+    },
+    {
+     "group": 6,
+     "people": 150,
+     "predicted": 0.0237,
+     "observed": 0.00667
+    },
+    {
+     "group": 7,
+     "people": 150,
+     "predicted": 0.03281,
+     "observed": 0.01375
+    },
+    {
+     "group": 8,
+     "people": 150,
+     "predicted": 0.0444,
+     "observed": 0.03343
+    },
+    {
+     "group": 9,
+     "people": 150,
+     "predicted": 0.06293,
+     "observed": 0.07527
+    },
+    {
+     "group": 10,
+     "people": 150,
+     "predicted": 0.11825,
+     "observed": 0.10705
+    }
+   ]
+  },
+  {
+   "years": 3.0,
+   "observed": 0.0392,
+   "predicted": 0.04455,
+   "o_e": 0.88,
+   "intercept": 0.0316,
+   "slope": 1.0748,
+   "by_group": [
+    {
+     "group": 1,
+     "people": 150,
+     "predicted": 0.00549,
+     "observed": 0.00667
+    },
+    {
+     "group": 2,
+     "people": 150,
+     "predicted": 0.00879,
+     "observed": 0.00667
+    },
+    {
+     "group": 3,
+     "people": 150,
+     "predicted": 0.0122,
+     "observed": 0.02033
+    },
+    {
+     "group": 4,
+     "people": 150,
+     "predicted": 0.01721,
+     "observed": 0.00667
+    },
+    {
+     "group": 5,
+     "people": 150,
+     "predicted": 0.02334,
+     "observed": 0.01417
+    },
+    {
+     "group": 6,
+     "people": 150,
+     "predicted": 0.0324,
+     "observed": 0.02807
+    },
+    {
+     "group": 7,
+     "people": 150,
+     "predicted": 0.04467,
+     "observed": 0.02808
+    },
+    {
+     "group": 8,
+     "people": 150,
+     "predicted": 0.0602,
+     "observed": 0.04039
+    },
+    {
+     "group": 9,
+     "people": 150,
+     "predicted": 0.08478,
+     "observed": 0.07527
+    },
+    {
+     "group": 10,
+     "people": 150,
+     "predicted": 0.15641,
+     "observed": 0.16154
+    }
+   ]
+  },
+  {
+   "years": 5.0,
+   "observed": 0.06832,
+   "predicted": 0.06084,
+   "o_e": 1.1228,
+   "intercept": 0.3415,
+   "slope": 1.1086,
+   "by_group": [
+    {
+     "group": 1,
+     "people": 150,
+     "predicted": 0.00776,
+     "observed": 0.00667
+    },
+    {
+     "group": 2,
+     "people": 150,
+     "predicted": 0.0124,
+     "observed": 0.00667
+    },
+    {
+     "group": 3,
+     "people": 150,
+     "predicted": 0.01718,
+     "observed": 0.02787
+    },
+    {
+     "group": 4,
+     "people": 150,
+     "predicted": 0.02419,
+     "observed": 0.00667
+    },
+    {
+     "group": 5,
+     "people": 150,
+     "predicted": 0.0327,
+     "observed": 0.03767
+    },
+    {
+     "group": 6,
+     "people": 150,
+     "predicted": 0.0452,
+     "observed": 0.05144
+    },
+    {
+     "group": 7,
+     "people": 150,
+     "predicted": 0.06194,
+     "observed": 0.05059
+    },
+    {
+     "group": 8,
+     "people": 150,
+     "predicted": 0.08297,
+     "observed": 0.0938
+    },
+    {
+     "group": 9,
+     "people": 150,
+     "predicted": 0.11584,
+     "observed": 0.13004
+    },
+    {
+     "group": 10,
+     "people": 150,
+     "predicted": 0.20825,
+     "observed": 0.25689
+    }
+   ]
+  },
+  {
+   "years": 7.0,
+   "observed": 0.09004,
+   "predicted": 0.07614,
+   "o_e": 1.1826,
+   "intercept": 0.6461,
+   "slope": 1.2203,
+   "by_group": [
+    {
+     "group": 1,
+     "people": 150,
+     "predicted": 0.01009,
+     "observed": 0.00667
+    },
+    {
+     "group": 2,
+     "people": 150,
+     "predicted": 0.01611,
+     "observed": 0.00667
+    },
+    {
+     "group": 3,
+     "people": 150,
+     "predicted": 0.02229,
+     "observed": 0.03736
+    },
+    {
+     "group": 4,
+     "people": 150,
+     "predicted": 0.03129,
+     "observed": 0.02491
+    },
+    {
+     "group": 5,
+     "people": 150,
+     "predicted": 0.04214,
+     "observed": 0.04643
+    },
+    {
+     "group": 6,
+     "people": 150,
+     "predicted": 0.05792,
+     "observed": 0.05264
+    },
+    {
+     "group": 7,
+     "people": 150,
+     "predicted": 0.07882,
+     "observed": 0.0823
+    },
+    {
+     "group": 8,
+     "people": 150,
+     "predicted": 0.10478,
+     "observed": 0.11286
+    },
+    {
+     "group": 9,
+     "people": 150,
+     "predicted": 0.14487,
+     "observed": 0.17533
+    },
+    {
+     "group": 10,
+     "people": 150,
+     "predicted": 0.25313,
+     "observed": 0.3366
+    }
+   ]
+  },
+  {
+   "years": 10.0,
+   "observed": 0.11856,
+   "predicted": 0.09933,
+   "o_e": 1.1936,
+   "intercept": 0.5313,
+   "slope": 1.1696,
+   "by_group": [
+    {
+     "group": 1,
+     "people": 150,
+     "predicted": 0.01401,
+     "observed": 0.01726
+    },
+    {
+     "group": 2,
+     "people": 150,
+     "predicted": 0.0223,
+     "observed": 0.00667
+    },
+    {
+     "group": 3,
+     "people": 150,
+     "predicted": 0.03077,
+     "observed": 0.05043
+    },
+    {
+     "group": 4,
+     "people": 150,
+     "predicted": 0.04299,
+     "observed": 0.03975
+    },
+    {
+     "group": 5,
+     "people": 150,
+     "predicted": 0.05756,
+     "observed": 0.05701
+    },
+    {
+     "group": 6,
+     "people": 150,
+     "predicted": 0.07836,
+     "observed": 0.09068
+    },
+    {
+     "group": 7,
+     "people": 150,
+     "predicted": 0.10549,
+     "observed": 0.12249
+    },
+    {
+     "group": 8,
+     "people": 150,
+     "predicted": 0.13847,
+     "observed": 0.15112
+    },
+    {
+     "group": 9,
+     "people": 150,
+     "predicted": 0.18868,
+     "observed": 0.23098
+    },
+    {
+     "group": 10,
+     "people": 150,
+     "predicted": 0.31471,
+     "observed": 0.39959
+    }
+   ]
+  }
+ ],
+ "subgroups": [
+  {
+   "by": "sex",
+   "group": "men",
+   "people": 731,
+   "events": 89,
+   "c_index": 0.7542,
+   "auc": 0.7616,
+   "o_e": 1.3402,
+   "calibration_slope": 1.0287
+  },
+  {
+   "by": "sex",
+   "group": "women",
+   "people": 769,
+   "events": 54,
+   "c_index": 0.7903,
+   "auc": 0.8159,
+   "o_e": 1.0232,
+   "calibration_slope": 1.3213
+  },
+  {
+   "by": "age_band",
+   "group": "30-49",
+   "people": 593,
+   "events": 16,
+   "c_index": 0.6443,
+   "auc": 0.6508,
+   "o_e": 0.9623,
+   "calibration_slope": 0.6817
+  },
+  {
+   "by": "age_band",
+   "group": "50-64",
+   "people": 454,
+   "events": 33,
+   "c_index": 0.6925,
+   "auc": 0.6951,
+   "o_e": 1.0623,
+   "calibration_slope": 1.0532
+  },
+  {
+   "by": "age_band",
+   "group": "65-79",
+   "people": 453,
+   "events": 94,
+   "c_index": 0.6922,
+   "auc": 0.7158,
+   "o_e": 1.2788,
+   "calibration_slope": 1.3123
+  }
+ ],
+ "mean_predicted": {
+  "1.0": 0.01946,
+  "1.5": 0.02686,
+  "2.0": 0.03308,
+  "3.0": 0.04455,
+  "5.0": 0.06084,
+  "7.0": 0.07614,
+  "10.0": 0.09933
+ },
+ "evaluated_at": "2026-12-18T04:34:00.784783+00:00",
+ "split": "external (NHANES III, read once)",
+ "dropped_incomplete": 0,
+ "SYNTHETIC": "made-up people from tests/survival/synthetic.py, not NHANES"
+}

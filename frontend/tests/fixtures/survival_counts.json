@@ -1,0 +1,144 @@
+{
+ "follow_up_end": "2019-12-31",
+ "surveys": {
+  "nhanes": {
+   "steps": [
+    [
+     "In the survey files",
+     3040
+    ],
+    [
+     "No prior heart disease or stroke",
+     3000
+    ]
+   ],
+   "out_of_range_set_missing": {},
+   "people": 3000,
+   "complete_by_feature_set": {
+    "laboratory": 3000,
+    "office": 3000
+   },
+   "deaths": 550,
+   "heart_disease_deaths": 255,
+   "stroke_deaths": 0,
+   "deaths_without_cause": 0,
+   "median_follow_up_years": 8.4,
+   "missing_share": {
+    "age": 0.0,
+    "male": 0.0,
+    "sbp": 0.0,
+    "total_chol_mmol": 0.0,
+    "hdl_mmol": 0.0,
+    "diabetes": 0.0,
+    "smoker": 0.0,
+    "bmi": 0.0,
+    "pulse": 0.0
+   },
+   "weighted_means": {
+    "age": 54.058,
+    "male": 0.513,
+    "sbp": 125.05,
+    "total_chol_mmol": 5.19,
+    "hdl_mmol": 1.348,
+    "diabetes": 0.104,
+    "smoker": 0.214,
+    "bmi": 28.008,
+    "pulse": 71.946
+   },
+   "by_cycle": {
+    "1999": {
+     "people": 313,
+     "deaths": 51
+    },
+    "2001": {
+     "people": 278,
+     "deaths": 44
+    },
+    "2003": {
+     "people": 305,
+     "deaths": 59
+    },
+    "2005": {
+     "people": 278,
+     "deaths": 57
+    },
+    "2007": {
+     "people": 321,
+     "deaths": 61
+    },
+    "2009": {
+     "people": 300,
+     "deaths": 60
+    },
+    "2011": {
+     "people": 297,
+     "deaths": 47
+    },
+    "2013": {
+     "people": 297,
+     "deaths": 54
+    },
+    "2015": {
+     "people": 318,
+     "deaths": 61
+    },
+    "2017": {
+     "people": 293,
+     "deaths": 56
+    }
+   }
+  },
+  "nhanes3": {
+   "steps": [
+    [
+     "In the survey files",
+     3040
+    ],
+    [
+     "No prior heart disease or stroke",
+     3000
+    ]
+   ],
+   "out_of_range_set_missing": {},
+   "people": 3000,
+   "complete_by_feature_set": {
+    "laboratory": 3000,
+    "office": 3000
+   },
+   "deaths": 557,
+   "heart_disease_deaths": 268,
+   "stroke_deaths": 0,
+   "deaths_without_cause": 0,
+   "median_follow_up_years": 8.8,
+   "missing_share": {
+    "age": 0.0,
+    "male": 0.0,
+    "sbp": 0.0,
+    "total_chol_mmol": 0.0,
+    "hdl_mmol": 0.0,
+    "diabetes": 0.0,
+    "smoker": 0.0,
+    "bmi": 0.0,
+    "pulse": 0.0
+   },
+   "weighted_means": {
+    "age": 53.86,
+    "male": 0.497,
+    "sbp": 125.839,
+    "total_chol_mmol": 5.211,
+    "hdl_mmol": 1.358,
+    "diabetes": 0.102,
+    "smoker": 0.197,
+    "bmi": 28.062,
+    "pulse": 71.993
+   },
+   "by_cycle": {
+    "1988": {
+     "people": 3000,
+     "deaths": 557
+    }
+   }
+  }
+ },
+ "SYNTHETIC": "made-up people from tests/survival/synthetic.py, not NHANES"
+}

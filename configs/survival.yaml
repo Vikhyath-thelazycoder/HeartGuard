@@ -1,0 +1,76 @@
+# P19 real multi-year risk model (docs/16 P19, docs/02 §12, D-57, D-63).
+# Data: NHANES 1999-2018 exam files + NCHS public linked mortality files (follow-up to
+# 2019-12-31). External check: NHANES III (1988-1994) + its linked mortality file.
+# Every file name and column below was checked against the CDC files on 2026-12-18.
+
+follow_up_end: "2019-12-31"
+download:
+  nhanes_url: "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/{year}/DataFiles/{file}.xpt"
+  lmf_url: "https://ftp.cdc.gov/pub/Health_Statistics/NCHS/datalinkage/linked_mortality/{file}"
+  nhanes3_url: "https://wwwn.cdc.gov/nchs/data/nhanes3/1a/{file}"
+
+# Who is in the model (each step is logged in reports/survival/counts.md).
+population:
+  age_min: 30
+  age_max: 79
+  exclude_pregnant: true
+  exclude_prior_cvd: true # heart attack, coronary disease, angina, heart failure or stroke
+
+# Outcome = cause of death from the linked mortality file (UCOD_LEADING).
+# heart: 001 diseases of heart (primary). heart_stroke: 001 + 005 (only 1999-2014; the public
+# 2015-2018 file releases 001, 002 and 010 only). all_cause: any death, no competing risk.
+outcomes:
+  heart:
+    codes: ["001"]
+    cycles: all
+  heart_stroke:
+    codes: ["001", "005"]
+    cycles: [1999, 2001, 2003, 2005, 2007, 2009, 2011, 2013]
+  all_cause:
+    codes: any
+    cycles: all
+
+# Time is counted in half-years so 1.5 years is a whole step (steps_per_year: 2).
+steps_per_year: 2
+horizons_years: [1, 1.5, 2, 3, 5, 7, 10]
+
+# laboratory = needs a blood test (reports); office = no blood test, what the phone has.
+feature_sets:
+  laboratory: [age, male, sbp, total_chol_mmol, hdl_mmol, diabetes, smoker, bmi, pulse]
+  office: [age, male, sbp, bmi, diabetes, smoker, pulse]
+
+split:
+  seed: 20261218
+  # test is 20 % so the test split holds enough heart-disease deaths (~150) for stable scores
+  fractions: {train: 0.6, validation: 0.1, calibration: 0.1, test: 0.2}
+
+candidates:
+  cox: {l2: 0.0001}
+  discrete_xgboost:
+    n_estimators: 300
+    max_depth: 3
+    learning_rate: 0.05
+    subsample: 0.8
+    min_child_weight: 20
+
+selection:
+  metric: integrated_brier
+  tie_break_relative: 0.01
+  simplicity_order: [cox, discrete_xgboost]
+
+calibration:
+  apply_if_slope_outside: [0.9, 1.1]
+  apply_if_oe_outside: [0.9, 1.1]
+
+evaluation:
+  bootstrap: 200
+  seed: 19
+  deciles: 10
+
+# Indian recalibration (T-19.4). Rates are heart-disease deaths per 100,000 person-years by
+# sex and age band, from a published Indian source the owner chooses. Empty until then; the
+# recalibrate command refuses to run without them (never invented).
+india:
+  source: null
+  year: null
+  rates_per_100k: {}

@@ -347,9 +347,15 @@ Other NHANES variables P19 needs (age, sex, systolic BP, total and HDL cholester
 | Kaggle "Framingham heart study dataset" | 4,240 rows, 16 columns, target `TenYearCHD` (yes/no, no event times). Licence: **"Unknown"**. The page does not say where the data came from | Not usable as evidence: unknown licence and source, binary 10-year coronary outcome only (S22) |
 | Full Framingham cohort (BioLINCC) | Real data with IRB approval and a data agreement | Out of reach for this project |
 
-**Consequence:** D-57's "checked on Framingham (Kaggle)" cannot produce a publishable external check (D-60). The proposed replacement is **NHANES III (1988–1994)** from the same public mortality files: a different, earlier survey with up to about 30 years of follow-up and full cause codes. It is a temporal external check, not a different country. Owner decision: **OQ-21**.
+**Consequence:** D-57's "checked on Framingham (Kaggle)" cannot produce a publishable external check (D-60). The proposed replacement is **NHANES III (1988–1994)** from the same public mortality files: a different, earlier survey with up to about 30 years of follow-up and full cause codes. It is a temporal external check, not a different country. **Decided: D-63** (2026-12-18); OQ-21 closed.
 
 ### 12.4 Indian recalibration (T-19.4)
 
-Unchanged from D-57: risk-factor levels from NFHS-5 and published Indian cardiovascular death rates. NFHS-5 has no cholesterol, so the recalibration uses the non-lab inputs or published Indian means; T-19.4 documents which.
+Method (D-64, built 2026-12-18): each person's cumulative hazard of heart-disease death is multiplied by the ratio of the published Indian rate to the US rate seen in the NHANES training split, for the same sex and 10-year age band (30–39 … 70–79). Risk-factor effects stay as learned from NHANES. NFHS-5 has no cholesterol, so risk-factor means are **not** re-centred to Indian levels; this is a stated limitation. The rates go in `configs/survival.yaml` (`india:` with source and year); until a published source is entered, no Indian number is produced.
+
+### 12.5 What was built (T-19.2–T-19.5)
+
+- `heartguard survival download` fetches 91 public files (NHANES 1999–2018 DEMO/BPX/BMX/DIQ/SMQ/MCQ/cholesterol XPT, NHANES III adult/exam/lab, 11 linked mortality files) into `data/raw/survival/` with SHA-256 in a manifest. Nothing from `data/` is committed (NCHS data use agreement).
+- `heartguard survival prepare` harmonises, applies the population rules and writes `reports/survival/counts.md`. Run on 2026-12-18: 34,269 people in NHANES 1999–2018 (774 heart-disease deaths, median follow-up 9.4 years); 10,544 in NHANES III (1,196 heart-disease deaths).
+- Training, evaluation, the NHANES III check, the Indian recalibration and the export are commands the owner runs (D-033); see `reports/survival/README.md`.
 

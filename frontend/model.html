@@ -27,7 +27,7 @@
         <h1>Model &amp; Data</h1>
         <p class="model-lede">Everything behind the estimate: where the data came from, how much was used, how the models were compared, how accurate and well-calibrated they are, and their limits.</p>
         <nav class="tabs" aria-label="Sections">
-          <a href="#overview">Overview</a><a href="#data">Data</a><a href="#models">Models</a><a href="#calibration">Calibration</a><a href="#final">Final results</a><a href="#explanations">Explanations</a><a href="#versions">Versions</a><a href="#cohort">10-year cohort</a>
+          <a href="#overview">Overview</a><a href="#data">Data</a><a href="#models">Models</a><a href="#calibration">Calibration</a><a href="#final">Final results</a><a href="#explanations">Explanations</a><a href="#versions">Versions</a><a href="#survival">Multi-year risk</a><a href="#cohort">Simulation appendix</a>
         </nav>
       </div>
     </header>
@@ -84,8 +84,21 @@
         <h2 id="explanations-title" class="section-title">What the ML model relies on</h2>
         <div data-report="explanations"></div>
       </section>
+      <section id="survival" class="report-section" aria-labelledby="survival-title">
+        <h2 id="survival-title" class="section-title">Multi-year risk from real follow-up (NHANES)</h2>
+        <p class="small">US adults aged 30–79 from the National Health and Nutrition Examination Survey 1999–2018, followed for deaths through 31 December 2019 by the public NCHS linked mortality files. The outcome is death from heart disease (underlying cause, ICD-10 I00–I09, I11, I13, I20–I51). It is not the risk of a heart attack or stroke that a person survives. NHANES III (1988–1994) is a separate external check. Numbers come from US adults; the Indian recalibration below moves the baseline level only.</p>
+        <div data-report="survival-counts"></div>
+        <div data-report="survival-models-laboratory"></div>
+        <div data-report="survival-evaluation-laboratory"></div>
+        <div data-report="survival-external-laboratory"></div>
+        <div data-report="survival-models-office"></div>
+        <div data-report="survival-evaluation-office"></div>
+        <div data-report="survival-external-office"></div>
+        <div data-report="survival-india"></div>
+      </section>
       <section id="cohort" class="report-section" aria-labelledby="cohort-title">
-        <h2 id="cohort-title" class="section-title">10-year cohort model</h2>
+        <h2 id="cohort-title" class="section-title">Simulation appendix: 10-year cohort model</h2>
+        <p class="small note simulated-note">Appendix. This section describes a simulation, not real follow-up. The real multi-year model is in the section above.</p>
         <p class="small">Simulated cohort (10 lakh people, parameters from published Indian studies). No Indian 10-year follow-up data can be downloaded, so a cohort was simulated from published figures (SRS, NCD-RisC, INTERHEART, INTERSTROKE, PURE, Million Death Study) and stated assumptions. A 10-year model was then built on it and checked against each simulated person's known true risk and against the WHO engine. These results describe simulated people. They are never shown as a personal prediction.</p>
         <div data-report="cohort-validation"></div>
         <div data-report="cohort-model-comparison"></div>

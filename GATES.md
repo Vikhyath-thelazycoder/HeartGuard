@@ -210,3 +210,30 @@ Scope: (1) config-driven NFHS-5 registration and extraction with SHA-256 provena
 
 - [x] GM5: owner approves reports/iot/gate_m.md (consent screens, retention, Delete my data on a real phone, safety wording) (T-18.11)
   EVIDENCE: owner approval 2026-12-18 ("approved"); phone check recorded in reports/iot/gate_m.md §7.1 (steps 1 and 5 not run on the phone, covered by GM1/GM2)
+
+## Gate N — P19 real multi-year risk from NHANES follow-up (T-19.2–T-19.5)
+
+- [x] GN1: survival data, model, export and API tests pass (synthetic data only)
+  CHECK: .venv/bin/pytest tests/survival tests/api -q -p no:cacheprovider
+  EXPECT: /^\d+ passed/m
+  EVIDENCE: automatic-evidence=v1; definition-sha256=dde10b18d46a147bc2a55b1d48d3ad8ceb335f57fa4f195e7dfd936a38958761; exit=0; EXPECT=matched; output-sha256=10e650a05311deaaf38765886dd1e37557e8d7547bc6f5ba2aa4e5d5f98a095f; output-bytes=99; shell=/bin/sh; cwd=/Users/vikhyathmgowda007/Developer/mini project; path=2b7b7ecf3b2b/34 entries
+
+- [x] GN2: Android tests pass, including SurvivalModelTest (phone gives the same multi-year numbers as Python), and the debug app builds
+  CHECK: cd android && JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home" ./gradlew -q testDebugUnitTest assembleDebug && echo ANDROID-OK
+  EXPECT: ANDROID-OK
+  EVIDENCE: automatic-evidence=v1; definition-sha256=2d7ac38c0da0d616d3cb130b114295686b3bdeb90b9635877acb91c11353fd48; exit=0; EXPECT=matched; output-sha256=bc56ebf0efe9a8d5273e17984e20f15449b99a37239bb2c13b7cd5952f705ebe; output-bytes=11; shell=/bin/sh; cwd=/Users/vikhyathmgowda007/Developer/mini project; path=2b7b7ecf3b2b/34 entries
+
+- [x] GN3: Model & Data page tests pass with the multi-year section before the simulation appendix
+  CHECK: cd frontend && npx vitest run 2>&1
+  EXPECT: /Tests\s+\d+ passed/
+  EVIDENCE: automatic-evidence=v1; definition-sha256=4d1acb123e68f8d9b5ecf71ab57f78ffd466e8926869c300e4e23557b72b017e; exit=0; EXPECT=matched; output-sha256=ec7bba0d3fcd39cdceda0ca66c1cf07414eda2bc67da6bef258e7283046632bd; output-bytes=247; shell=/bin/sh; cwd=/Users/vikhyathmgowda007/Developer/mini project; path=2b7b7ecf3b2b/34 entries
+
+- [ ] GN4: the owner's real runs are recorded: test evaluation and NHANES III check for both feature sets (T-19.3, T-19.4, D-033)
+  CHECK: for f in evaluation_heart_laboratory external_heart_laboratory evaluation_heart_office external_heart_office; do test -f reports/survival/$f.json || exit 1; done && echo REAL-RUNS-DONE
+  EXPECT: REAL-RUNS-DONE
+
+- [ ] GN5: Indian recalibration from a published rate source, and the phone export built from it (T-19.4, T-19.5)
+  CHECK: test -f reports/survival/india_heart_office.json && grep -q '"india": {' android/app/src/main/assets/survival_model.json && echo INDIA-DONE
+  EXPECT: INDIA-DONE
+
+- [ ] GN6: owner approves the P19 results (numbers, NHANES III check, wording "risk of dying from heart disease") (T-19.5)

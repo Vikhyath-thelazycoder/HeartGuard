@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 from datetime import datetime
 from pathlib import Path
+from types import ModuleType
 
 import pytest
 
@@ -145,7 +146,7 @@ def test_cli_writes_the_report(tmp_path: Path) -> None:
     assert main(["iot", "validate", "--data", str(tmp_path / "nope"), "--out", str(out)]) == 1
 
 
-def _fake_tool():  # type: ignore[no-untyped-def]
+def _fake_tool() -> ModuleType:
     import importlib.util
 
     path = Path(__file__).resolve().parents[2] / "tools" / "iot" / "make_fake_validation.py"

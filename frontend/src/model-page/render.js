@@ -289,6 +289,79 @@ export function renderCohortLandmarks(container, report) {
   );
 }
 
+// --- P19: multi-year risk from real NHANES follow-up -------------------------------------
+const FEATURE_SET = { laboratory: 'with cholesterol (laboratory)', office: 'without blood test (office: what the phone has)' };
+const SURVEY = { nhanes: 'NHANES 1999–2018 (model data)', nhanes3: 'NHANES III 1988–1994 (external check)' };
+const yrs = (h) => `${h} year${h === 1 ? '' : 's'}`;
+
+function caveat(report) {
+  return el('p', { class: 'note', text: report.caveat ?? 'Risk of dying from heart disease, learned from US adults (NHANES). It is not the risk of a heart attack or stroke that you survive, and it is not a diagnosis.' });
+}
+
+export function renderSurvivalCounts(container, report) {
+  clear(container);
+  container.append(el('h3', { class: 'card-title', text: `Who is in the data (follow-up to ${report.follow_up_end})` }));
+  for (const [name, s] of Object.entries(report.surveys)) {
+    container.append(
+      table(['Step', 'People left'], s.steps.map(([step, n]) => [step, int(n)]), SURVEY[name] ?? name),
+      el('p', { class: 'small', text: `${int(s.people)} people · ${int(s.deaths)} deaths, ${int(s.heart_disease_deaths)} from heart disease and ${int(s.stroke_deaths)} from stroke · median follow-up ${s.median_follow_up_years} years · complete rows: ${Object.entries(s.complete_by_feature_set).map(([k, v]) => `${k} ${int(v)}`).join(', ')}` }),
+    );
+  }
+}
+
+export function renderSurvivalModels(container, report) {
+  clear(container);
+  const rows = [];
+  for (const [name, m] of Object.entries(report.validation)) {
+    for (const h of m.horizons) {
+      rows.push([`${NAMES[name] ?? name}${name === report.selected ? ' (selected)' : ''}`, yrs(h.years), fmt(m.integrated_brier, 5), int(h.events), fmt(h.c_index), fmt(h.auc), fmt(h.calibration.o_e), fmt(h.calibration.slope)]);
+    }
+  }
+  const sc = report.split_counts;
+  const cal = report.calibration_split;
+  container.append(
+    el('h3', { class: 'card-title', text: `Models compared on the validation split: ${FEATURE_SET[report.feature_set] ?? report.feature_set}` }),
+    table(['Model', 'Horizon', 'Integrated Brier ↓', 'Deaths by then', 'C-index', 'AUC', 'Observed / expected', 'Slope'], rows, `Train ${int(sc.train)} · validation ${int(sc.validation)} · calibration ${int(sc.calibration)} · test ${int(sc.test)} people`),
+    el('p', { class: 'small', text: `Rule: ${report.selection_rule}. Recalibrated: ${cal.recalibrated ? `yes (intercept ${fmt(cal.intercept)}, slope ${fmt(cal.slope)})` : 'no (already within the configured band)'}.` }),
+  );
+}
+
+function survivalResult(container, report, heading) {
+  clear(container);
+  container.append(
+    el('h3', { class: 'card-title', text: `${heading}: ${FEATURE_SET[report.feature_set] ?? report.feature_set} · ${NAMES[report.selected] ?? report.selected} · ${int(report.people)} people, ${int(report.events)} heart-disease deaths` }),
+    caveat(report),
+    table(
+      ['Horizon', 'C-index (95% interval)', 'AUC', 'Observed / expected', 'Calibration slope', 'Mean predicted'],
+      report.horizons.map((h) => [yrs(h.years), ci(h.c_index), ci(h.auc), ci(h.o_e), ci(h.calibration_slope), pct(report.mean_predicted?.[String(Number(h.years).toFixed(1))], 2)]),
+      `${report.split}. Integrated Brier ${fmt(report.integrated_brier, 5)}. ${int(report.other_deaths)} deaths from other causes are a competing risk.`,
+    ),
+    el('details', {}, [
+      el('summary', { text: 'Subgroups (sex, age)' }),
+      table(['By', 'Group', 'People', 'Deaths', 'C-index', 'AUC', 'Observed / expected', 'Slope'], report.subgroups.map((g) => [g.by.replace('_', ' '), g.group, int(g.people), int(g.events), fmt(g.c_index), fmt(g.auc), fmt(g.o_e), fmt(g.calibration_slope)])),
+    ]),
+  );
+}
+
+export function renderSurvivalEvaluation(container, report) {
+  survivalResult(container, report, 'Test split, read once');
+}
+
+export function renderSurvivalExternal(container, report) {
+  survivalResult(container, report, 'External check on NHANES III (1988–1994)');
+}
+
+export function renderSurvivalIndia(container, report) {
+  clear(container);
+  const bands = Object.keys(report.ratios.male);
+  const rows = ['male', 'female'].flatMap((sex) => bands.map((b) => [sex === 'male' ? 'Men' : 'Women', b, fmt(report.india_rates_per_100k[sex][b], 1), fmt(report.ratios[sex][b]), report.borrowed?.[sex]?.[b] ? `borrowed from ${report.borrowed[sex][b]}` : '']));
+  container.append(
+    el('h3', { class: 'card-title', text: `Indian recalibration (${report.india_source}, ${report.india_year})` }),
+    el('p', { class: 'small', text: report.method }),
+    table(['Sex', 'Age', 'India deaths per 1,00,000 a year', 'India / US ratio', 'Note'], rows, `A band with fewer than ${report.min_us_deaths_per_band} US deaths uses the nearest band's ratio`),
+  );
+}
+
 export const RENDERERS = {
   'data-sources': renderDataSources,
   'data-quality': renderDataQuality,
@@ -301,6 +374,14 @@ export const RENDERERS = {
   'cohort-model-comparison': renderCohortModels,
   'cohort-evaluation': renderCohortEvaluation,
   'cohort-landmarks': renderCohortLandmarks,
+  'survival-counts': renderSurvivalCounts,
+  'survival-models-laboratory': renderSurvivalModels,
+  'survival-models-office': renderSurvivalModels,
+  'survival-evaluation-laboratory': renderSurvivalEvaluation,
+  'survival-evaluation-office': renderSurvivalEvaluation,
+  'survival-external-laboratory': renderSurvivalExternal,
+  'survival-external-office': renderSurvivalExternal,
+  'survival-india': renderSurvivalIndia,
 };
 
 export const WAITING_REASON = {
@@ -315,4 +396,12 @@ export const WAITING_REASON = {
   'cohort-model-comparison': 'Produced by: heartguard cohort train (P15).',
   'cohort-evaluation': 'Produced by the one-time test evaluation: heartguard cohort evaluate (P15).',
   'cohort-landmarks': 'Produced by: heartguard cohort train / evaluate --landmark 1 (and 5).',
+  'survival-counts': 'Produced by: heartguard survival download, then heartguard survival prepare (P19).',
+  'survival-models-laboratory': 'Produced by: heartguard survival train --features laboratory (P19).',
+  'survival-models-office': 'Produced by: heartguard survival train --features office (P19).',
+  'survival-evaluation-laboratory': 'Produced by the one-time test evaluation: heartguard survival evaluate --features laboratory (P19).',
+  'survival-evaluation-office': 'Produced by the one-time test evaluation: heartguard survival evaluate --features office (P19).',
+  'survival-external-laboratory': 'Produced by the one-time NHANES III check: heartguard survival external --features laboratory (P19).',
+  'survival-external-office': 'Produced by the one-time NHANES III check: heartguard survival external --features office (P19).',
+  'survival-india': 'Needs published Indian heart-disease death rates in configs/survival.yaml, then: heartguard survival recalibrate (P19).',
 };

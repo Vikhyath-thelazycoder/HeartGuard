@@ -219,3 +219,45 @@ def test_frontend_form_fields_equal_request_contract() -> None:
     # D-052: the Home form asks only what the WHO estimate uses; NFHS-5-only answers stay API-only.
     nfhs5_only = {"dbp", "glucose_mg_dl", "alcohol", "hypertension"}
     assert names == set(RiskRequest.model_fields) - nfhs5_only
+
+
+# --- P19 multi-year risk (T-19.5) -----------------------------------------------------------
+
+SURVIVAL = {
+    "age": 52,
+    "sex": "male",
+    "sbp": 138,
+    "bmi": 27.3,
+    "diabetes": False,
+    "smoker": True,
+    "pulse": 79,
+}
+
+
+def test_survival_risk_fails_closed_without_a_model(client: TestClient) -> None:
+    response = client.post("/api/survival/risk", json=SURVIVAL)
+    assert response.status_code == 503 and response.json()["state"] == "model_unavailable"
+    assert client.get("/api/health").json()["survival_model"] == "unavailable"
+
+
+def test_survival_risk_from_an_export(tmp_path: Path) -> None:
+    """SYNTHETIC export (tests/fixtures/survival): numbers match the shared vectors."""
+    shutil.copytree(REPO / "configs", tmp_path / "configs")
+    settings = load_settings(tmp_path, environ={})
+    data = json.loads((REPO / "tests/fixtures/survival/export_vectors.json").read_text())
+    target = settings.artifact_dir / "survival_models" / "export_heart_office.json"
+    target.parent.mkdir(parents=True)
+    target.write_text(json.dumps(data["model"]))
+    client = TestClient(create_app(settings))
+    case = data["cases"][1]
+    body = client.post(
+        "/api/survival/risk",
+        json={**SURVIVAL, **{k: case["input"][k] for k in ("age", "sbp", "bmi", "pulse")}},
+    ).json()
+    assert [h["years"] for h in body["horizons"]] == [1, 1.5, 2, 3, 5, 7, 10]
+    assert [h["risk"] for h in body["horizons"]] == pytest.approx(case["us"], abs=6e-5)
+    assert [h["risk_india"] for h in body["horizons"]] == pytest.approx(case["india"], abs=6e-5)
+    assert "dying from heart disease" in body["caveat"]
+    assert client.post("/api/survival/risk", json={**SURVIVAL, "age": 25}).status_code == 422
+    target.write_text(json.dumps({**data["model"], "sd": [0] * 7}))  # damaged: no number
+    assert client.post("/api/survival/risk", json=SURVIVAL).status_code == 503

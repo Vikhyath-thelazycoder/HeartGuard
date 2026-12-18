@@ -28,6 +28,13 @@ FILE_REPORTS: dict[str, Path] = {
     "cohort-model-comparison": Path("cohort") / "model_comparison.json",
     "cohort-evaluation": Path("cohort") / "evaluation.json",
 }
+# P19 real multi-year risk (NHANES + linked mortality, T-19.5); primary outcome, both feature sets.
+for _fs in ("laboratory", "office"):
+    FILE_REPORTS[f"survival-models-{_fs}"] = Path("survival") / f"model_comparison_heart_{_fs}.json"
+    FILE_REPORTS[f"survival-evaluation-{_fs}"] = Path("survival") / f"evaluation_heart_{_fs}.json"
+    FILE_REPORTS[f"survival-external-{_fs}"] = Path("survival") / f"external_heart_{_fs}.json"
+FILE_REPORTS["survival-counts"] = Path("survival") / "counts.json"
+FILE_REPORTS["survival-india"] = Path("survival") / "india_heart_office.json"
 COHORT_LANDMARKS = Path("cohort")  # evaluation_L<n>.json, one per evaluated landmark (T-15.7)
 
 

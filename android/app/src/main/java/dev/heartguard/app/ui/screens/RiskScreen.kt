@@ -22,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -31,6 +32,7 @@ import dev.heartguard.app.data.IotConfig
 import dev.heartguard.app.data.Profile
 import dev.heartguard.app.risk.IotRisk
 import dev.heartguard.app.risk.RiskDemo
+import dev.heartguard.app.risk.SurvivalModel
 import dev.heartguard.app.risk.WhoCvd
 import dev.heartguard.app.ui.theme.Tokens
 import dev.heartguard.app.ui.theme.successColor
@@ -41,8 +43,9 @@ import kotlin.math.roundToInt
 
 /**
  * IoT risk mode (T-18.9, docs/28 §8). The 10-year number is the WHO 2019 engine (South Asia) with the
- * cuff average the user confirms; multi-year risk from the P19 model replaces it later. A demo
- * shows the whole screen with a made-up person and sample data.
+ * cuff average the user confirms. When the P19 NHANES export ships in the app (assets/survival_model.json),
+ * risk of dying from heart disease at 1-10 years is shown too (T-19.5); without it the WHO number stays
+ * alone (D-62). A demo shows the whole screen with a made-up person and sample data.
  */
 @Composable
 fun RiskScreen(profile: Profile?, onBack: () -> Unit) {
@@ -59,6 +62,8 @@ fun RiskScreen(profile: Profile?, onBack: () -> Unit) {
     val device = IotRisk.device(days, today)
     val bp = IotRisk.bp(bpReadings, now)
     val trend = IotRisk.trend(days, bpReadings, now, zone)
+    val context = LocalContext.current
+    val survival = remember { SurvivalModel.load(context) }
 
     Column(
         Modifier.widthIn(max = 720.dp).padding(Tokens.s4).verticalScroll(rememberScrollState()),
@@ -71,7 +76,7 @@ fun RiskScreen(profile: Profile?, onBack: () -> Unit) {
         } else {
             DevicePanel(device)
             BpPanel(bp)
-            ResultPanel(person, bp, key = demo)
+            ResultPanel(person, bp, device, survival, key = demo)
             TrendPanel(trend)
         }
         OutlinedButton(onClick = { demo = !demo }, modifier = Modifier.fillMaxWidth()) {
@@ -102,7 +107,7 @@ private fun DevicePanel(device: IotRisk.DeviceAverages) {
             } else {
                 Text("Wear the kit more to see your averages.", style = MaterialTheme.typography.bodySmall)
             }
-            Text("Shown for you only. Heart rate and oxygen are not used in the 10-year risk.", style = MaterialTheme.typography.bodySmall)
+            Text("Shown for you only. Heart rate and oxygen are not used in the WHO 10-year risk; the resting heart rate is one input of the multi-year risk below.", style = MaterialTheme.typography.bodySmall)
         }
     }
 }
@@ -127,7 +132,7 @@ private fun BpPanel(bp: IotRisk.BpAverage) {
 }
 
 @Composable
-private fun ResultPanel(person: Profile, bp: IotRisk.BpAverage, key: Boolean) {
+private fun ResultPanel(person: Profile, bp: IotRisk.BpAverage, device: IotRisk.DeviceAverages, survival: SurvivalModel?, key: Boolean) {
     // Confirmation is per average: a new reading or switching demo asks again.
     var confirmed by remember(key, bp.systolic) { mutableStateOf(false) }
     var chol by remember(key) { mutableStateOf("") }
@@ -174,9 +179,10 @@ private fun ResultPanel(person: Profile, bp: IotRisk.BpAverage, key: Boolean) {
             val model = if (result.model == WhoCvd.Model.LABORATORY) "with cholesterol and diabetes" else "BMI-based (no cholesterol)"
             Text(
                 "WHO 2019 risk chart model, South Asia, $model. Uses age, sex, smoking and your cuff average $sbp mmHg. " +
-                    "Not a diagnosis. Risk for 1 to 7 years comes in a later version.",
+                    "Not a diagnosis.",
                 style = MaterialTheme.typography.bodySmall,
             )
+            MultiYear(person, sbp.toDouble(), device, survival)
             if ("sbp_unusual_please_recheck" in result.notes) {
                 Notice(Tone.WARNING, "Unusual blood pressure", "Check the cuff readings; very high or low values make the estimate less reliable.")
             }
@@ -218,3 +224,38 @@ private fun TrendPanel(trend: IotRisk.Trend) {
 }
 
 private fun fmt(v: Double, unit: String) = if (unit == "%") "%.1f".format(v) else v.roundToInt().toString()
+
+/** P19 numbers at every horizon, or why they are not shown. */
+@Composable
+private fun MultiYear(person: Profile, sbp: Double, device: IotRisk.DeviceAverages, survival: SurvivalModel?) {
+    Label("RISK OF DYING FROM HEART DISEASE, 1 TO 10 YEARS")
+    if (survival == null) {
+        Text("Not in this version of the app yet. It needs the NHANES model to be trained and checked first.", style = MaterialTheme.typography.bodySmall)
+        return
+    }
+    val m = person.heightCm / 100.0
+    val hr = device.restingHr
+    if (m <= 0 || person.weightKg <= 0 || hr == null) {
+        Text("Needs your height and weight in the profile and a resting heart rate from the kit (wear it more).", style = MaterialTheme.typography.bodySmall)
+        return
+    }
+    val input = SurvivalModel.Input(
+        age = person.age.toDouble(), male = person.sex.equals("male", ignoreCase = true), sbp = sbp,
+        bmi = person.weightKg / (m * m), diabetes = person.diabetes, smoker = person.smoker, pulse = hr,
+    )
+    if (!survival.applicable(input)) {
+        Text("The model covers ages ${SurvivalModel.AGE_MIN.toInt()}–${SurvivalModel.AGE_MAX.toInt()}, so no number is shown for your age.", style = MaterialTheme.typography.bodySmall)
+        return
+    }
+    val r = survival.risk(input)
+    val shown = r.india ?: r.us
+    for ((i, h) in survival.horizons.withIndex()) {
+        val years = if (h % 1.0 == 0.0) "${h.toInt()}" else "$h"
+        Text("$years year${if (h == 1.0) "" else "s"}: ${"%.1f".format(shown[i] * 100)} %", style = MaterialTheme.typography.bodyLarge)
+    }
+    Text(
+        (if (r.india != null) "Adjusted to Indian heart-disease death rates for your age and sex. " else "US level: Indian rates are not added yet. ") +
+            survival.caveat,
+        style = MaterialTheme.typography.bodySmall,
+    )
+}

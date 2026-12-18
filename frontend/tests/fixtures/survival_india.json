@@ -1,0 +1,109 @@
+{
+ "method": "Cumulative hazard scaled by the ratio of the published Indian to the observed US (NHANES training split) heart-disease death rate for the same sex and age band. Risk-factor effects are kept from the US model. NFHS-5 has no cholesterol, so risk-factor means are not re-centred; this is stated as a limitation.",
+ "outcome": "heart",
+ "feature_set": "office",
+ "india_source": "SYNTHETIC test rates",
+ "india_year": 2020,
+ "india_rates_per_100k": {
+  "male": {
+   "30-39": 60.0,
+   "40-49": 200.0,
+   "50-59": 600.0,
+   "60-69": 1500.0,
+   "70-79": 3500.0
+  },
+  "female": {
+   "30-39": 20.0,
+   "40-49": 80.0,
+   "50-59": 300.0,
+   "60-69": 900.0,
+   "70-79": 2500.0
+  }
+ },
+ "us_rates": {
+  "male": {
+   "30-39": {
+    "deaths": 1,
+    "person_years": 1385.9,
+    "rate_per_100k": 72.15
+   },
+   "40-49": {
+    "deaths": 5,
+    "person_years": 1512.8,
+    "rate_per_100k": 330.51
+   },
+   "50-59": {
+    "deaths": 13,
+    "person_years": 1346.2,
+    "rate_per_100k": 965.71
+   },
+   "60-69": {
+    "deaths": 22,
+    "person_years": 1190.1,
+    "rate_per_100k": 1848.61
+   },
+   "70-79": {
+    "deaths": 32,
+    "person_years": 922.4,
+    "rate_per_100k": 3469.15
+   }
+  },
+  "female": {
+   "30-39": {
+    "deaths": 3,
+    "person_years": 1493.6,
+    "rate_per_100k": 200.86
+   },
+   "40-49": {
+    "deaths": 1,
+    "person_years": 1421.9,
+    "rate_per_100k": 70.33
+   },
+   "50-59": {
+    "deaths": 7,
+    "person_years": 1274.1,
+    "rate_per_100k": 549.41
+   },
+   "60-69": {
+    "deaths": 23,
+    "person_years": 1193.9,
+    "rate_per_100k": 1926.43
+   },
+   "70-79": {
+    "deaths": 22,
+    "person_years": 1052.5,
+    "rate_per_100k": 2090.26
+   }
+  }
+ },
+ "ratios": {
+  "male": {
+   "30-39": 0.6213,
+   "40-49": 0.6213,
+   "50-59": 0.6213,
+   "60-69": 0.8114,
+   "70-79": 1.0089
+  },
+  "female": {
+   "30-39": 0.4672,
+   "40-49": 0.4672,
+   "50-59": 0.4672,
+   "60-69": 0.4672,
+   "70-79": 1.196
+  }
+ },
+ "min_us_deaths_per_band": 10,
+ "borrowed": {
+  "male": {
+   "30-39": "50-59",
+   "40-49": "50-59"
+  },
+  "female": {
+   "30-39": "60-69",
+   "40-49": "60-69",
+   "50-59": "60-69"
+  }
+ },
+ "written_at": "2026-12-18T04:34:00.792484+00:00",
+ "SYNTHETIC": "made-up people from tests/survival/synthetic.py, not NHANES"
+}

@@ -44,6 +44,11 @@ from heartguard.services.risk_service import (
     ScenarioRequest,
     ScenarioResponse,
 )
+from heartguard.services.survival_service import (
+    SurvivalRequest,
+    SurvivalResponse,
+    SurvivalService,
+)
 
 FRONTEND_DIST = Path("frontend") / "dist"
 SECURITY_HEADERS = {
@@ -110,6 +115,7 @@ def create_app(settings: Settings, relay_backend: RelayBackend | None = None) ->
     risk_service = RiskService(engine, safety, number)
     reports = ReportService(settings, engine)
     assessment = AssessmentService(settings, load_feature_schema(settings))
+    survival = SurvivalService(settings)
     unavailable = {
         "state": "model_unavailable",
         "message": (
@@ -156,6 +162,7 @@ def create_app(settings: Settings, relay_backend: RelayBackend | None = None) ->
             "version": __version__,
             "risk_engine": "who_2019_south_asia",
             "ml_model": assessment.version() or "unavailable",
+            "survival_model": (survival.model() or {}).get("version", "unavailable"),
         }
 
     @app.get("/api/schema")
@@ -187,6 +194,20 @@ def create_app(settings: Settings, relay_backend: RelayBackend | None = None) ->
         if assessment.version() is None:
             return JSONResponse(unavailable, status_code=503)
         return assessment.scenario(request)
+
+    @app.post("/api/survival/risk", response_model=None)
+    def survival_risk(request: SurvivalRequest) -> SurvivalResponse | JSONResponse:
+        # P19: risk of dying from heart disease at 1-10 years. Fail closed without a model.
+        result = survival.assess(request)
+        if result is None:
+            return JSONResponse(
+                {
+                    "state": "model_unavailable",
+                    "message": "The multi-year model has not been trained and exported yet.",
+                },
+                status_code=503,
+            )
+        return result
 
     @app.get("/api/guidance")
     def guidance_route() -> dict[str, object]:

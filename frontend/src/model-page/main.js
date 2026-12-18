@@ -24,6 +24,14 @@ const TITLES = {
   'cohort-model-comparison': 'Cohort model comparison',
   'cohort-evaluation': 'Cohort model test results',
   'cohort-landmarks': 'Predictions from later visits',
+  'survival-counts': 'NHANES data counts',
+  'survival-models-laboratory': 'Model comparison (with cholesterol)',
+  'survival-models-office': 'Model comparison (without blood test)',
+  'survival-evaluation-laboratory': 'Test results (with cholesterol)',
+  'survival-evaluation-office': 'Test results (without blood test)',
+  'survival-external-laboratory': 'NHANES III check (with cholesterol)',
+  'survival-external-office': 'NHANES III check (without blood test)',
+  'survival-india': 'Indian recalibration',
 };
 
 async function load(name) {

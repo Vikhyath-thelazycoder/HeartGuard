@@ -238,7 +238,21 @@
 ### D-62 · IoT risk mode uses the WHO engine until P19 exists — CONFIRMED (owner, 2026-12-18)
 - T-18.9 was planned on the P19 multi-year model, which is not built yet. The owner chose to ship it now with the WHO 2019 10-year engine (South Asia) as a demo, plus a demo button with sample data.
 - Input: the user's profile and the 7-day mean of cuff SBP (minimum 3 readings), used only after the user confirms it. Heart rate and SpO₂ are shown but never enter the risk. The WHO engine runs on the phone (Kotlin copy, tested against all 2,100 chart cells and the Python engine).
-- The 1–7-year horizons replace or join this number when T-19.5 is done.
+- The 1–7-year horizons replace or join this number when T-19.5 is done. (T-19.5 done 2026-12-18: the Risk screen shows 1–10-year heart-disease death risk under the WHO number once the NHANES export ships in the app.)
+
+### D-63 · NHANES III is the external check, not Framingham — CONFIRMED (owner, 2026-12-18)
+- Closes OQ-21. The Framingham teaching set says it is unsuitable for publication, and the Kaggle copy has no licence and no event times. Claude asked whether to use NHANES III instead; the owner answered "jsut complete the p19", taken as yes.
+- External check: NHANES III (1988–1994) with the same NCHS public-use linked mortality file (follow-up to 2019), never used for training. It is a temporal check on the same country, not a check on another population; the paper says so.
+- Follow-up in NHANES III is capped at 10 years like the model data. Framingham is not used anywhere in results.
+
+### D-64 · P19 modelling choices (Claude, 2026-12-18)
+- **Outcome:** death from heart disease (`UCOD_LEADING` 001) within 10 years; other deaths are a competing risk; sensitivity outcomes heart + stroke (1999–2014) and all-cause. Wording everywhere: "risk of dying from heart disease", never "risk of a heart attack".
+- **Population:** age 30–79 at the exam, examined, eligible for linkage, not pregnant, no prior heart disease or stroke (counts in reports/survival/counts.md).
+- **Two feature sets:** laboratory (with total and HDL cholesterol) for the paper; office (age, sex, SBP, BMI, diabetes, smoking, resting pulse) for the phone and the API, because the phone has no cholesterol.
+- **Splits:** 60/10/10/20 train/validation/calibration/test, seeded, stratified by outcome and cycle. Test split and NHANES III each read once.
+- **Selection:** lowest integrated Brier on validation; within 1 % the simpler model (Cox before discrete-time XGBoost). Logistic recalibration on the calibration split if slope or O/E is outside 0.9–1.1.
+- **Phone and API use the Cox model** (plain numbers in survival_model.json) even if XGBoost is selected for the paper; the export carries the recalibration only when Cox was the selected model.
+- **Indian level:** cumulative hazard scaled by India / US heart-disease death-rate ratio per sex and 10-year age band; a band with fewer than 10 US deaths borrows the nearest band's ratio. No Indian number is shown until the owner adds a published rate source to configs/survival.yaml; Claude does not fill rates in.
 
 ## 2. Open questions
 
@@ -264,7 +278,7 @@
 | OQ-18 | Does the public NHANES linked mortality file give cardiovascular cause of death precisely enough? | — | — | **Answered by T-19.1** (2026-12-18, docs/02 §12.2): heart-disease death (`UCOD_LEADING` 001) is released for all cycles 1999–2018; stroke (005) is not released for 2015–2018. Primary outcome = heart-disease death; sensitivity: heart + stroke on 1999–2014, and all-cause | Closed |
 | OQ-19 | Which IEEE venue (conference vs journal)? | Format, page limit, review bar | T-22.3 | An IEEE conference (e.g. INDICON, CONECCT) | Owner, by T-22.2 |
 | OQ-20 | Is any part patentable (risk model + live vitals)? | Patent filing vs prior art; must not be claimed before checked | T-22.1 wording | Prior-art search (Google Patents, IN Patent Office) with the guide; hardware alone unlikely (D-61) | Owner with guide, before T-22.2 |
-| OQ-21 | Framingham cannot be published (teaching set: "unsuitable for publication"; Kaggle copy: licence unknown, no event times). Use NHANES III (1988–1994, same public mortality files) as the external check instead? | Changes D-57's external check; decides what the paper can report | T-19.4 | NHANES III as the external (temporal) check; Framingham teaching set for practice only, never in results | Owner |
+| OQ-21 | Framingham cannot be published. Use NHANES III as the external check instead? | — | — | **Resolved by D-63** (2026-12-18): NHANES III | Closed |
 
 ---
 

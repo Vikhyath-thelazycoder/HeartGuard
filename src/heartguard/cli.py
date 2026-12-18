@@ -152,6 +152,40 @@ def _build_parser() -> argparse.ArgumentParser:
     validate_iot.add_argument(
         "--out", type=Path, default=Path("reports/iot"), help="Folder for validation.md/.json."
     )
+    survival = commands.add_parser(
+        "survival", help="P19 real multi-year risk (NHANES + linked mortality, docs/02 §12)."
+    )
+    survival_commands = survival.add_subparsers(dest="survival_command", required=True)
+    survival_commands.add_parser(
+        "download", help="Fetch the public NHANES, NHANES III and mortality files to data/raw/."
+    )
+    survival_commands.add_parser(
+        "prepare", help="Harmonise, apply the population, write reports/survival/counts.md."
+    )
+    for name, text in (
+        ("train", "Fit Cox and XGBoost, select on validation, calibrate."),
+        ("evaluate", "Score the selected model once on the test split."),
+        ("external", "Score the selected model once on NHANES III (external check)."),
+        ("recalibrate", "Indian recalibration from configs/survival.yaml india rates."),
+        ("export", "Write the Cox model as JSON for the app and the API."),
+    ):
+        sub = survival_commands.add_parser(name, help=text)
+        sub.add_argument("--outcome", default="heart", help="heart, heart_stroke or all_cause.")
+        sub.add_argument(
+            "--features",
+            default="office" if name in ("recalibrate", "export") else "laboratory",
+            help="Feature set: laboratory or office.",
+        )
+        if name in ("evaluate", "external"):
+            sub.add_argument("--model-version", default=None)
+            sub.add_argument("--allow-reevaluation", action="store_true")
+        if name == "export":
+            sub.add_argument(
+                "--out",
+                type=Path,
+                default=Path("android/app/src/main/assets/survival_model.json"),
+                help="Output JSON (the app reads this file; the API reads artifacts/).",
+            )
     return parser
 
 
@@ -479,6 +513,78 @@ def _iot(settings: Settings, args: argparse.Namespace) -> None:
         print(scenario.to_jsonl())
 
 
+def _survival(settings: Settings, args: argparse.Namespace) -> None:
+    import json
+
+    from heartguard.config.survival_config import load_survival_config
+    from heartguard.survival import harmonise, model, sources
+
+    config = load_survival_config(settings)
+    cmd = args.survival_command
+    if cmd == "download":
+        manifest = sources.download(config, settings.data_dir)
+        print(f"{len(manifest)} files in data/raw/survival/ (sha256 in manifest.json)")
+        print("  next: heartguard survival prepare")
+        return
+    if cmd == "prepare":
+        summary = harmonise.prepare(settings, config)
+        for name, s in summary["surveys"].items():
+            print(
+                f"{name}: {s['people']:,} people, {s['deaths']:,} deaths, "
+                f"{s['heart_disease_deaths']:,} from heart disease"
+            )
+            print(f"  complete: {s['complete_by_feature_set']}")
+        print("  wrote reports/survival/counts.md; next: heartguard survival train")
+        return
+    outcome, features = args.outcome, args.features
+    if cmd == "train":
+        record = model.train(settings, outcome, features)
+        print(
+            f"trained {record['version']} on {record['people']:,} people "
+            f"({record['dropped_incomplete']:,} incomplete rows dropped)"
+        )
+        for name, s in record["validation"].items():
+            mark = "  <- selected" if name == record["selected"] else ""
+            ten = s["horizons"][-1]
+            print(
+                f"  {name:18s} int. Brier {s['integrated_brier']:.6f}  10y C {ten['c_index']:.4f}"
+                f"  10y O/E {ten['calibration']['o_e']:.3f}{mark}"
+            )
+        print(f"  recalibrated: {record['calibration_split']['recalibrated']}")
+        print(f"  next: heartguard survival evaluate --outcome {outcome} --features {features}")
+        return
+    if cmd in ("evaluate", "external"):
+        run = model.evaluate if cmd == "evaluate" else model.external
+        report = run(
+            settings,
+            outcome,
+            features,
+            version=args.model_version,
+            allow_reevaluation=args.allow_reevaluation,
+        )
+        print(f"{report['split']}: {report['people']:,} people, {report['events']:,} events")
+        for h in report["horizons"]:
+            print(
+                f"  {h['years']:>4} y  C {h['c_index']['estimate']:.4f} "
+                f"[{h['c_index']['ci_low']}-{h['c_index']['ci_high']}]  "
+                f"O/E {h['o_e']['estimate']:.3f}  slope {h['calibration_slope']['estimate']:.3f}"
+            )
+        return
+    if cmd == "recalibrate":
+        report = model.recalibrate_india(settings, outcome, features)
+        print(f"Indian ratios ({report['india_source']}, {report['india_year']}):")
+        for sex, bands in report["ratios"].items():
+            print(f"  {sex:6s} " + "  ".join(f"{b} {r}" for b, r in bands.items()))
+        return
+    payload = model.export(settings, outcome, features)
+    text = json.dumps(payload, indent=1) + "\n"
+    served = model.export_path(settings, outcome, features)  # read by the API
+    for target in (args.out, served):
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(text, encoding="utf-8")
+    print(f"exported {payload['version']} -> {args.out} and {served}")
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     """Run the CLI; returns the process exit code."""
     args = _build_parser().parse_args(argv)
@@ -514,6 +620,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             _cohort(settings, args)
         elif args.command == "iot":
             _iot(settings, args)
+        elif args.command == "survival":
+            _survival(settings, args)
     except HeartGuardError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
