@@ -206,6 +206,8 @@ Built (T-18.7, 2026-12-15): the alert is stored on the patient's phone first (ou
 - Output: risk of cardiovascular death at 1, 1.5, 2, 3, 5, 7 and 10 years from the P19 model (NHANES follow-up, checked on Framingham, recalibrated to India), labelled with its outcome and data source.
 - **1–6-month trend warning:** a 0–3 score built from the slope of resting HR, cuff BP and SpO₂ over the last 4–12 weeks compared with the user's own baseline; shown as *"rising / stable / improving"*, never as a probability.
 
+Built (T-18.9, 2026-12-18, D-62): until P19 exists the screen shows the **WHO 2019 10-year risk** (South Asia), computed on the phone from the profile and the confirmed cuff mean (BMI model, or the laboratory model when the user types a cholesterol value). Kit days count when worn ≥ 4 h with good signal; resting HR uses only seconds with motion ≤ 1.15 g. The trend compares the last 14 days with the 70 days before them (resting HR ±5 bpm, cuff SBP ±5 mmHg, SpO₂ ±2 points; all tunable in `configs/iot.yaml`); the score is the number of signs getting worse. Daily sums (not raw readings) are kept on the phone for 365 days and removed by *Delete my data*. A **Try demo** button shows the screen with a made-up person and 12 weeks of sample data without touching the user's data.
+
 ## 9. Online services (P21)
 
 ### 9.1 Supabase tables
@@ -266,6 +268,8 @@ The free Render plan sleeps when idle, so nothing on the emergency path depends 
 | Caregiver push latency | Real alerts to a second phone | Median and 95th percentile |
 | False-alarm rate | Real wear during normal days | Alerts per 24 h of wear, by cause |
 | ECG pipeline | Owner recordings run through phone and server models | Agreement; quality-check pass rate |
+
+How to run it: `reports/iot/README.md` (protocol and file formats). The phone exports its timing and wear log, `tools/iot/pull_validation.sh` copies it to the Mac, and `heartguard iot validate` writes `reports/iot/validation.md`. Gate M record: `reports/iot/gate_m.md`.
 
 ### 12.1 What to expect from the prototype (owner briefing, 2026-11-26)
 

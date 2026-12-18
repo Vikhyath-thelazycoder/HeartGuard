@@ -34,8 +34,24 @@ retention:
   summaries_days: 365
   alerts_days: 730
 
+# IoT risk mode (T-18.9, docs/28 §8). Until P19 exists the 10-year number comes from the WHO
+# engine (cuff SBP only; heart rate is never a risk-model input). Trend values are tunable
+# engineering choices, not clinical cut-offs, and the trend is never shown as a probability.
 risk_mode:
-  min_days: 3
+  min_days: 3                   # days with enough wear in the last device_window_days
   min_wear_hours_per_day: 4
+  device_window_days: 7
+  rest_max_motion_g: 1.15       # tunable; peak g in the second (1.0 = still, gravity only)
   min_bp_readings: 3
-  horizons_years: [1, 1.5, 2, 3, 5, 7, 10]
+  bp_window_days: 7
+  horizons_years: [1, 1.5, 2, 3, 5, 7, 10]   # P19 model, not yet built
+  trend:
+    recent_days: 14             # compared with the days before it, up to baseline_days back
+    baseline_days: 84
+    min_recent_days: 3
+    min_baseline_days: 14
+    min_recent_bp: 3
+    min_baseline_bp: 3
+    hr_change_bpm: 5            # tunable
+    sbp_change_mmhg: 5          # tunable
+    spo2_change_pct: 2          # tunable

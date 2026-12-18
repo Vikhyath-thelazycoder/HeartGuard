@@ -40,6 +40,7 @@ import dev.heartguard.app.contract.VitalsFrame
 import dev.heartguard.app.data.BpAdvice
 import dev.heartguard.app.data.BpReading
 import dev.heartguard.app.data.BpStore
+import dev.heartguard.app.data.DailySummaries
 import dev.heartguard.app.data.DemoPlayer
 import dev.heartguard.app.data.IotConfig
 import dev.heartguard.app.data.bpAdvice
@@ -47,6 +48,7 @@ import dev.heartguard.app.data.bpInputProblem
 import dev.heartguard.app.data.LinkState
 import dev.heartguard.app.data.LoggedEvent
 import dev.heartguard.app.data.MonitorRepository
+import dev.heartguard.app.data.ValidationLog
 import dev.heartguard.app.engine.AlertLogEntry
 import dev.heartguard.app.engine.Emergency
 import dev.heartguard.app.online.Online
@@ -59,7 +61,7 @@ import java.util.Date
 
 /** Live monitor (docs/28 §5): phone = one column, tablet (≥ 600 dp) = two columns. */
 @Composable
-fun LiveScreen(onContacts: () -> Unit, onStop: () -> Unit, onDeleteData: () -> Unit) {
+fun LiveScreen(onContacts: () -> Unit, onRisk: () -> Unit, onStop: () -> Unit, onDeleteData: () -> Unit) {
     val link by MonitorRepository.link.collectAsStateWithLifecycle()
     val history by MonitorRepository.history.collectAsStateWithLifecycle()
     val events by MonitorRepository.events.collectAsStateWithLifecycle()
@@ -85,6 +87,7 @@ fun LiveScreen(onContacts: () -> Unit, onStop: () -> Unit, onDeleteData: () -> U
         val vitals: @Composable () -> Unit = { VitalsPanel(last, history) }
         val side: @Composable () -> Unit = {
             BloodPressurePanel()
+            OutlinedButton(onClick = onRisk, modifier = Modifier.fillMaxWidth()) { Text("IoT risk: my 10-year risk") }
             DemoPanel(demo)
             EventsPanel(events, alerts, onStop, onDeleteData)
         }
@@ -342,6 +345,21 @@ private fun DemoPanel(demo: String?) {
                     OutlinedButton(onClick = { DemoPlayer.start(context, key) }, modifier = Modifier.fillMaxWidth()) { Text(label) }
                 }
             }
+            // T-18.10: timing rows for `heartguard iot validate` (docs/28 §12).
+            var exported by remember { mutableStateOf<String?>(null) }
+            OutlinedButton(
+                onClick = {
+                    val dir = java.io.File(context.filesDir, "validation")
+                    exported = try {
+                        val files = ValidationLog.export(dir, DailySummaries.days.value)
+                        "Wrote ${files.size} files. On the Mac: tools/iot/pull_validation.sh patient (or caregiver)"
+                    } catch (e: java.io.IOException) {
+                        "Could not write the files: ${e.message}"
+                    }
+                },
+                modifier = Modifier.fillMaxWidth(),
+            ) { Text("Export validation log") }
+            exported?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
         }
     }
 }

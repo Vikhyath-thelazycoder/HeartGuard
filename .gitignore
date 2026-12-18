@@ -39,3 +39,6 @@ frontend/dist/
 *.ZIP
 *.dta
 *.DTA
+
+# T-18.10 raw measurements (other people's readings): kept on this Mac, never committed
+reports/iot/data/

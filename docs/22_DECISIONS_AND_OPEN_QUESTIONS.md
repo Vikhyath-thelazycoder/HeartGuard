@@ -235,6 +235,11 @@
 - **Patent:** ESP32 + MAX30102 health monitors have much prior art, so a patent on the hardware alone is unlikely. If anything is patentable it is the combination of the real-data risk model with live vitals; needs a prior-art search with the guide first (OQ-20). No patent claim appears in the paper or report until then.
 - **Claude's commitment:** writes and tests every software part, and reports plainly when something does not work.
 
+### D-62 · IoT risk mode uses the WHO engine until P19 exists — CONFIRMED (owner, 2026-12-18)
+- T-18.9 was planned on the P19 multi-year model, which is not built yet. The owner chose to ship it now with the WHO 2019 10-year engine (South Asia) as a demo, plus a demo button with sample data.
+- Input: the user's profile and the 7-day mean of cuff SBP (minimum 3 readings), used only after the user confirms it. Heart rate and SpO₂ are shown but never enter the risk. The WHO engine runs on the phone (Kotlin copy, tested against all 2,100 chart cells and the Python engine).
+- The 1–7-year horizons replace or join this number when T-19.5 is done.
+
 ## 2. Open questions
 
 | ID | Question | Why it matters | Blocks | Recommended answer | Resolve by |

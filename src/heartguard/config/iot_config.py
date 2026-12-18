@@ -87,11 +87,45 @@ class Retention(_StrictModel):
     alerts_days: int = Field(ge=1, le=3650)
 
 
+class Trend(_StrictModel):
+    """1-6-month trend warning (T-18.9): recent days against the user's own earlier days."""
+
+    recent_days: int = Field(ge=7, le=60)
+    baseline_days: int = Field(ge=28, le=365)
+    min_recent_days: int = Field(ge=1, le=60)
+    min_baseline_days: int = Field(ge=1, le=365)
+    min_recent_bp: int = Field(ge=1, le=30)
+    min_baseline_bp: int = Field(ge=1, le=30)
+    hr_change_bpm: float = Field(gt=0, le=30)
+    sbp_change_mmhg: float = Field(gt=0, le=40)
+    spo2_change_pct: float = Field(gt=0, le=10)
+
+    @model_validator(mode="after")
+    def _windows(self) -> Trend:
+        if self.baseline_days <= self.recent_days:
+            raise ValueError("baseline_days must be longer than recent_days")
+        if self.min_recent_days > self.recent_days:
+            raise ValueError("min_recent_days cannot exceed recent_days")
+        if self.min_baseline_days > self.baseline_days - self.recent_days:
+            raise ValueError("min_baseline_days cannot exceed the baseline window")
+        return self
+
+
 class RiskMode(_StrictModel):
     min_days: int = Field(ge=1, le=30)
     min_wear_hours_per_day: int = Field(ge=1, le=24)
+    device_window_days: int = Field(ge=1, le=30)
+    rest_max_motion_g: float = Field(gt=1.0, le=2.0)
     min_bp_readings: int = Field(ge=1, le=30)
+    bp_window_days: int = Field(ge=1, le=30)
     horizons_years: tuple[float, ...] = Field(min_length=1)
+    trend: Trend
+
+    @model_validator(mode="after")
+    def _days(self) -> RiskMode:
+        if self.min_days > self.device_window_days:
+            raise ValueError("min_days cannot exceed device_window_days")
+        return self
 
 
 class IotConfig(_StrictModel):

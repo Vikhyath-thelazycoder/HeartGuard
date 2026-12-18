@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.location.Location
 import android.os.SystemClock
+import dev.heartguard.app.data.ValidationLog
 import dev.heartguard.app.engine.AlertRequest
 import dev.heartguard.app.engine.Emergency
 import dev.heartguard.app.engine.EmergencyState
@@ -185,6 +186,7 @@ object AlertOutbox {
                     change(a.id) { it.copy(tries = it.tries + 1) }
                     Online.insertAlert(a.row())
                     change(a.id) { it.copy(status = OutboxStatus.SENT, relayStatus = "pending") }
+                    ValidationLog.uploaded(a.id, a.atMs, System.currentTimeMillis(), a.test)
                 }
                 a.status != OutboxStatus.SENT || a.resolvedRemote -> Unit
                 a.resolveWanted -> {

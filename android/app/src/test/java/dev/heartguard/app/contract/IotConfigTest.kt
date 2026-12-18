@@ -50,4 +50,29 @@ class IotConfigTest {
         assertEquals(value("buffer_minutes"), IotConfig.BUFFER_MINUTES)
         assertEquals(value("ecg_recording_seconds"), IotConfig.ECG_RECORDING_SECONDS)
     }
+
+    private fun number(key: String): Double {
+        val m = Regex("""(?m)^\s*$key:\s*([0-9.]+)""").find(yaml) ?: error("$key missing from configs/iot.yaml")
+        return m.groupValues[1].toDouble()
+    }
+
+    @Test
+    fun riskModeMatchesTheYaml() {
+        assertEquals(value("summaries_days"), IotConfig.SUMMARIES_DAYS)
+        assertEquals(value("min_days"), IotConfig.RISK_MIN_DAYS)
+        assertEquals(value("min_wear_hours_per_day"), IotConfig.RISK_MIN_WEAR_HOURS)
+        assertEquals(value("device_window_days"), IotConfig.RISK_DEVICE_WINDOW_DAYS)
+        assertEquals(number("rest_max_motion_g"), IotConfig.RISK_REST_MAX_MOTION_G, 0.0)
+        assertEquals(value("min_bp_readings"), IotConfig.RISK_MIN_BP_READINGS)
+        assertEquals(value("bp_window_days"), IotConfig.RISK_BP_WINDOW_DAYS)
+        assertEquals(value("recent_days"), IotConfig.TREND_RECENT_DAYS)
+        assertEquals(value("baseline_days"), IotConfig.TREND_BASELINE_DAYS)
+        assertEquals(value("min_recent_days"), IotConfig.TREND_MIN_RECENT_DAYS)
+        assertEquals(value("min_baseline_days"), IotConfig.TREND_MIN_BASELINE_DAYS)
+        assertEquals(value("min_recent_bp"), IotConfig.TREND_MIN_RECENT_BP)
+        assertEquals(value("min_baseline_bp"), IotConfig.TREND_MIN_BASELINE_BP)
+        assertEquals(number("hr_change_bpm"), IotConfig.TREND_HR_CHANGE_BPM, 0.0)
+        assertEquals(number("sbp_change_mmhg"), IotConfig.TREND_SBP_CHANGE_MMHG, 0.0)
+        assertEquals(number("spo2_change_pct"), IotConfig.TREND_SPO2_CHANGE_PCT, 0.0)
+    }
 }

@@ -186,3 +186,26 @@ Scope: (1) config-driven NFHS-5 registration and extraction with SHA-256 provena
   CHECK: .venv/bin/heartguard cohort evaluate --landmark 1 2>&1 | grep -q "already evaluated" && .venv/bin/heartguard cohort evaluate --landmark 5 2>&1 | grep -q "already evaluated" && grep -q "Year 5 visit | next 5 years" reports/cohort/model_card.md && echo LANDMARKS-READ-ONCE
   EXPECT: LANDMARKS-READ-ONCE
   EVIDENCE: automatic-evidence=v1; definition-sha256=93d68db2a31dd4a5bd4f20bc6203f24ca5190b12df5045eb7ec6443997e7da53; exit=0; EXPECT=matched; output-sha256=237e48d1d709ed3b15b56e48e276dd1b272071e3724b76ebe69fa57b42d3910a; output-bytes=20; shell=/bin/sh; cwd=/Users/vikhyathmgowda007/Developer/mini project; path=ae0486dbd14d/34 entries
+
+## Gate M — P18 IoT live monitoring: security, privacy, consent, retention, safety wording (T-18.11)
+
+- [x] GM1: contract, simulator, validation maths, alert relay (signed trigger secret, forged and replayed calls refused), Android privacy and Android safety wording pass their tests
+  CHECK: .venv/bin/pytest tests/iot tests/online tests/security/test_android_privacy.py tests/safety/test_android_wording.py -q -p no:cacheprovider
+  EXPECT: /^\d+ passed/m
+  EVIDENCE: automatic-evidence=v1; definition-sha256=2b6fd85417a90b5eddda6a17cb13d51c3dd9bdb5edf45c9dde45d17b28da9a6d; exit=0; EXPECT=matched; output-sha256=73362c7f9c0aa64508cbad703b4dd77969ca4f2b0120645a90d8a7bbb53c9f22; output-bytes=179; shell=/bin/sh; cwd=/Users/vikhyathmgowda007/Developer/mini project; path=2b7b7ecf3b2b/34 entries
+
+- [x] GM2: Supabase row-level security, retention (alerts 2 years, summaries 365 days, users cannot run it) and Delete my data pass pgTAP on the local stack
+  CHECK: supabase test db 2>&1
+  EXPECT: Result: PASS
+  EVIDENCE: automatic-evidence=v1; definition-sha256=38521bd183c8617185d0c1ffd5c6385f8ec808e64a0474f5174ba6ed6baca313; exit=0; EXPECT=matched; output-sha256=28d2fe3e1239e2aba440043812e834c8ed9bb36d914cc7640deaf41cac13c7b1; output-bytes=447; shell=/bin/sh; cwd=/Users/vikhyathmgowda007/Developer/mini project; path=2b7b7ecf3b2b/34 entries
+
+- [x] GM3: Android unit tests pass (emergency engine, contract vectors, config = yaml, online outbox, WHO engine vs all chart cells, IoT risk, validation log) and the debug app builds
+  CHECK: cd android && JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home" ./gradlew -q testDebugUnitTest assembleDebug && echo ANDROID-OK
+  EXPECT: ANDROID-OK
+  EVIDENCE: automatic-evidence=v1; definition-sha256=2d7ac38c0da0d616d3cb130b114295686b3bdeb90b9635877acb91c11353fd48; exit=0; EXPECT=matched; output-sha256=bc56ebf0efe9a8d5273e17984e20f15449b99a37239bb2c13b7cd5952f705ebe; output-bytes=11; shell=/bin/sh; cwd=/Users/vikhyathmgowda007/Developer/mini project; path=2b7b7ecf3b2b/34 entries
+
+- [ ] GM4: reports/iot/validation.md holds measured accuracy, fall, latency and false-alarm numbers from the owner's runs (T-18.10)
+  CHECK: test -f reports/iot/validation.md && ! grep -qi "not measured yet\|## Missing inputs" reports/iot/validation.md && echo ALL-MEASURED
+  EXPECT: ALL-MEASURED
+
+- [ ] GM5: owner approves reports/iot/gate_m.md (consent screens, retention, Delete my data on a real phone, safety wording) (T-18.11)

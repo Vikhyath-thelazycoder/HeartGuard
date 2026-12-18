@@ -16,6 +16,7 @@ import dev.heartguard.app.MainActivity
 import dev.heartguard.app.R
 import dev.heartguard.app.ble.KitConnection
 import dev.heartguard.app.data.AppPrefs
+import dev.heartguard.app.data.DailySummaries
 import dev.heartguard.app.data.IotConfig
 import dev.heartguard.app.data.LinkState
 import dev.heartguard.app.data.MonitorRepository
@@ -100,6 +101,7 @@ class MonitorService : LifecycleService() {
         alarm = null
         connection?.stop()
         connection = null
+        DailySummaries.flush()
         super.onDestroy()
     }
 

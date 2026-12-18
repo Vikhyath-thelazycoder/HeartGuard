@@ -1,0 +1,1 @@
+# One date per line (YYYY-MM-DD): days of scripted tests, left out of the false-alarm rate.

@@ -50,6 +50,7 @@ object MonitorRepository {
     /** Starts a demo on an empty screen; kit readings are ignored until [endDemo]. */
     fun beginDemo(name: String) {
         demoFromMs = System.currentTimeMillis(); demoToMs = Long.MAX_VALUE
+        ValidationLog.resetClock()
         _history.value = emptyList()
         _events.value = emptyList()
         _demo.value = name
@@ -57,6 +58,7 @@ object MonitorRepository {
 
     fun endDemo() {
         if (_demo.value != null) demoToMs = System.currentTimeMillis()
+        ValidationLog.resetClock()
         _demo.value = null
         _history.value = emptyList()
         _events.value = emptyList()
@@ -67,15 +69,20 @@ object MonitorRepository {
 
     fun add(frames: List<VitalsFrame>, demo: Boolean = false) {
         if (frames.isEmpty() || (_demo.value != null) != demo) return
+        ValidationLog.observe(frames, System.currentTimeMillis())
         Emergency.onVitals(frames, System.currentTimeMillis())
+        var fresh: List<VitalsFrame> = emptyList()
         _history.update { old ->
             // A reboot restarts seq at 0: device time going backwards starts a new series.
             val first = frames.first()
             val base = old.lastOrNull()
             val reboot = base != null && !first.has(VitalsFlag.BUFFERED) && first.deviceTimeMs < base.deviceTimeMs
             val kept = if (reboot) emptyList() else old
+            val known = kept.mapTo(HashSet()) { it.seq }
+            fresh = frames.filter { it.seq !in known } // a resent buffer must not be counted twice
             (kept + frames).associateBy { it.seq }.values.sortedBy { it.seq }.takeLast(KEEP)
         }
+        if (!demo) DailySummaries.record(fresh)
         _lastSeenMillis.value = System.currentTimeMillis()
     }
 

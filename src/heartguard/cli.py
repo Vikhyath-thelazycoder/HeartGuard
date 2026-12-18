@@ -13,7 +13,7 @@ from pathlib import Path
 from heartguard.config import Settings, load_settings
 from heartguard.config.datasets import load_dataset_sources, load_feature_schema
 from heartguard.data import cleaning, ingestion
-from heartguard.errors import HeartGuardError
+from heartguard.errors import ConfigError, HeartGuardError
 from heartguard.observability import configure_logging
 
 
@@ -142,6 +142,15 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     fixtures.add_argument(
         "--out", type=Path, default=Path("tests/fixtures/iot/scenarios.json"), help="Output file."
+    )
+    validate_iot = iot_commands.add_parser(
+        "validate", help="T-18.10: write reports/iot/validation.md from measured data."
+    )
+    validate_iot.add_argument(
+        "--data", type=Path, default=Path("reports/iot/data"), help="Folder with the CSV files."
+    )
+    validate_iot.add_argument(
+        "--out", type=Path, default=Path("reports/iot"), help="Folder for validation.md/.json."
     )
     return parser
 
@@ -429,6 +438,24 @@ def _iot(settings: Settings, args: argparse.Namespace) -> None:
     from heartguard.config.iot_config import load_iot_config
     from heartguard.iot.simulator import SCENARIOS, fixture, simulate
 
+    if args.iot_command == "validate":
+        from datetime import datetime
+
+        from heartguard.iot.validation import build_report, render, to_json
+
+        if not args.data.is_dir():
+            raise ConfigError(f"No data folder {args.data}; see reports/iot/README.md")
+        report = build_report(args.data)
+        args.out.mkdir(parents=True, exist_ok=True)
+        stamp = datetime.now().astimezone().strftime("%Y-%m-%d %H:%M %Z")
+        (args.out / "validation.md").write_text(render(report, stamp), encoding="utf-8")
+        (args.out / "validation.json").write_text(
+            json.dumps(to_json(report), indent=1, default=str) + "\n", encoding="utf-8"
+        )
+        print(f"wrote {args.out / 'validation.md'}")
+        for name in report.missing:
+            print(f"  not measured yet: {name}")
+        return
     if args.iot_command == "fixtures":
         data = fixture(load_iot_config(settings))
         args.out.write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8")

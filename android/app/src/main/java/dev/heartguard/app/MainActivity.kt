@@ -20,6 +20,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import dev.heartguard.app.data.AppPrefs
 import dev.heartguard.app.data.BpStore
+import dev.heartguard.app.data.DailySummaries
+import dev.heartguard.app.data.ValidationLog
 import dev.heartguard.app.data.DemoPlayer
 import dev.heartguard.app.data.MonitorRepository
 import dev.heartguard.app.engine.Emergency
@@ -36,6 +38,7 @@ import dev.heartguard.app.ui.screens.LiveScreen
 import dev.heartguard.app.ui.screens.OnboardingScreen
 import dev.heartguard.app.ui.screens.PairScreen
 import dev.heartguard.app.ui.screens.ProfileScreen
+import dev.heartguard.app.ui.screens.RiskScreen
 import dev.heartguard.app.ui.screens.RoleScreen
 import dev.heartguard.app.ui.theme.HeartGuardTheme
 import kotlinx.coroutines.launch
@@ -92,6 +95,9 @@ class MainActivity : ComponentActivity() {
                             composable("contacts") {
                                 ContactsScreen(onBack = { go("live") })
                             }
+                            composable("risk") {
+                                RiskScreen(prefs.profile, onBack = { go("live") })
+                            }
                             composable("onboarding") {
                                 OnboardingScreen { prefs.consentGiven = true; go("profile") }
                             }
@@ -108,6 +114,7 @@ class MainActivity : ComponentActivity() {
                             composable("live") {
                                 LiveScreen(
                                     onContacts = { nav.navigate("contacts") },
+                                    onRisk = { nav.navigate("risk") },
                                     onStop = { MonitorService.stop(this@MainActivity) },
                                     onDeleteData = {
                                         lifecycleScope.launch {
@@ -125,6 +132,8 @@ class MainActivity : ComponentActivity() {
                                             DemoPlayer.stop()
                                             MonitorRepository.clear()
                                             BpStore.clear()
+                                            DailySummaries.clear()
+                                            ValidationLog.clear()
                                             Emergency.reset()
                                             go("role")
                                         }

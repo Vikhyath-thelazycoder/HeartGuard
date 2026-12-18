@@ -26,10 +26,20 @@ object Emergency {
     private val _log = MutableStateFlow<List<AlertLogEntry>>(emptyList())
     val log: StateFlow<List<AlertLogEntry>> = _log.asStateFlow()
 
-    @Synchronized fun onVitals(frames: List<VitalsFrame>, nowMs: Long) =
-        frames.forEach { apply(engine.onVitals(it, nowMs)) }
+    /** Told when a danger sign starts a countdown, with the reading that confirmed it (T-18.10 timing). */
+    @Volatile var onAlarm: (Sign, VitalsFrame?, Long) -> Unit = { _, _, _ -> }
 
-    @Synchronized fun onEvent(e: EventFrame, nowMs: Long) = apply(engine.onEvent(e, nowMs))
+    @Synchronized fun onVitals(frames: List<VitalsFrame>, nowMs: Long) =
+        frames.forEach { f -> watchAlarm(f, nowMs) { apply(engine.onVitals(f, nowMs)) } }
+
+    @Synchronized fun onEvent(e: EventFrame, nowMs: Long) = watchAlarm(null, nowMs) { apply(engine.onEvent(e, nowMs)) }
+
+    private inline fun watchAlarm(frame: VitalsFrame?, nowMs: Long, step: () -> Unit) {
+        val quiet = flow.state == EmergencyState.Monitoring
+        step()
+        val s = flow.state
+        if (quiet && s is EmergencyState.Countdown) onAlarm(s.sign, frame, nowMs)
+    }
 
     /** Once a second: disconnect warning and countdown expiry. */
     @Synchronized fun tick(nowMs: Long) {

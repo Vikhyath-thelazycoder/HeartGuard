@@ -13,6 +13,7 @@ import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
 import dev.heartguard.app.MainActivity
 import dev.heartguard.app.R
+import dev.heartguard.app.data.ValidationLog
 import java.text.DateFormat
 import java.util.Date
 
@@ -25,7 +26,11 @@ class PushService : FirebaseMessagingService() {
     override fun onRegistered(token: String) = Online.onNewPushToken(token)
 
     override fun onMessageReceived(message: RemoteMessage) {
+        val received = System.currentTimeMillis()
         val d = message.data
+        val id = d["alert_id"]
+        val sent = d["sent_at"]?.let { runCatching { Online.parseTime(it) }.getOrNull() }
+        if (d["kind"] == "alert" && id != null && sent != null) ValidationLog.pushReceived(id, sent, received, d["test"] == "1")
         if (d["kind"] == "alert") CaregiverNotifier.show(this, d)
         Online.requestRefresh()
     }

@@ -30,4 +30,23 @@ object IotConfig {
 
     const val COUNTDOWN_SECONDS = 30
     const val REPEAT_SUPPRESSION_MINUTES = 10
+
+    const val SUMMARIES_DAYS = 365          // retention.summaries_days
+
+    // risk_mode (T-18.9, docs/28 §8)
+    const val RISK_MIN_DAYS = 3
+    const val RISK_MIN_WEAR_HOURS = 4
+    const val RISK_DEVICE_WINDOW_DAYS = 7
+    const val RISK_REST_MAX_MOTION_G = 1.15
+    const val RISK_MIN_BP_READINGS = 3
+    const val RISK_BP_WINDOW_DAYS = 7
+    const val TREND_RECENT_DAYS = 14
+    const val TREND_BASELINE_DAYS = 84
+    const val TREND_MIN_RECENT_DAYS = 3
+    const val TREND_MIN_BASELINE_DAYS = 14
+    const val TREND_MIN_RECENT_BP = 3
+    const val TREND_MIN_BASELINE_BP = 3
+    const val TREND_HR_CHANGE_BPM = 5.0
+    const val TREND_SBP_CHANGE_MMHG = 5.0
+    const val TREND_SPO2_CHANGE_PCT = 2.0
 }

@@ -43,6 +43,8 @@ HeartGuard is an academic, India-focused heart-health website: it predicts **10-
 | 26 | [Simulated cohort research](26_SIMULATED_COHORT_RESEARCH.md) | Published parameters, design (ADEMP) and assumptions for the simulated 10-year Indian cohort (P13–P16) |
 | 27 | [References](27_REFERENCES.md) | Every published source the project uses: what it gave, where it is used, how well it was checked |
 | 28 | [IoT live monitoring](28_IOT_LIVE_MONITORING.md) | P18 design: ESP32 kit, Bluetooth contract, Android app, on-phone emergency engine, caregiver alerts, online services, privacy, validation |
+| 30 | [Online alerts setup](30_ONLINE_ALERTS_SETUP.md) | P18 T-18.7: Supabase, Firebase and Render accounts, local phone test, end-to-end caregiver alert check |
+| — | [PROJECT_EXPLAINER.md](PROJECT_EXPLAINER.md) | Plain explainer for presenting the project to mentors, slide by slide |
 | — | [mockups/](mockups/1_home_hero.png) | Design mockup images: [hero](mockups/1_home_hero.png), [anatomy](mockups/2_home_anatomy.png), [check/result/What-If](mockups/3_home_check_result_whatif.png), [guidance](mockups/4_home_guidance.png), [Model & Data](mockups/5_model_and_data_page.png); sources `home.html`, `model.html` (example values only) |
 | — | [PROJECT_DECISIONS.md](PROJECT_DECISIONS.md) | Generated mirror of AgyLite's decision ledger (`.agylite/decisions.yaml`); [22](22_DECISIONS_AND_OPEN_QUESTIONS.md) is authoritative |
 

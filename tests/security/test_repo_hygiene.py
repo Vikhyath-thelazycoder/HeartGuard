@@ -25,8 +25,9 @@ SECRET_PATTERNS = {
     "AWS access key": re.compile(r"\bAKIA[0-9A-Z]{16}\b"),
     "GitHub token": re.compile(r"\bgh[pousr]_[A-Za-z0-9]{36,}\b"),
     "API key": re.compile(r"\bsk-(?:ant-)?[A-Za-z0-9_-]{20,}\b"),
+    # env(NAME) refers to an environment variable (Supabase config); it is not a secret.
     "assigned secret": re.compile(
-        r"(?i)\b(?:password|secret|api_key|token)\s*[:=]\s*['\"][^'\"\s]{12,}['\"]"
+        r"(?i)\b(?:password|secret|api_key|token)\s*[:=]\s*['\"](?!env\()[^'\"\s]{12,}['\"]"
     ),
 }
 HTML_SINKS = re.compile(r"unsafe_allow_html|st\.html\(|HTMLResponse\(|Markup\(|\|\s*safe\b")
