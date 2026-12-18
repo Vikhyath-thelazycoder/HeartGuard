@@ -156,7 +156,7 @@ Phases P0–P9 and P12–P16 are VERIFIED. P8–P10 owner/supervisor sign-offs w
 | T-10.7 (Gate J) | VERIFIED | Done 2026-11-18: the clean-clone re-run matched the baseline on every item ([result](../reports/reproducibility/result.md)) | — |
 | P17 (T-17.1–T-17.5) | VERIFIED | Done 2026-11-18: code, CLI (`heartguard`), website, env vars and reports renamed; alias keeps old saved models loading | — |
 | P18 (T-18.2–T-18.11) | IN_PROGRESS | ESP32 kit → Bluetooth → Android app (Kotlin); on-phone emergency engine; in-app alerts with location to contacts (D-55, D-56). T-18.1 done | Owner (kit, phone, real tests); Claude (firmware, app, simulator, tests) |
-| P19 (T-19.1–T-19.5) | PLANNED | Real multi-year risk from NHANES deaths, Framingham check, Indian recalibration (D-57) | Claude (code); Owner (real model runs, D-033) |
+| P19 (T-19.1–T-19.5) | IN_PROGRESS | Real multi-year risk from NHANES deaths, Framingham check, Indian recalibration (D-57) | Claude (code); Owner (real model runs, D-033) |
 | P20 (T-20.1–T-20.4) | PLANNED | ECG irregular-heartbeat model on PhysioNet data (D-59) | Claude (code); Owner (runs) |
 | P21 (T-21.1–T-21.5) | PLANNED | Supabase + Render + Firebase push; responsive website with IoT section (D-56, D-58) | Owner (free accounts); Claude (code) |
 | P22 (T-22.1–T-22.3) | PLANNED | IEEE paper from real-data results only (D-60) | Claude drafts; Owner approves |
@@ -343,7 +343,7 @@ Objective: Replace the simulated-cohort risk curve with a model trained on **rea
 
 | ID | Task | Status | Depends | Capabilities | Security | Design | Testing | Acceptance |
 |---|---|---|---|---|---|---|---|---|
-| T-19.1 | Data access and terms: NHANES cycles, public linked mortality files, Framingham (Kaggle); licences, citations; confirm the cardiovascular cause-of-death variable in the public file (OQ-18) | PLANNED | T-10.7 | engineering/planning | — | — | — | Terms and variables recorded in docs/02 |
+| T-19.1 | Data access and terms: NHANES cycles, public linked mortality files, Framingham (Kaggle); licences, citations; confirm the cardiovascular cause-of-death variable in the public file (OQ-18). Done 2026-12-18: docs/02 §12; OQ-18 answered; OQ-21 (Framingham → NHANES III) waits for the owner | READY_FOR_VERIFICATION | T-10.7 | engineering/planning | — | — | — | Terms and variables recorded in docs/02 |
 | T-19.2 | Ingest and harmonise: age, sex, systolic BP, total/HDL cholesterol, diabetes, smoking, BMI, resting pulse; time to CVD death; survey weights; exclusion log | PLANNED | T-19.1 | engineering/implementation | — | — | data | Counts report; schema tests |
 | T-19.3 | Models: Cox (baseline) and one non-linear survival model; survival curve at 1, 1.5, 2, 3, 5, 7, 10 years; calibration per horizon; test split read once | PLANNED | T-19.2 | engineering/ai-systems | — | — | model | C-index and calibration per horizon recorded |
 | T-19.4 | External check on Framingham (10-year) and recalibration to Indian levels (NFHS-5 risk factors, published Indian CVD rates); method documented | PLANNED | T-19.3 | engineering/ai-systems | — | — | model | External C-index and calibration reported |
@@ -823,3 +823,4 @@ Objective: Present the cohort study and its 10-year model alongside the existing
 | 2026-12-18 | T-18.9: PLANNED → READY_FOR_VERIFICATION (D-62: WHO 10-year engine until P19; evidence: Android unit tests 42 passed incl. WhoCvdTest 2,100 chart cells + Python engine match, IotRiskTest 15; phone check by owner pending) |
 | 2026-12-18 | T-18.10: PLANNED → IN_PROGRESS (measurement tools built; numbers need the owner's runs). T-18.11: PLANNED → IN_PROGRESS (Gate M added to GATES.md; GM1 pytest 91 passed, GM2 pgTAP 30/30 incl. new retention tests, GM3 Android tests + APK; GM4, GM5 owner) |
 | 2026-12-18 | Gate M: GM1–GM3 passed via gate-check; owner phone check (IoT risk demo 10 %, trend rising 2/3; demo alarm stored no_pulse TEST with location; push pending until Render relay exists) and owner approval GM5. Only GM4 (T-18.10 measurements) open |
+| 2026-12-18 | T-19.1: PLANNED → READY_FOR_VERIFICATION (public LMF files listed from the CDC folder; 2019 codebook read; NCHS data agreement read; BPXPLS in BPX_J; Framingham teaching set not for publication, Kaggle copy licence Unknown → OQ-21) |

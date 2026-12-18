@@ -52,6 +52,12 @@
 | S14 | OpenML mirror of Kaggle "cardio" 70k dataset | https://api.openml.org/d/45547 |
 | S15 | UK Biobank (cohort description; secondary summaries) | https://www.ukbiobank.ac.uk/ |
 | S16 | BRFSS core-section rotation table 2022–2027 (CDC-related ICR document, secondary) | https://omb.report/icr/202608-0920-005/doc/171807500.pdf |
+| S17 | NCHS — Codebook for the 2019 Public-Use Linked Mortality Files (created 2022-04-28) | https://www.cdc.gov/nchs/data/datalinkage/public-use-linked-mortality-files-data-dictionary.pdf |
+| S18 | NCHS — public-use linked mortality download folder | https://ftp.cdc.gov/pub/Health_Statistics/NCHS/datalinkage/linked_mortality/ |
+| S19 | NCHS — Data User Agreement (2024-09-17) | https://www.cdc.gov/nchs/data_access/restrictions.htm |
+| S20 | NHANES 2017–2018 Blood Pressure (BPX_J) documentation | https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/BPX_J.htm |
+| S21 | BioLINCC — Framingham teaching dataset documentation (2021a) | https://biolincc.nhlbi.nih.gov/media/teachingstudies/FHS_Teaching_Longitudinal_Data_Documentation_2021a.pdf |
+| S22 | Kaggle — "Framingham heart study dataset" (A. Bhardwaj); metadata via Kaggle's public API | https://www.kaggle.com/datasets/aasheesh200/framingham-heart-study-dataset |
 
 ---
 
@@ -301,3 +307,49 @@ The owner requires: Indian data only; blood pressure and cholesterol as inputs; 
 ### 11.5 What must be verified before implementation (Gate A′)
 
 DHS approval and terms; exact heart-disease item wording/variable names in women's and men's recode files; BP/glucose variable names and protocols; record counts from files; weights/cluster variables; WHO coefficients, India's region and age range (Gate R).
+
+## 12. Revision 4 — real follow-up data for P19 (T-19.1, checked 2026-12-18)
+
+P19 needs people measured once and then followed for years, with the date and cause of death (D-57). This section records what the public sources give, under what terms, and what that means for the outcome.
+
+### 12.1 NHANES with the public linked mortality files
+
+| Item | Finding | Status |
+|---|---|---|
+| Cycles | Public-use linked mortality files exist for NHANES III and the ten continuous cycles 1999–2000 to 2017–2018. The download folder holds `NHANES_1999_2000_MORT_2019_PUBLIC.dat` … `NHANES_2017_2018_MORT_2019_PUBLIC.dat` and `NHANES_III_MORT_2019_PUBLIC.dat`, plus R, SAS and Stata read-in programs | VERIFIED (S18) |
+| Not included | 2017–March 2020 pre-pandemic NHANES has no public file | VERIFIED (S10, S18) |
+| Follow-up | To **31 December 2019** in the public files. NCHS has since linked deaths to 31 December 2022, but only in the restricted files (Research Data Center), which cannot be combined with the public files | VERIFIED (S10, S17) |
+| Linking | `SEQN` joins the mortality file to the NHANES survey files | VERIFIED (S17) |
+| Variables (13) | `ELIGSTAT` (1 eligible, 2 under 18, 3 ineligible), `MORTSTAT` (0 assumed alive, 1 assumed deceased), `UCOD_LEADING` (cause group), `DIABETES` and `HYPERTEN` (flags from multiple causes of death), `PERMTH_INT` and `PERMTH_EXM` (months of follow-up from interview or exam date; 0–374) | VERIFIED (S17) |
+| Cause groups | 001 diseases of heart; 002 cancer; 003 chronic lower respiratory; 004 accidents; 005 cerebrovascular; 006 Alzheimer's; 007 diabetes; 008 influenza and pneumonia; 009 kidney; 010 all other | VERIFIED (S17) |
+| Cause limit | **For NHANES 2015–2018 only codes 001, 002 and 010 are released.** Stroke deaths (005) in those cycles fall into 010 | VERIFIED (S17) |
+| Perturbation | For some records, follow-up time or underlying cause was replaced with synthetic values. Vital status was not changed | VERIFIED (S10) |
+| Missing cause | Some deceased records have no cause; they are found by `MORTSTAT = 1` with no cause code and must be handled on their own | VERIFIED (S17) |
+| Resting pulse | `BPXPLS` (60-second pulse, ages 8+) is in the blood-pressure file through 2017–2018 (BPX_J). Earlier cycles: to be confirmed file by file at ingest (T-19.2) | 2017–2018 VERIFIED (S20) |
+| Terms | Free download, no registration. NCHS Data User Agreement: statistical analysis only; no attempt to identify anyone; no linking to identifiable data; no re-identification research. Breach is a federal offence | VERIFIED (S19) |
+| Citation | Cite NHANES cycles and "NCHS Public-Use Linked Mortality Files, 2019" as in the codebook header; NCHS publishes a citation list for linked data | VERIFIED (S17); list not read |
+
+Other NHANES variables P19 needs (age, sex, systolic BP, total and HDL cholesterol, diabetes, smoking, BMI, survey design and weights) are in the standard demographic, exam, laboratory and questionnaire files. Their exact names change between cycles, so T-19.2 records each one from the cycle's own documentation and checks it with schema tests; none is assumed here.
+
+### 12.2 OQ-18 answered: the outcome
+
+- **Primary outcome: death from diseases of the heart (`UCOD_LEADING = 001`).** It is released for every cycle 1999–2018, so all ten cycles can be used.
+- **Stroke cannot be the primary outcome:** cerebrovascular death (005) is hidden in "all other" for 2015–2018.
+- **Sensitivity analyses:** (a) heart + stroke death (001 + 005) on 1999–2014 only; (b) all-cause death on all cycles, which is unaffected by cause perturbation.
+- **Perturbation** is NCHS's own protection and cannot be undone. It adds noise to time and cause for some records; the report states this. Deaths with no cause code are counted as deaths from other causes in the main analysis and tested both ways.
+- **Wording everywhere the result appears:** "risk of dying from heart disease", not "risk of a heart attack". Non-fatal heart attacks are not in these files.
+
+### 12.3 Framingham
+
+| Source | What it is | Usable for |
+|---|---|---|
+| BioLINCC teaching dataset | 4,434 participants, exams ≈ 1956–1968, 24 years of follow-up, events with times (MI, CVD, stroke, death). Free on request. BioLINCC: the teaching datasets are "completely unsuitable for publication purposes" because they were anonymised with statistical changes | Practice and teaching only; **not in the thesis results or the paper** (S11, S21) |
+| Kaggle "Framingham heart study dataset" | 4,240 rows, 16 columns, target `TenYearCHD` (yes/no, no event times). Licence: **"Unknown"**. The page does not say where the data came from | Not usable as evidence: unknown licence and source, binary 10-year coronary outcome only (S22) |
+| Full Framingham cohort (BioLINCC) | Real data with IRB approval and a data agreement | Out of reach for this project |
+
+**Consequence:** D-57's "checked on Framingham (Kaggle)" cannot produce a publishable external check (D-60). The proposed replacement is **NHANES III (1988–1994)** from the same public mortality files: a different, earlier survey with up to about 30 years of follow-up and full cause codes. It is a temporal external check, not a different country. Owner decision: **OQ-21**.
+
+### 12.4 Indian recalibration (T-19.4)
+
+Unchanged from D-57: risk-factor levels from NFHS-5 and published Indian cardiovascular death rates. NFHS-5 has no cholesterol, so the recalibration uses the non-lab inputs or published Indian means; T-19.4 documents which.
+

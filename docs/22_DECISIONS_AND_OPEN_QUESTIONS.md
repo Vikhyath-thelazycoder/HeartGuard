@@ -261,9 +261,10 @@
 | OQ-15 | Should the cohort model's 10-year prediction appear on the Home page, or only on the Model & Data page and in the report? | Two future-risk numbers (WHO and cohort model) could confuse users | T-16.2 | Model & Data and report only; WHO stays the Home number | RESOLVED by owner 2026-10-18 (see §2a) |
 | OQ-16 | Which device for P18? | — | — | **Resolved by D-55** (2026-11-18): ESP32 + MAX30102 kit (budget); BP from an upper-arm cuff | Closed |
 | OQ-17 | SMS / phone-call alerts to contacts who do not have the app? | In-app push only reaches contacts with the app | T-18.7 extension | Discuss after P18 (owner, 2026-11-18) | Owner, later |
-| OQ-18 | Does the public NHANES linked mortality file give cardiovascular cause of death precisely enough (cause and time are perturbed for some records)? | Decides the P19 outcome definition | T-19.2 | Check the 2019 public data dictionary; fall back to all-cause + CVD-death sensitivity analysis | T-19.1 |
+| OQ-18 | Does the public NHANES linked mortality file give cardiovascular cause of death precisely enough? | — | — | **Answered by T-19.1** (2026-12-18, docs/02 §12.2): heart-disease death (`UCOD_LEADING` 001) is released for all cycles 1999–2018; stroke (005) is not released for 2015–2018. Primary outcome = heart-disease death; sensitivity: heart + stroke on 1999–2014, and all-cause | Closed |
 | OQ-19 | Which IEEE venue (conference vs journal)? | Format, page limit, review bar | T-22.3 | An IEEE conference (e.g. INDICON, CONECCT) | Owner, by T-22.2 |
 | OQ-20 | Is any part patentable (risk model + live vitals)? | Patent filing vs prior art; must not be claimed before checked | T-22.1 wording | Prior-art search (Google Patents, IN Patent Office) with the guide; hardware alone unlikely (D-61) | Owner with guide, before T-22.2 |
+| OQ-21 | Framingham cannot be published (teaching set: "unsuitable for publication"; Kaggle copy: licence unknown, no event times). Use NHANES III (1988–1994, same public mortality files) as the external check instead? | Changes D-57's external check; decides what the paper can report | T-19.4 | NHANES III as the external (temporal) check; Framingham teaching set for practice only, never in results | Owner |
 
 ---
 
