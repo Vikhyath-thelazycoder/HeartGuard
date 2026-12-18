@@ -252,7 +252,14 @@
 - **Splits:** 60/10/10/20 train/validation/calibration/test, seeded, stratified by outcome and cycle. Test split and NHANES III each read once.
 - **Selection:** lowest integrated Brier on validation; within 1 % the simpler model (Cox before discrete-time XGBoost). Logistic recalibration on the calibration split if slope or O/E is outside 0.9–1.1.
 - **Phone and API use the Cox model** (plain numbers in survival_model.json) even if XGBoost is selected for the paper; the export carries the recalibration only when Cox was the selected model.
-- **Indian level:** cumulative hazard scaled by India / US heart-disease death-rate ratio per sex and 10-year age band; a band with fewer than 10 US deaths borrows the nearest band's ratio. No Indian number is shown until the owner adds a published rate source to configs/survival.yaml; Claude does not fill rates in.
+- **Indian level:** cumulative hazard scaled by India / US heart-disease death-rate ratio per sex and 10-year age band (source and same-source US reference: D-65). Without a same-source US table, the NHANES training rate is used and a band with fewer than 10 US deaths borrows the nearest band's ratio.
+
+### D-65 · Claude runs the real P19 models; Indian rates from WHO GHE — CONFIRMED (owner, 2026-12-18)
+- The owner told Claude to run the real P19 training and finish P19 ("Yes bro, run it bro ... Just ask you to just finish P19 fully"). For P19 this replaces D-033 (owner runs). Each test split and the NHANES III check were read once, on 2026-12-18.
+- **Indian rates:** WHO Global Health Estimates 2023, deaths by cause, age, sex and country, year 2019 (file `deaths_bycountry_age_sex_2019_2026-10-01.xlsx`, SHA-256 7d556dc61a45e9b3b1bc2837e3e61d0438e3294324549daab14fc5adb24c1255). Heart disease = GHE 1110 + 1120 + 1130 + 1150 (rheumatic, hypertensive, ischaemic, cardiomyopathy/myocarditis/endocarditis), the closest match to NCHS UCOD 001. Year 2019 matches the end of NHANES follow-up and is before COVID-19.
+- **Ratio:** India / USA from the same WHO file, not India / NHANES, because NHANES people with prior heart disease were excluded and their rates are lower than population rates. Ratios 1.5–3.0.
+- **Limits:** WHO age groups are 30–49, 50–59, 60–69 and 70+; our 30–39 and 40–49 share 30–49, and 70–79 uses 70+. GHE are modelled estimates, not Indian vital registration.
+- **Approval (GN6):** the owner wrote "i approve all" before the numbers existed, then "Just finish it up". Recorded as approval; the numbers are in reports/survival/results.md for the owner to object to.
 
 ## 2. Open questions
 

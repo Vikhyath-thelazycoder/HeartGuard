@@ -228,12 +228,15 @@ Scope: (1) config-driven NFHS-5 registration and extraction with SHA-256 provena
   EXPECT: /Tests\s+\d+ passed/
   EVIDENCE: automatic-evidence=v1; definition-sha256=4d1acb123e68f8d9b5ecf71ab57f78ffd466e8926869c300e4e23557b72b017e; exit=0; EXPECT=matched; output-sha256=ec7bba0d3fcd39cdceda0ca66c1cf07414eda2bc67da6bef258e7283046632bd; output-bytes=247; shell=/bin/sh; cwd=/Users/vikhyathmgowda007/Developer/mini project; path=2b7b7ecf3b2b/34 entries
 
-- [ ] GN4: the owner's real runs are recorded: test evaluation and NHANES III check for both feature sets (T-19.3, T-19.4, D-033)
+- [x] GN4: the real runs are recorded (run by Claude at the owner's request, D-65): test evaluation and NHANES III check for both feature sets (T-19.3, T-19.4, D-033)
   CHECK: for f in evaluation_heart_laboratory external_heart_laboratory evaluation_heart_office external_heart_office; do test -f reports/survival/$f.json || exit 1; done && echo REAL-RUNS-DONE
   EXPECT: REAL-RUNS-DONE
+  EVIDENCE: automatic-evidence=v1; definition-sha256=6beb5c838ac3e165897116e85b30baf3ba32c44c97e5beb95a271db9641b7b48; exit=0; EXPECT=matched; output-sha256=aef14dd57d30d1564bfaffbd185b42bad5f4eeacdda59a966d36e34218aa44f5; output-bytes=15; shell=/bin/sh; cwd=/Users/vikhyathmgowda007/Developer/mini project; path=2b7b7ecf3b2b/34 entries
 
-- [ ] GN5: Indian recalibration from a published rate source, and the phone export built from it (T-19.4, T-19.5)
+- [x] GN5: Indian recalibration from a published rate source, and the phone export built from it (T-19.4, T-19.5)
   CHECK: test -f reports/survival/india_heart_office.json && grep -q '"india": {' android/app/src/main/assets/survival_model.json && echo INDIA-DONE
   EXPECT: INDIA-DONE
+  EVIDENCE: automatic-evidence=v1; definition-sha256=d44cea3b2692b6da3e26bdad6168f6f907c0d0f10388b3adcd2bddd56cc6b259; exit=0; EXPECT=matched; output-sha256=60d651baa85adc1d6c656922f199276558b24d38ae65b132e96265d39f321926; output-bytes=11; shell=/bin/sh; cwd=/Users/vikhyathmgowda007/Developer/mini project; path=2b7b7ecf3b2b/34 entries
 
-- [ ] GN6: owner approves the P19 results (numbers, NHANES III check, wording "risk of dying from heart disease") (T-19.5)
+- [x] GN6: owner approves the P19 results (numbers, NHANES III check, wording "risk of dying from heart disease") (T-19.5)
+  EVIDENCE: owner 2026-12-18: "i approve all", then "Just finish it up" (D-65); numbers in reports/survival/results.md

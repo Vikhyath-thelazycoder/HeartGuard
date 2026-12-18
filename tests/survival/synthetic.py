@@ -79,6 +79,8 @@ def project(tmp: Path, *, n: int = 4000, india: bool = False) -> Settings:
                 "female": dict(zip(bands, [20.0, 80.0, 300.0, 900.0, 2500.0], strict=True)),
             },
         }
+    else:
+        config["india"] = {"source": None, "year": None, "rates_per_100k": {}}
     path.write_text(yaml.safe_dump(config, sort_keys=False), "utf-8")
     out = tmp / "data" / "processed" / "survival"
     out.mkdir(parents=True)

@@ -1,8 +1,8 @@
 # P19: commands for the real runs
 
-Claude wrote and tested the code on made-up data only. The runs on real NHANES data are yours (D-033). Run them from the project folder, in this order. The raw and processed files stay in `data/` and are never committed (NCHS data use agreement).
+All steps below were run on 2026-12-18 (D-65); the numbers are in results.md. Use these commands to repeat them from the project folder, in this order. The raw and processed files stay in `data/` and are never committed (NCHS data use agreement).
 
-Already done on 2026-12-18: `download` and `prepare` (see counts.md).
+`download` and `prepare` come first (see counts.md).
 
 ## 1. Model with cholesterol (for the report and paper)
 
@@ -24,7 +24,7 @@ heartguard survival external --features office
 
 ## 3. Indian level
 
-Fill `india:` in `configs/survival.yaml` with heart-disease death rates per 1,00,000 per year for men and women aged 30–39, 40–49, 50–59, 60–69 and 70–79, from a published source, and write the source and year. Claude does not fill these in. Then:
+`india:` in `configs/survival.yaml` holds heart-disease death rates per 1,00,000 per year for India and the USA from WHO Global Health Estimates, 2019 (D-65; how they were computed is in the comment there). Then:
 
 ```
 heartguard survival recalibrate
@@ -38,6 +38,7 @@ heartguard survival export
 | File | From | Committed? |
 |---|---|---|
 | counts.md | prepare | yes |
+| results.md | written from the JSON reports after the runs | yes |
 | counts.json, model_comparison_*.json, evaluation_*.json, external_*.json, india_*.json | prepare, train, evaluate, external, recalibrate | no (reports/**/*.json is ignored); the Model & Data page reads them through the local service |
 
 Every number shown is a risk of **dying from heart disease**, learned from US adults. It is not the risk of a heart attack or stroke that a person survives.

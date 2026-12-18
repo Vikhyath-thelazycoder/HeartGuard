@@ -67,10 +67,20 @@ evaluation:
   seed: 19
   deciles: 10
 
-# Indian recalibration (T-19.4). Rates are heart-disease deaths per 100,000 person-years by
-# sex and age band, from a published Indian source the owner chooses. Empty until then; the
-# recalibrate command refuses to run without them (never invented).
+# Indian recalibration (T-19.4, D-65). Heart-disease deaths per 100,000 per year by sex and age
+# band, India and USA from the same published source, so the ratio compares like with like.
+# Source file: deaths_bycountry_age_sex_2019_2026-10-01.xlsx (WHO GHE page, sha256 7d556dc6...).
+# Heart disease = GHE codes 1110 rheumatic + 1120 hypertensive + 1130 ischaemic + 1150
+# cardiomyopathy, myocarditis, endocarditis (closest to NCHS UCOD 001); deaths ('000) / population
+# ('000) per sex and WHO age group. WHO groups are wider than ours: 30-39 and 40-49 both use
+# WHO 30-49, and 70-79 uses WHO 70+ (includes 80+, so that band's rate is too high in both
+# countries; India's 70+ is younger, so its ratio is if anything too low). Limitation, D-65.
 india:
-  source: null
-  year: null
-  rates_per_100k: {}
+  source: "WHO Global Health Estimates 2023: Deaths by Cause, Age, Sex, by Country, 2000-2023 (Geneva, WHO, 2026)"
+  year: 2019
+  rates_per_100k:
+    male: {"30-39": 78.2, "40-49": 78.2, "50-59": 331.7, "60-69": 710.8, "70-79": 1961.5}
+    female: {"30-39": 36.8, "40-49": 36.8, "50-59": 191.3, "60-69": 449.9, "70-79": 1655.0}
+  us_reference_per_100k:
+    male: {"30-39": 34.1, "40-49": 34.1, "50-59": 160.9, "60-69": 352.4, "70-79": 1340.4}
+    female: {"30-39": 14.2, "40-49": 14.2, "50-59": 63.6, "60-69": 150.3, "70-79": 1069.7}

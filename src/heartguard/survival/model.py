@@ -507,14 +507,28 @@ def recalibrate_india(
     data, _ = survival_data(read_table(settings, "nhanes"), config, outcome, feature_set)
     train_data = data.subset(assign_splits(config, data) == "train")
     us = us_rates(train_data, config)
-    ratios, borrowed = india_ratios(dict(config.india.rates_per_100k.items()), us)
+    reference = config.india.us_reference_per_100k
+    if reference:
+        india = config.india.rates_per_100k
+        ratios = {
+            sex: {b: round(india[sex][b] / reference[sex][b], 4) for b in AGE_BANDS}
+            for sex in ("male", "female")
+        }
+        borrowed: dict[str, dict[str, str]] = {"male": {}, "female": {}}
+        basis = (
+            "the Indian to the US heart-disease death rate from the same published source "
+            "and cause definition"
+        )
+    else:
+        ratios, borrowed = india_ratios(dict(config.india.rates_per_100k.items()), us)
+        basis = "the published Indian to the observed US (NHANES training split) rate"
     report = {
         "method": (
-            "Cumulative hazard scaled by the ratio of the published Indian to the observed US "
-            "(NHANES training split) heart-disease death rate for the same sex and age band. "
+            f"Cumulative hazard scaled by the ratio of {basis}, for the same sex and age band. "
             "Risk-factor effects are kept from the US model. NFHS-5 has no cholesterol, so "
             "risk-factor means are not re-centred; this is stated as a limitation."
         ),
+        "us_reference_per_100k": reference or None,
         "outcome": outcome,
         "feature_set": feature_set,
         "india_source": config.india.source,

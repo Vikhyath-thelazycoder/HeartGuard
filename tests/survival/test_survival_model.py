@@ -8,6 +8,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+import yaml
 
 from heartguard.cli import main
 from heartguard.cohort import metrics
@@ -205,3 +206,18 @@ def test_shared_fixture_matches_python() -> None:
         assert [got["india"][h] for h in data["model"]["horizons_years"]] == pytest.approx(
             case["india"], rel=1e-12
         )
+
+
+def test_same_source_reference_gives_like_for_like_ratios(tmp_path: Path) -> None:
+    settings = project(tmp_path, n=1500, india=True)
+    path = tmp_path / "configs" / "survival.yaml"
+    config = yaml.safe_load(path.read_text("utf-8"))
+    config["india"]["us_reference_per_100k"] = {
+        sex: {b: v / 2 for b, v in bands.items()}
+        for sex, bands in config["india"]["rates_per_100k"].items()
+    }
+    path.write_text(yaml.safe_dump(config, sort_keys=False), "utf-8")
+    report = model.recalibrate_india(settings)
+    assert all(r == 2.0 for bands in report["ratios"].values() for r in bands.values())
+    assert report["borrowed"] == {"male": {}, "female": {}}
+    assert "same published source" in report["method"]

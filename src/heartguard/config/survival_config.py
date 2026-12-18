@@ -82,17 +82,28 @@ class India(_Strict):
     source: str | None
     year: int | None
     rates_per_100k: dict[Literal["male", "female"], dict[str, float]]
+    # US rates from the same source and cause definition. When given, the ratio is India / this
+    # (like with like); without it the ratio uses the NHANES training split (D-65).
+    us_reference_per_100k: dict[Literal["male", "female"], dict[str, float]] = Field(
+        default_factory=dict
+    )
 
     @model_validator(mode="after")
     def _complete(self) -> India:
         if not self.rates_per_100k:
+            if self.us_reference_per_100k:
+                raise ValueError("india us_reference_per_100k given without rates_per_100k")
             return self
         if self.source is None or self.year is None:
             raise ValueError("india rates need a source and a year")
-        for sex in ("male", "female"):
-            bands = self.rates_per_100k.get(sex, {})
-            if tuple(bands) != AGE_BANDS or min(bands.values()) <= 0:
-                raise ValueError(f"india rates for {sex} must give {AGE_BANDS}, all positive")
+        tables = {"rates_per_100k": self.rates_per_100k}
+        if self.us_reference_per_100k:
+            tables["us_reference_per_100k"] = self.us_reference_per_100k
+        for name, table in tables.items():
+            for sex in ("male", "female"):
+                bands = table.get(sex, {})
+                if tuple(bands) != AGE_BANDS or min(bands.values()) <= 0:
+                    raise ValueError(f"india {name} for {sex} must give {AGE_BANDS}, all positive")
         return self
 
     @property

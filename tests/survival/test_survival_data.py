@@ -338,6 +338,19 @@ def test_config_rejects_bad_horizons_and_india(tmp_path: Path) -> None:
             tmp_path / "b",
             {"india": {"source": None, "year": None, "rates_per_100k": {"male": {"30-39": 1.0}}}},
         )
+    bands = {b: 10.0 for b in ("30-39", "40-49", "50-59", "60-69", "70-79")}
+    with pytest.raises(ConfigError):  # reference table must be complete too
+        _with(
+            tmp_path / "c",
+            {
+                "india": {
+                    "source": "x",
+                    "year": 2019,
+                    "rates_per_100k": {"male": bands, "female": bands},
+                    "us_reference_per_100k": {"male": bands},
+                }
+            },
+        )
 
 
 def test_real_config_matches_the_plan(config: SurvivalConfig) -> None:
@@ -345,4 +358,7 @@ def test_real_config_matches_the_plan(config: SurvivalConfig) -> None:
     assert config.steps == 20 and config.step_of(1.5) == 3
     assert config.outcomes["heart"].codes == ["001"]
     assert 2015 not in config.outcomes["heart_stroke"].cycles  # 005 not released for 2015-2018
-    assert not config.india.ready  # never invented: filled from a published source by the owner
+    # D-65: WHO GHE 2019, India and US from the same file, so the ratio is like with like
+    assert config.india.ready and config.india.year == 2019
+    assert "WHO Global Health Estimates" in str(config.india.source)
+    assert set(config.india.us_reference_per_100k) == {"male", "female"}
