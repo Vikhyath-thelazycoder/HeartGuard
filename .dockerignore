@@ -1,0 +1,13 @@
+**
+!src/heartguard/**/*.py
+!configs/*.yaml
+!configs/*.json
+!requirements.txt
+!frontend/package*.json
+!frontend/*.html
+!frontend/vite.config.js
+!frontend/scripts/**
+!frontend/public/**
+!frontend/src/**
+!android/app/src/main/assets/ecg_model.json
+!android/app/src/main/assets/survival_model.json

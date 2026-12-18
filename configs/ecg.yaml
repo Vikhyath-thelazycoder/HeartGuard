@@ -1,0 +1,48 @@
+# P20 ECG irregular-rhythm model (D-59, D-66). Public PhysioNet data, ODC-BY 1.0 (docs/02 §13).
+download:
+  physionet: "https://physionet.org/files"
+  cinc2017: {project: "challenge-2017/1.0.0", files: ["training2017.zip", "REFERENCE-v3.csv"]}
+  # MIT-BIH Arrhythmia (48 half-hour records) and MIT-BIH Atrial Fibrillation (23 records with
+  # signals; 00735 and 03665 have none). Used only as external checks, never for training.
+  mitdb:
+    project: "mitdb/1.0.0"
+    records: ["100", "101", "102", "103", "104", "105", "106", "107", "108", "109", "111", "112",
+              "113", "114", "115", "116", "117", "118", "119", "121", "122", "123", "124", "200",
+              "201", "202", "203", "205", "207", "208", "209", "210", "212", "213", "214", "215",
+              "217", "219", "220", "221", "222", "223", "228", "230", "231", "232", "233", "234"]
+  afdb:
+    project: "afdb/1.0.0"
+    records: ["04015", "04043", "04048", "04126", "04746", "04908", "04936", "05091", "05121",
+              "05261", "06426", "06453", "06995", "07162", "07859", "07879", "07910", "08215",
+              "08219", "08378", "08405", "08434", "08455"]
+
+# Everything is brought to the kit's rate and length (configs/iot.yaml ecg_hz, ecg_recording_seconds).
+signal:
+  fs: 250
+  seconds: 30
+  min_seconds: 9           # shortest PhysioNet 2017 record; shorter device recordings are refused
+  bandpass_hz: [0.5, 40.0]
+  bandpass_order: 2        # Butterworth, run forwards and backwards (zero phase)
+  integrate_seconds: 0.15  # QRS energy window
+  refractory_seconds: 0.25 # at most 240 beats per minute
+  threshold: 0.3           # share of the typical beat energy (median of 2-s block maxima)
+  min_beats: 5             # fewer: the rhythm features are missing
+
+classes: ["N", "A", "O", "~"]   # normal, atrial fibrillation, other rhythm, too noisy
+class_names: {N: "Normal rhythm", A: "Atrial fibrillation", O: "Other rhythm", "~": "Too noisy"}
+
+split:
+  seed: 20261218
+  fractions: {train: 0.7, validation: 0.1, test: 0.2}   # stratified by class
+
+candidates:
+  xgboost: {n_estimators: 1000, max_depth: 4, learning_rate: 0.05, subsample: 0.8,
+            colsample_bytree: 0.8, min_child_weight: 2}
+  cnn: {epochs: 25, batch_size: 64, learning_rate: 0.001, channels: [16, 32, 64, 64], seed: 7,
+        downsample: 2}
+
+# Challenge score: mean F1 of N, A and O (noise excluded), as in Clifford et al. 2017.
+selection: {metric: "challenge_f1"}
+published_baseline_f1: 0.83   # best hidden-test score in the 2017 challenge (Clifford et al. 2017)
+
+evaluation: {bootstrap: 200, seed: 23}

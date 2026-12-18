@@ -1,0 +1,21 @@
+schema_version: 1
+api:
+  host: 127.0.0.1          # never 0.0.0.0 in v1
+  port: 8000
+  cors_allow_origins: ["http://127.0.0.1:5173", "http://localhost:5173"]   # Vite dev origin
+  max_body_bytes: 16384
+locale:
+  country: IN
+  emergency_number: "112"
+  units: metric
+# Fictional people for demonstrations (docs/09 §5). Values must validate as a RiskRequest.
+demo_profiles:
+  - name: Ravi
+    description: 57, smokes, high blood pressure
+    values: {age: 57, sex: male, smoking: current, sbp: 152, cholesterol_mg_dl: 248, diabetes: "no", height_cm: 170, weight_kg: 82, smokeless_tobacco: false}
+  - name: Meena
+    description: 47, has diabetes, cholesterol not known
+    values: {age: 47, sex: female, smoking: never, sbp: 134, diabetes: "yes", height_cm: 156, weight_kg: 64, smokeless_tobacco: false}
+  - name: Arjun
+    description: 32, uses gutka (too young for the 10-year model)
+    values: {age: 32, sex: male, smoking: never, sbp: 124, cholesterol_mg_dl: 182, diabetes: "no", height_cm: 175, weight_kg: 71, smokeless_tobacco: true}

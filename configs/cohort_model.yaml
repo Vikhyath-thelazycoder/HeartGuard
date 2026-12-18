@@ -1,0 +1,61 @@
+# 10-year prediction models on the simulated cohort (P15; docs/26 §6). Design choices, not results.
+# Features are read from one visit only (year 0, or the landmark visit), so no later measurement
+# can leak into a prediction of an earlier outcome. Outcome: first MI or stroke within the horizon; non-CVD death
+# competes; dropout censors.
+schema_version: 1
+cohort: main                          # data/simulated/<cohort>/
+horizon_years: 10
+# Landmark predictions (T-15.7): from the visit at year L, predict the next (horizon - L) years
+# using that visit's measurements. 0 = baseline. Year 10 is the end of follow-up, so nothing after
+# it can be predicted or checked.
+landmarks: [0, 1, 5]
+
+features:                             # name -> column of the baseline visit (+ sex, residence)
+  age: {from: age}
+  sbp: {from: sbp}
+  total_cholesterol_mmol: {from: total_cholesterol_mmol}
+  hdl_mmol: {from: hdl_mmol}
+  male: {from: sex, equals: male}
+  urban: {from: residence, equals: urban}
+  current_smoker: {from: smoking, equals: current}
+  diabetes: {from: diabetes}
+  bp_treated: {from: bp_treated}
+  statin: {from: statin}
+
+split:
+  seed: 20261019
+  fractions: {train: 0.70, validation: 0.10, calibration: 0.10, test: 0.10}
+  stratify_on: [cvd_event, sex]
+
+candidates:                           # every model predicts the cumulative incidence at years 1..horizon
+  dummy: {}                           # Aalen-Johansen incidence of the training split, same for everyone
+  cox: {l2: 0.0001, max_iter: 200}    # cause-specific Cox (CVD and death), Breslow baselines
+  discrete_logistic: {C: 1.0, max_iter: 500}       # multinomial person-year hazards
+  discrete_xgboost:                   # multi-class person-year hazards (gradient-boosted trees)
+    n_estimators: 300
+    max_depth: 4
+    learning_rate: 0.05
+    subsample: 0.8
+    colsample_bytree: 1.0
+    min_child_weight: 50
+    tree_method: hist
+
+selection:
+  split: validation
+  metric: integrated_brier            # mean IPCW Brier score over years 1..horizon (lower is better)
+  tie_break_relative: 0.01
+  simplicity_order: [dummy, cox, discrete_logistic, discrete_xgboost]
+
+calibration:
+  split: calibration
+  method: logistic_recalibration      # logit(p') = a + b logit(p), IPCW-weighted, at the horizon
+  apply_if_slope_outside: [0.95, 1.05]
+  apply_if_oe_outside: [0.95, 1.05]
+
+evaluation:
+  bootstrap: 100
+  seed: 20261020
+  true_risk_paths: 20                 # Monte Carlo paths per test person for the estimand
+  deciles: 10
+  illustrative_thresholds: [0.10, 0.20]   # reporting only; no threshold is used to decide anything
+  shap_sample: 5000

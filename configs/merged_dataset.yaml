@@ -1,0 +1,55 @@
+# One source-tagged table from every dataset (T-14.6, D-051).
+# Adding a dataset (NFHS-6, LASI, ...) = one more entry under `sources`; no code change.
+# Every row keeps `source` and `source_kind`, so simulated people are never mixed up with real
+# survey respondents (D-048); results are always reported by source.
+# Paths are relative to data/. A column a source does not have is left empty.
+schema_version: 1
+output: merged/merged_observations.parquet
+
+columns:
+  record_id: {kind: text}
+  sex: {kind: category, levels: [female, male]}
+  age_years: {kind: number}
+  residence: {kind: category, levels: [rural, urban]}
+  sbp_mmhg: {kind: number}
+  total_cholesterol_mmol: {kind: number}
+  hdl_mmol: {kind: number}
+  current_smoker: {kind: yes_no}
+  diabetes: {kind: yes_no}
+  bp_treated: {kind: yes_no}
+  bmi: {kind: number}
+  random_glucose_mg_dl: {kind: number}
+
+sources:
+  - id: nfhs5
+    kind: survey
+    description: "NFHS-5 India 2019-21, cleaned model frame (P3)"
+    file: processed/model_frame.parquet
+    columns:
+      record_id: {from: record_id}
+      sex: {from: sex}
+      age_years: {from: age_years}
+      residence: {from: residence, map: {1: urban, 2: rural}}   # DHS v025
+      sbp_mmhg: {from: systolic_bp_mean}
+      current_smoker: {from: smokes_tobacco, map: {1: true, 0: false}}
+      diabetes: {from: has_diabetes, map: {1: true, 0: false}}
+      bmi: {from: bmi}
+      random_glucose_mg_dl: {from: random_glucose}
+
+  - id: simulated_cohort
+    kind: simulated
+    description: "Simulated cohort (10 lakh people, parameters from published Indian studies), baseline visit"
+    file: simulated/main/visits.parquet
+    join: {file: simulated/main/outcomes.parquet, key: person_id}
+    filter: {visit_year: 0}
+    columns:
+      record_id: {from: person_id}
+      sex: {from: sex}
+      age_years: {from: age}
+      residence: {from: residence}
+      sbp_mmhg: {from: sbp}
+      total_cholesterol_mmol: {from: total_cholesterol_mmol}
+      hdl_mmol: {from: hdl_mmol}
+      current_smoker: {from: smoking, map: {current: true, never: false, former: false}}
+      diabetes: {from: diabetes}
+      bp_treated: {from: bp_treated}

@@ -1,0 +1,64 @@
+# Medical-safety copy and banned wording (T-8.1, docs/15). Reviewed at Gate I.
+schema_version: 1
+
+# Case-insensitive regular expressions that must not appear in any user-visible text:
+# frontend HTML/JS/JSON, guidance YAML, app config and API message templates.
+banned_patterns:
+  - '100\s?%\s?safe'
+  - '\bguarantee'
+  - '\bdefinitely\b'
+  - 'clinically certain'
+  - 'clinically validated'
+  - 'doctor[- ]approved'
+  - 'diagnos(e|is|ed) you'
+  - 'you (have|do not have|don''t have) heart disease'
+  - 'you will (get|have) a heart attack'
+  - 'years longer'
+  - 'live longer by'
+  - '\bcauses? your\b'
+  - '\bcaused your\b'
+  - 'stop taking'
+  - 'start taking'
+  - '\bdosage\b'
+  - '\b\d+\s?mg\b(?!\s?/\s?dl)'   # doses like "75 mg"; mg/dL lab units are allowed
+  - 'prescri'
+  - 'confidence score'
+  - '%\s?reliable'
+  - '\byou are (safe|healthy)\b'
+  - 'life expectancy'
+
+# Allowed phrases that contain a banned pattern on purpose (exact, case-insensitive).
+exemptions:
+  - 'not a guarantee'   # required What-If disclaimer wording
+
+# Emergency panel (docs/15 §5). Symptom list from the WHO CVD fact sheet (who_cvd_factsheet).
+emergency:
+  title: Emergency
+  message: >-
+    Chest pain or discomfort, pain spreading to the arms, jaw or back, shortness of breath,
+    a cold sweat, nausea or light-headedness? Call {number} now or go to the nearest hospital
+    emergency department. Do not use this tool to decide whether to get help.
+  source_ref: who_cvd_factsheet
+
+disclaimers:
+  site: Educational prototype — not a medical device and not a diagnosis.
+  estimate: >-
+    This is an estimate for people with values like yours, not a diagnosis or a certainty.
+  medicine: Only a doctor can decide whether you need any medicine.
+  privacy: Your answers stay on this computer and are not saved.
+  what_if:
+    - These are model estimates, not a guarantee of what will happen.
+    - Real change depends on many things the model does not include.
+    - The model was built from groups of people, so it cannot predict one person exactly.
+    - Some changes (like lowering blood pressure or cholesterol) may need a doctor's help.
+    - Changing or starting any medicine is only for a doctor to decide.
+
+# Result-aware check-up message (D-26): only its strength changes.
+checkup_nudge:
+  higher_from_percent: 10   # WHO chart band "10% to <20%" and above (docs/09 §F)
+  higher: >-
+    Your estimate is on the higher side. Please see a doctor soon to discuss your heart
+    health, and take your blood pressure and cholesterol readings with you.
+  lower: >-
+    Regular check-ups are a good idea for everyone. A lower estimate does not mean your
+    heart is healthy.

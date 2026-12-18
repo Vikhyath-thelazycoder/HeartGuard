@@ -1,0 +1,62 @@
+# Raw survey sources. Survey data never enters git (data/ is ignored).
+# Adding a source (e.g. NFHS-6 when its unit-level data is released, D-34/OQ-14) =
+# a new entry here + its variable names in feature_schema.yaml. Respondent files also state who was
+# interviewed (sex, eligible_age); the model's age support per sex is the union across sources.
+schema_version: 1
+ingestion:
+  chunk_rows: 10000                    # rows per Stata read; DHS rows are wide, keep peak memory low
+  max_uncompressed_bytes: 40000000000  # refuse archive members larger than this (zip-bomb guard)
+  min_free_disk_bytes: 2000000000      # headroom required beyond the member size before unpacking
+sources:
+  - id: nfhs5_women_ir
+    dataset: nfhs5
+    respondent_file: women
+    sex: female
+    eligible_age: [15, 49]             # NFHS-5 eligible women: 15-49
+    name: "NFHS-5 India 2019-21, women's recode (IR), Stata"
+    publisher: "IIPS / MoHFW, distributed by The DHS Program"
+    landing_page: https://dhsprogram.com/
+    data_year: "2019-21"
+    format: stata
+    member_pattern: "IAIR7*FL.DTA"     # DHS naming convention; confirmed against the zip at registration
+    expected_records: 724115
+    expected_records_source: >-
+      World Bank Microdata Library, catalog 4482, file REC11 (checked 2026-10-12).
+      REC01 lists 747,176 rows, which may include non-completed interviews (v015).
+    sha256: a67f097e54d2a398ec862e36053aa7e5fa6690821cf21b321995288547471cd6  # IAIR7EDT.zip, registered 2026-10-17
+    count_mismatch_note: null          # set only by a Gate A approval
+    terms: "DHS Program terms of use (accepted at registration; project HEARTWISE approved for India): use only for the registered research project; no redistribution; no attempt to identify respondents; cite IIPS and ICF (2021) NFHS-5 2019-21 India report; share resulting publications with DHS. Record: docs/evidence/P2_dhs_access_and_terms.md"
+  - id: nfhs5_men_mr
+    dataset: nfhs5
+    respondent_file: men
+    sex: male
+    eligible_age: [15, 54]             # NFHS-5 eligible men: 15-54
+    name: "NFHS-5 India 2019-21, men's recode (MR), Stata"
+    publisher: "IIPS / MoHFW, distributed by The DHS Program"
+    landing_page: https://dhsprogram.com/
+    data_year: "2019-21"
+    format: stata
+    member_pattern: "IAMR7*FL.DTA"
+    expected_records: 101839
+    expected_records_source: >-
+      World Bank Microdata Library, catalog 4482, file MREC11 (checked 2026-10-12).
+      MREC01 lists 111,179 rows, which may include non-completed interviews (mv015).
+    sha256: 4ce9d854ec12d35c5de4a719f3f0b5ae2974797a21d8a779e3d03a2378c941bb  # IAMR7EDT.zip, registered 2026-10-17
+    count_mismatch_note: null
+    terms: "DHS Program terms of use (accepted at registration; project HEARTWISE approved for India): use only for the registered research project; no redistribution; no attempt to identify respondents; cite IIPS and ICF (2021) NFHS-5 2019-21 India report; share resulting publications with DHS. Record: docs/evidence/P2_dhs_access_and_terms.md"
+  - id: nfhs5_household_pr
+    dataset: nfhs5
+    respondent_file: household
+    name: "NFHS-5 India 2019-21, household member recode (PR), Stata — men's height and weight"
+    publisher: "IIPS / MoHFW, distributed by The DHS Program"
+    landing_page: https://dhsprogram.com/
+    data_year: "2019-21"
+    format: stata
+    member_pattern: "IAPR7*FL.DTA"
+    expected_records: 2843917
+    expected_records_source: >-
+      World Bank Microdata Library, catalog 4482, file RECH1 (household schedule, one row
+      per household member; checked 2026-10-17).
+    sha256: 320b7b406d7f826de46af45aef5488c1621a0ab269ffd7ab500aac0b9d0a9b55  # IAPR7EDT.zip, registered 2026-10-17
+    count_mismatch_note: null
+    terms: "DHS Program terms of use (accepted at registration; project HEARTWISE approved for India): use only for the registered research project; no redistribution; no attempt to identify respondents; cite IIPS and ICF (2021) NFHS-5 2019-21 India report; share resulting publications with DHS. Record: docs/evidence/P2_dhs_access_and_terms.md"

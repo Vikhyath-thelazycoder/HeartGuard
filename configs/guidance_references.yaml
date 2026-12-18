@@ -1,0 +1,132 @@
+# Curated guidance references (T-8.2, docs/15 §6). Every entry was opened and read on
+# `last_checked`; summaries paraphrase only what the page says. No reference may be added
+# without opening the page. Tests warn when last_checked is older than 12 months.
+#
+# Not included (could not be opened from the build environment on 2026-10-12; add only
+# after a team member opens them): MoHFW NP-NCD screening pages, 112.gov.in.
+schema_version: 1
+staleness_months: 12
+references:
+  - ref_id: who_cvd_factsheet
+    organisation: World Health Organization
+    title: Cardiovascular diseases (CVDs) — fact sheet
+    url: https://www.who.int/news-room/fact-sheets/detail/cardiovascular-diseases-(cvds)
+    publication_or_review_date: "2025-07-31"
+    last_checked: "2026-10-12"
+    topic: warning_signs
+    intended_use: Heart-attack and stroke warning signs; main behavioural risk factors.
+    limitations: Global fact sheet, not India-specific.
+  - ref_id: who_hypertension_factsheet
+    organisation: World Health Organization
+    title: Hypertension — fact sheet
+    url: https://www.who.int/news-room/fact-sheets/detail/hypertension
+    publication_or_review_date: "2025-09-25"
+    last_checked: "2026-10-12"
+    topic: know_your_numbers
+    intended_use: Why blood pressure must be measured and general prevention habits.
+    limitations: General information; diagnosis and treatment are for a health professional.
+  - ref_id: who_physical_activity_factsheet
+    organisation: World Health Organization
+    title: Physical activity — fact sheet
+    url: https://www.who.int/news-room/fact-sheets/detail/physical-activity
+    publication_or_review_date: "2024-06-26"
+    last_checked: "2026-10-12"
+    topic: physical_activity
+    intended_use: Weekly activity recommendation for adults.
+    limitations: Full detail is in the linked WHO guidelines.
+  - ref_id: who_healthy_diet_factsheet
+    organisation: World Health Organization
+    title: Healthy diet — fact sheet
+    url: https://www.who.int/news-room/fact-sheets/detail/healthy-diet
+    publication_or_review_date: "2026-01-26"
+    last_checked: "2026-10-12"
+    topic: diet
+    intended_use: Salt, fruit and vegetables, fats and sugars for adults.
+    limitations: Global guidance; not tailored to individual conditions.
+  - ref_id: who_tobacco_factsheet
+    organisation: World Health Organization
+    title: Tobacco and nicotine — fact sheet
+    url: https://www.who.int/news-room/fact-sheets/detail/tobacco
+    publication_or_review_date: "2026-06-26"
+    last_checked: "2026-10-12"
+    topic: tobacco
+    intended_use: All forms of tobacco, including smokeless, are harmful; support improves quitting.
+    limitations: Does not list national quit lines.
+  - ref_id: ntcp_quitline
+    organisation: National Tobacco Control Programme, MoHFW, Government of India
+    title: National Tobacco Control Programme — home page (quit line)
+    url: https://ntcp.mohfw.gov.in/
+    publication_or_review_date: not stated
+    last_checked: "2026-10-12"
+    topic: tobacco
+    intended_use: Free national quit line 1800 11 2356 and mCessation missed-call number 011 22901701.
+    limitations: Service details may change; check the page.
+  - ref_id: icmr_nin_dgi_2024
+    organisation: ICMR-National Institute of Nutrition, Hyderabad
+    title: Dietary Guidelines for Indians — 2024 (revised edition)
+    url: https://www.nin.res.in/
+    publication_or_review_date: "2024-05-08"
+    last_checked: "2026-10-12"
+    topic: diet
+    intended_use: >-
+      Indian adult advice: salt not more than 5 g a day (Guideline 11, p 73); cooking oil 25-30 g
+      a day and added sugar 20-25 g a day (Guideline 1, p 1); 30-60 minutes of moderate activity
+      on at least five days a week plus muscle strengthening on two days (Guideline 10, p 69).
+    limitations: >-
+      Read from the PDF supplied by the project owner (148 pages); the PDF is not
+      redistributed with the site. Page numbers are the printed page numbers.
+  - ref_id: who_alcohol_factsheet
+    organisation: World Health Organization
+    title: Alcohol — fact sheet
+    url: https://www.who.int/news-room/fact-sheets/detail/alcohol
+    publication_or_review_date: "2024-06-28"
+    last_checked: "2026-10-12"
+    topic: alcohol
+    intended_use: No level of alcohol is risk-free; links with heart disease.
+    limitations: Global fact sheet.
+
+# Topic cards on Home §F. Text is general and identical for every user (D-18, D-26).
+topics:
+  - topic_id: warning_signs
+    title: Know the warning signs
+    summary: >-
+      Pain or discomfort in the centre of the chest, or in the arms, left shoulder, elbows,
+      jaw or back; difficulty breathing; nausea; feeling light-headed; a cold sweat. Sudden
+      weakness or numbness on one side, trouble speaking, seeing or walking can be a stroke.
+      Get medical help immediately.
+    references: [who_cvd_factsheet]
+  - topic_id: physical_activity
+    title: Move more
+    summary: >-
+      Aim for 30 to 60 minutes of moderate activity, such as brisk walking, on at least five
+      days a week, plus muscle-strengthening exercise on two days. Sit less, and get up and
+      move every few hours.
+    references: [icmr_nin_dgi_2024, who_physical_activity_factsheet]
+  - topic_id: tobacco
+    title: Quit tobacco in every form
+    summary: >-
+      Cigarettes, bidis, gutka, khaini and other smokeless tobacco all harm the heart; there
+      is no safe level of tobacco. Support more than doubles the chance of quitting: the
+      free national quit line is 1800 11 2356.
+    references: [who_tobacco_factsheet, ntcp_quitline]
+  - topic_id: know_your_numbers
+    title: Know your numbers
+    summary: >-
+      High blood pressure usually has no symptoms; the only way to know is to have it
+      measured. Ask a health worker to check your blood pressure, blood sugar and
+      cholesterol regularly.
+    references: [who_hypertension_factsheet]
+  - topic_id: diet
+    title: Eat for your heart
+    summary: >-
+      Keep salt to 5 grams a day or less (about one teaspoon; papads, sauces, ketchup and
+      canned foods add a lot of salt), cooking oil to 25-30 grams a day and added sugar to 20-25 grams a
+      day. Eat plenty of vegetables, fruit and pulses, and avoid foods high in fat, sugar and
+      salt.
+    references: [icmr_nin_dgi_2024, who_healthy_diet_factsheet]
+  - topic_id: alcohol
+    title: Less alcohol is better
+    summary: >-
+      No amount of alcohol is risk-free, and drinking is linked with heart disease. Drinking
+      less, or not at all, is better for the heart.
+    references: [who_alcohol_factsheet]

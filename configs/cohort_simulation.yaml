@@ -1,0 +1,154 @@
+# Simulated Indian cohort (T-13.3; mechanism in docs/26 §8; sources in docs/27).
+# Every parameter states its source and check level:
+#   V verified in the primary source · S summary only · A assumption (docs/26 §5) · D design choice.
+# Large tables are read from docs/evidence/*.json and pinned by SHA-256, never retyped here.
+# Changing a value changes the simulated data: record the reason in docs/22.
+# Results are always labelled "Simulated cohort" (D-048); rows carry source = simulated_cohort (D-051).
+schema_version: 1
+
+tables:
+  srs_nqx:
+    file: docs/evidence/P13_srs_2016_20_nqx.json
+    sha256: 58c2f63520c6a110d050625b0a4a94ca61cd5d27aa59f7ab161eb12e8c66b45f
+    source: "SRS Abridged Life Tables 2016-20 (docs/26 §4.6a)"
+    level: V
+  ncdrisc:
+    file: docs/evidence/P13_ncdrisc_india.json
+    sha256: 7f366aa28bfa93598428b2639f59acc8321fb7b67749e6c7f2f19c7c47d9c4eb
+    source: "NCD-RisC India: SBP 2015, cholesterol 2018, hypertension cascade 2019 (docs/26 §4.1a)"
+    level: V
+
+cohort:
+  dataset_source: simulated_cohort          # value of the source column after the merge (D-051)
+  size: {value: 1000000, source: "owner, D-050 (at least 10 lakh)", level: D}
+  sex_share:
+    value: {male: 0.70, female: 0.30}
+    source: "owner, D-050 (default 70:30; 60:40 allowed)"
+    level: D
+  baseline_age:
+    value: [30, 74]
+    source: "docs/26 §3 (30-39 adds the early-onset band; INTERHEART first MI 53.0 y in South Asia)"
+    level: D
+  age_distribution:
+    value: equal_per_5y_band
+    source: "docs/26 §8 (enough people in every band for per-age validation)"
+    level: D
+  residence_share:
+    value: {rural: 0.65, urban: 0.35}
+    source: "docs/26 §3 (Census-like; Census 2011 about 69 % rural, not re-checked)"
+    level: S
+  visit_years: {value: [0, 1, 5, 10], source: "owner, D-048", level: D}
+  step_years: {value: 1, source: "docs/26 §8 (yearly discrete-time steps; event time uniform within the year)", level: D}
+  seed: {value: 20261018, source: "docs/20 reproducibility", level: D}
+  chunk_people: {value: 100000, source: "NFR-RES memory limit (T-14.1)", level: D}
+
+baseline:
+  sbp_mean_by_age_sex: {table: ncdrisc, key: systolic_bp, source: "NCD-RisC Lancet 2017 (docs/26 §4.1a)", level: V}
+  sbp_sd: {value: 18.0, source: "ICMR-INDIAB 2014 Table 1 subgroup SDs 10-24 mmHg (docs/26 §4.1a)", level: S}
+  tc_mean_by_age_sex: {table: ncdrisc, key: cholesterol.tc, source: "NCD-RisC Nature 2020 (docs/26 §4.1a)", level: V}
+  tc_sd: {value: 1.0, source: "ICMR-INDIAB 2014 Table 3: 158 +/- 40 mg/dL (docs/26 §4.1a)", level: V}
+  tc_urban_minus_rural: {value: 0.34, source: "ICMR-INDIAB 2014 Table 3: 167 vs 154 mg/dL", level: V}
+  hdl_mean_by_age_sex: {table: ncdrisc, key: cholesterol.hdl, source: "NCD-RisC Nature 2020 (docs/26 §4.1a)", level: V}
+  hdl_sd: {value: 0.3, source: "ICMR-INDIAB 2014 Table 3: 39 +/- 12 mg/dL", level: V}
+  current_smoking:
+    value: {male: 0.190, female: 0.020}
+    source: "GATS-2 2016-17 (docs/26 §4.1); same at every age (A)"
+    level: V
+  diabetes_prevalence_30_74:
+    value: 0.15
+    source: "assumption: ICMR-INDIAB 2023 gives 11.4 % for adults 20+ (V); a 30-74 cohort is older, so higher (docs/26 §5.8)"
+    level: A
+  diabetes_odds_ratio_per_10y:
+    value: 2.0
+    source: "assumption: prevalence rises steeply with age (docs/26 §5.8)"
+    level: A
+  hypertension_cascade_by_age_sex:
+    table: ncdrisc
+    key: hypertension_cascade
+    source: "NCD-RisC Lancet 2021 (docs/26 §4.1a); 75-79 carried forward to 80-84 (D)"
+    level: V
+
+correlations:                       # residual, after age and sex; D-053 option (a)
+  value:
+    sbp_tc: 0.15
+    sbp_hdl: -0.05
+    tc_hdl: 0.20
+    sbp_diabetes: 0.20
+    tc_diabetes: 0.10
+    hdl_diabetes: -0.15
+  source: "owner D-053: moderate literature-style values; no Indian matrix exists (docs/26 §5.3)"
+  level: A
+  sensitivity_scale: {value: [0.5, 1.0, 1.5], source: "D-053 sensitivity runs", level: D}
+
+transitions:                        # per yearly step
+  sbp_follows_age_curve: {value: true, source: "NCD-RisC age gradient (docs/26 §5.1)", level: V}
+  sbp_random_walk_sd: {value: 4.0, source: "assumption (docs/26 §8)", level: A}
+  lipids_random_walk_sd: {value: 0.2, source: "assumption (docs/26 §8)", level: A}
+  hypertension_treatment_effect_mmhg: {value: -10.0, source: "assumption (docs/26 §5.1)", level: A}
+  smoking_quit_per_year: {value: 0.02, source: "assumption (docs/26 §5.5); GATS-1 to 2 fall 14.0 to 10.7 % over 7 y (V)", level: A}
+  smoking_start_per_year: {value: 0.0, source: "assumption: adults 30+ rarely start (docs/26 §8)", level: A}
+  diabetes_incidence_per_1000py:
+    value: {male: 26.0, female: 31.9}
+    source: "CARRS/MASALA, ages 45+ (docs/26 §4.2)"
+    level: V
+  diabetes_incidence_under_45_factor: {value: 0.5, source: "assumption (docs/26 §8)", level: A}
+  statin_primary_use: {value: 0.05, source: "assumption, no Indian data (docs/26 §5.7)", level: A}
+  statin_threshold_tc_mmol: {value: 6.2, source: "high total cholesterol cut-off 240 mg/dL (docs/26 §8)", level: D}
+  statin_effect_tc_mmol: {value: -1.0, source: "assumption (docs/26 §5.7)", level: A}
+
+events:                             # first MI or stroke, fatal or non-fatal; cause-specific hazards
+  age_shape:
+    value: srs_cvd_death
+    source: "age pattern of CVD death = SRS nqx x Million Death Study CVD share; assumes case fatality is flat with age (docs/26 §8)"
+    level: A
+  target_incidence_per_1000py:
+    value: {male: 6.42, female: 3.91, rural: 5.41, urban: 4.73}
+    source: "PURE South Asia substudy, Eur Heart J 2022, ages 35-70 (docs/26 §4.2); the generator matches the sex rates and keeps the rural:urban ratio (5.41/4.73) within each sex"
+    level: V
+  mi_share_of_first_events:
+    value: {male: 0.74, female: 0.65}
+    source: "Million Death Study IHD:stroke death split (docs/26 §5.2); sensitivity +/- 0.10"
+    level: A
+  relative_risk_mi:
+    value: {smoking: 2.87, hypertension: 1.91, diabetes: 2.37, lipid_top_vs_bottom_quintile: 3.25}
+    source: "INTERHEART Lancet 2004; similar in South Asians (Joshi JAMA 2007) (docs/26 §4.3a)"
+    level: V
+  relative_risk_stroke:
+    value: {smoking: 1.67, hypertension: 2.98, diabetes: 1.16, lipid_top_vs_bottom_tertile: 1.84}
+    source: "INTERSTROKE Lancet 2016 (docs/26 §4.3a); India-specific size not verified"
+    level: S
+  lipid_marker: {value: tc_hdl_ratio, source: "ApoB/ApoA1 not simulated; TC/HDL ratio ranks people instead (docs/26 §8)", level: D}
+  lipid_grading: {value: log_linear_across_groups, source: "top-vs-bottom OR spread evenly over quantile steps (docs/26 §8)", level: A}
+
+competing:
+  non_cvd_death:
+    table: srs_nqx
+    key: nqx
+    source: "SRS all-cause nqx x (1 - CVD share) (docs/26 §4.6a, §4.6b)"
+    level: V
+  cvd_share_of_deaths_30_69:
+    value: {male_rural: 0.319, male_urban: 0.408, female_rural: 0.269, female_urban: 0.342}
+    source: "Million Death Study 2015, Table 1 (docs/26 §4.6b)"
+    level: V
+  cvd_share_of_deaths_70_plus:
+    value: {male: 0.226, female: 0.190}
+    source: "Million Death Study, all ages minus 30-69 (docs/26 §4.6b)"
+    level: S
+  dropout_year_1: {value: 0.10, source: "assumption; CARRS 77 % completed 2-year follow-up (docs/26 §5.4)", level: A}
+  dropout_per_year_after: {value: 0.03, source: "assumption (docs/26 §5.4)", level: A}
+  dropout_urban_men_under_45_factor: {value: 1.5, source: "assumption (docs/26 §5.4)", level: A}
+
+validation:                         # T-14.4: generated vs published, per sex (D-050)
+  relative_tolerance: {value: 0.10, source: "docs/26 §8 (Gate K)", level: D}
+  targets:
+    value:
+      - {name: current_smoking, ref: baseline.current_smoking}
+      - {name: hypertension_prevalence_by_age_sex, ref: baseline.hypertension_cascade_by_age_sex}
+      - {name: sbp_mean_by_age_sex, ref: baseline.sbp_mean_by_age_sex}
+      - {name: tc_mean_by_age_sex, ref: baseline.tc_mean_by_age_sex}
+      - {name: cvd_incidence, ref: events.target_incidence_per_1000py}
+      - {name: mi_share, ref: events.mi_share_of_first_events}
+      - {name: relative_risk_recovery_mi, ref: events.relative_risk_mi}
+      - {name: non_cvd_mortality, ref: competing.non_cvd_death}
+    source: "docs/26 §8, T-14.4"
+    level: D

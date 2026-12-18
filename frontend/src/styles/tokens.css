@@ -1,0 +1,59 @@
+/* Design tokens: dark clinical theme (D-041). Components use these only — no literal colours.
+   Near-black tissue-tinted surfaces, warm bone-white text, blood-red accents, fine film grain. */
+:root {
+  color-scheme: dark;
+  --bg: #0b0809;
+  --bg-2: #110c0d;
+  --surface: #171112;
+  --surface-2: #1f1718;
+  --tint: #2a1d1f;
+  --text: #f3ece6;
+  --text-2: #bcaea8;
+  --primary: #ff7482; /* links and accents on dark */
+  --primary-strong: #ff9ca5; /* alerts and active text on dark */
+  --accent: #e2394f; /* decorative lines, bars, leader lines */
+  --blood: #a8172c; /* filled buttons */
+  --on-blood: #ffffff;
+  --bone: #e9dfcf;
+  --border: #33262a;
+  --border-strong: #86726e;
+  --focus: #8ccaff;
+  --warning: #f2b864;
+  --info: #cdb7b1;
+  --success: #74d6a5;
+  --on-primary: #ffffff;
+  --footer-bg: #070505;
+  --footer-text: #d2c6c1;
+
+  --chart-1: #ff7482;
+  --chart-2: #8ccaff;
+  --chart-3: #f2b864;
+  --chart-4: #cdb7b1;
+  --chart-neutral: #bcaea8;
+  --chart-grid: #33262a;
+
+  --grad-hero: radial-gradient(120% 90% at 70% 40%, #2a0b10 0%, #12090a 55%, #0b0809 100%);
+  --grad-soft: linear-gradient(180deg, #110c0d 0%, #0b0809 100%);
+  --grad-glow: radial-gradient(circle at 62% 45%, rgba(226, 57, 79, 0.22), transparent 58%);
+  --grad-vignette: radial-gradient(120% 100% at 55% 50%, transparent 45%, rgba(5, 3, 4, 0.85) 100%);
+  --glass-bg: rgba(23, 17, 18, 0.66);
+  --glass-border: rgba(243, 236, 230, 0.09);
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+
+  --font-display: 'Fraunces Variable', Georgia, 'Times New Roman', serif;
+  --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans', Arial, sans-serif;
+  --t-hero: clamp(40px, 7vw, 88px);
+  --t-h1: clamp(30px, 4vw, 44px);
+  --t-h2: 24px;
+  --t-body: 17px;
+  --t-small: 14px;
+  --t-label: 13px;
+  --t-result: 56px;
+
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px;
+  --s6: 32px; --s7: 48px; --s8: 64px; --s9: 96px; --s10: 128px;
+  --radius: 8px;
+  --radius-card: 16px;
+  --content-max: 1180px;
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 18px 40px rgba(0, 0, 0, 0.45);
+}
