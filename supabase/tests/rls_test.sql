@@ -1,7 +1,16 @@
 -- T-21.1 / T-18.7 row-level security (docs/28 §10 threats). Run: supabase test db
 -- Patient P lists caregivers C and C2; S is a stranger. Everything rolls back at the end.
 begin;
-select plan(30);
+select plan(34);
+select ok(has_table_privilege('authenticated','public.profiles','INSERT')
+    and has_table_privilege('authenticated','public.push_tokens','UPDATE'), 'profile and token upserts');
+select ok(has_table_privilege('service_role','public.profiles','SELECT')
+    and has_table_privilege('service_role','public.contacts','SELECT')
+    and has_table_privilege('service_role','public.push_tokens','DELETE'), 'relay lookup and cleanup');
+select ok(has_column_privilege('service_role','public.alerts','relay_status','UPDATE')
+    and has_table_privilege('service_role','public.alert_deliveries','INSERT'), 'relay claim and receipt');
+select ok(not has_table_privilege('anon','public.push_tokens','SELECT')
+    and not has_table_privilege('anon','public.profiles','SELECT'), 'no anonymous profile or push access');
 
 insert into auth.users (id, phone, aud, role) values
     ('00000000-0000-0000-0000-00000000000a', '919999000001', 'authenticated', 'authenticated'),

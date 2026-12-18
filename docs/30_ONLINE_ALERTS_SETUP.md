@@ -18,7 +18,7 @@ Secrets never go in the app, in git or in a screenshot. `android/local.propertie
 
 This checks sign-in, contacts, linking, alerts and "I'm on it" on a real phone. Pushes need Firebase (step 4); until then the caregiver screen reloads every 30 s while it is open.
 
-1. Start Supabase on the Mac: `supabase start`, then `supabase db reset` and `supabase test db` (27 tests pass).
+1. Start Supabase on the Mac: `supabase start`, then `supabase db push --local --skip-vault` and `supabase test db` (34 tests pass). Reserve resets for disposable databases.
 2. Note the Mac's Wi-Fi address: `ipconfig getifaddr en0` (for example 192.168.1.3). The phone must be on the same Wi-Fi.
 3. Add to `android/local.properties`:
 
@@ -45,16 +45,22 @@ cd android
 ## 3. Supabase project
 
 1. Create a free project at supabase.com. Pick the Mumbai region (closest to the users).
-2. Push the tables: `supabase link --project-ref <ref>`, then `supabase db push`. This runs both migrations, including pg_net and pg_cron.
+2. Push the tables: `supabase link --project-ref <ref>`, then `supabase db push`. Review the dry run first. Three migrations set up the schema, pg_net, pg_cron and explicit Data API grants.
 3. Phone login: Authentication → Providers → Phone → enable.
    - Real SMS needs a paid provider (Twilio, MessageBird, Textlocal, Vonage). Check its price per SMS to India before choosing.
-   - For the college demo, add test phone numbers with fixed codes in the same settings page, as in step 2. Supabase may still ask for provider details before phone login can be switched on; check what the dashboard asks for at setup time.
-4. Copy from Project Settings → API: the project URL, the anon key (goes in the app) and the service_role key (Render only).
+   - For hosted demos, use private test numbers and random codes with an expiry. Keep automatic confirmation off. Do not use the public local codes from step 2 on a hosted project.
+4. Use the project URL and a publishable key for the Android app. Keep the secret key on Render only. The updated clients also support legacy anon and service_role JWT keys.
+
+### Hosted demo · 18 December 2026
+
+The two test logins are in the private Mac file `~/.config/heartguard/demo-logins.txt`. Enter the complete number including +, choose Send code by SMS, then enter the corresponding fixed code. No SMS arrives. Codes expire 17 January 2027 at 13:21 UTC. Rotate them or disable phone authentication after the demo. Use fictional data only.
+
+Both accounts passed OTP verification through the hosted API. The demo caregiver accepted the patient link, acknowledged a synthetic alert and resolved it. No location or device token was attached. The local relay against hosted storage logged `no_token` and rejected a duplicate. The subsequent hosted test reached the Android caregiver emulator through Render and Firebase. Android displayed TEST, acknowledgement and resolution persisted, and sign-out removed the registration. Use two physical devices to measure delivery latency.
 
 ## 4. Firebase project
 
 1. Create a project at console.firebase.google.com. Analytics is not needed.
-2. Add an Android app with package name `dev.heartguard.app`. Download `google-services.json`, but do **not** put it in the repo. Copy four values from it into `android/local.properties`:
+2. Add an Android app with package name `dev.heartguard.app`. Download `google-services.json`, but do **not** put it in the repo. Choose the client matching that package (index 0 below assumes a single app). Copy four values from it into `android/local.properties`:
 
    ```
    heartguard.firebaseProjectId=<project_info.project_id>
@@ -63,18 +69,25 @@ cd android
    heartguard.firebaseApiKey=<client[0].api_key[0].current_key>
    ```
 
-3. Project settings → Service accounts → Generate new private key. That JSON file is a secret: it goes into Render (step 5) and nowhere else. Delete the downloaded copy afterwards.
+3. Gradle generates the Firebase Android resources only when all four fields are present. FirebaseInitProvider initializes the default app. Existing sessions request the current FCM token on startup. Later token rotations arrive through onNewToken. Token registration uses the Supabase project configured in the installed build.
+4. The Android JSON cannot authorize the server to send messages. Enable the Firebase Cloud Messaging API, provision a dedicated sender service account with the Firebase Cloud Messaging API Admin role, and store its credentials in Render secrets. Keep private keys out of Android, Git and chat.
+
+### Phone verification · 18 December 2026
+
+Build 0.2.3-p20 started on the connected Android 17 device. The Firebase provider reported success, Android notification permission was granted and the local Supabase Data API returned HTTP 201 for the token upsert. One fresh registration was confirmed without logging its value. The existing linked contact remained visible.
+
+The Firebase HTTP v1 API accepted a validation-only request. The connected phone’s token matched the local registration. A direct, non-emergency setup notification was accepted with HTTP 200 and appeared in the Android notification manager. This bypassed the alert relay and did not contact a caregiver. The hosted debug build was then installed over USB. Cloud token registration requires signing in to the new project. Never reuse the local account token or local alert queue in a cloud project.
 
 ## 5. Relay on Render
 
-1. The API service must be installed with the online extra: `pip install ".[online]"`.
+1. The [hosted demo](https://heartguard-api-1zs4.onrender.com) uses the root Dockerfile on branch heartguard-deploy and the health path /api/health. The Dockerfile installs the Firebase sender dependency.
 2. Make a relay secret: `python3 -c "import secrets; print(secrets.token_urlsafe(32))"`.
 3. Set four environment variables on the Render service:
 
    | Variable | Value |
    |---|---|
    | `HEARTGUARD_SUPABASE_URL` | the project URL |
-   | `HEARTGUARD_SUPABASE_SERVICE_KEY` | the service_role key |
+   | `HEARTGUARD_SUPABASE_SERVICE_KEY` | the Supabase secret API key or legacy service_role key |
    | `HEARTGUARD_RELAY_SECRET` | the secret from step 2 |
    | `HEARTGUARD_FCM_CREDENTIALS` | the whole service-account JSON, on one line |
 
@@ -87,7 +100,7 @@ cd android
    select vault.create_secret('<the same relay secret>', 'heartguard_relay_secret');
    ```
 
-The free Render plan sleeps when idle. The first alert after a quiet spell can take up to a minute: Supabase retries every minute (pg_cron) until the relay answers.
+The free Render plan sleeps when idle. Delivery can be delayed or fail. Supabase retries every minute until a terminal status or the retry limit. Do not rely on this demo for emergencies.
 
 ## 6. App build
 

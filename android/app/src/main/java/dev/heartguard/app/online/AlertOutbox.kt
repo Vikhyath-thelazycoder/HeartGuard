@@ -120,7 +120,7 @@ object AlertOutbox {
 
     fun init(context: Context) {
         app = context.applicationContext
-        prefs = app.getSharedPreferences("heartguard_outbox", Context.MODE_PRIVATE)
+        prefs = app.getSharedPreferences(projectStore("heartguard_outbox", dev.heartguard.app.BuildConfig.SUPABASE_URL), Context.MODE_PRIVATE)
         val saved = runCatching {
             val arr = JSONArray(prefs.getString("items", "[]"))
             List(arr.length()) { OutboxAlert.fromJson(arr.getJSONObject(it)) }

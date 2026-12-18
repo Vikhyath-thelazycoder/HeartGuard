@@ -27,7 +27,7 @@
         <h1>Model &amp; Data</h1>
         <p class="model-lede">Everything behind the estimate: where the data came from, how much was used, how the models were compared, how accurate and well-calibrated they are, and their limits.</p>
         <nav class="tabs" aria-label="Sections">
-          <a href="#overview">Overview</a><a href="#data">Data</a><a href="#models">Models</a><a href="#calibration">Calibration</a><a href="#final">Final results</a><a href="#explanations">Explanations</a><a href="#versions">Versions</a><a href="#survival">Multi-year risk</a><a href="#cohort">Simulation appendix</a>
+          <a href="#overview">Overview</a><a href="#data">Data</a><a href="#models">Models</a><a href="#calibration">Calibration</a><a href="#final">Final results</a><a href="#explanations">Explanations</a><a href="#versions">Versions</a><a href="#survival">Multi-year risk</a><a href="#ecg">ECG</a><a href="#cohort">Simulation appendix</a>
         </nav>
       </div>
     </header>
@@ -95,6 +95,13 @@
         <div data-report="survival-evaluation-office"></div>
         <div data-report="survival-external-office"></div>
         <div data-report="survival-india"></div>
+      </section>
+      <section id="ecg" class="report-section" aria-labelledby="ecg-title">
+        <h2 id="ecg-title" class="section-title">Experimental ECG rhythm check</h2>
+        <p>The Android app checks one 30-second recording offline. This is not a diagnosis. It can miss irregular rhythms and never triggers an emergency alert.</p>
+        <p>We trained on 5,969 recordings from <a href="https://physionet.org/content/challenge-2017/1.0.0/">PhysioNet/CinC 2017</a> and compared models on 853 more. On 1,706 held-out recordings, the tree model scored 0.784 mean F1 across normal, atrial fibrillation and other rhythms (95% bootstrap interval 0.761–0.807). We split by recording because person identifiers were unavailable.</p>
+        <p class="small note"><strong>Frequent false flags.</strong> The model flagged 42.3% of normal-labelled windows in MIT-BIH Arrhythmia and 46.9% in MIT-BIH AF as possibly irregular. These are window rates, not patient rates. The kit still needs physical testing.</p>
+        <p class="small">Samples A00001 and A00005 come from Clifford et al., PhysioNet/CinC 2017, ODC-BY 1.0. We resampled them to 250 Hz and converted them to simulated sensor counts.</p>
       </section>
       <section id="cohort" class="report-section" aria-labelledby="cohort-title">
         <h2 id="cohort-title" class="section-title">Simulation appendix: 10-year cohort model</h2>

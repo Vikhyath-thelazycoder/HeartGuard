@@ -41,6 +41,14 @@ data class Session(
 class SupabaseApi(baseUrl: String, private val anonKey: String) {
     private val base = baseUrl.trimEnd('/')
 
+    // Project publishable keys are opaque. Only a signed-in user or a legacy JWT
+    // should supply the Authorization header.
+    internal fun authorization(bearer: String?): String? = when {
+        bearer != null -> "Bearer $bearer"
+        anonKey.startsWith("sb_publishable_") -> null
+        else -> "Bearer $anonKey"
+    }
+
     // ---- Auth -----------------------------------------------------------------------------------
 
     fun sendCode(phone: String) {
@@ -91,7 +99,7 @@ class SupabaseApi(baseUrl: String, private val anonKey: String) {
             conn.connectTimeout = 15_000
             conn.readTimeout = 20_000
             conn.setRequestProperty("apikey", anonKey)
-            conn.setRequestProperty("Authorization", "Bearer ${bearer ?: anonKey}")
+            authorization(bearer)?.let { conn.setRequestProperty("Authorization", it) }
             conn.setRequestProperty("Accept", "application/json")
             if (prefer != null) conn.setRequestProperty("Prefer", prefer)
             if (body != null) {

@@ -36,3 +36,10 @@
 /* simulated cohort (D-048): the label sits on every cohort block */
 .simulated-note { border-left: 3px solid var(--info); padding-left: var(--s3); font-size: var(--t-small); }
 .report-section details summary { cursor: pointer; font-weight: 600; color: var(--primary); margin-block: var(--s3); }
+
+.model-nav, .model-nav ul { flex-wrap: wrap; }
+#ecg p + p { margin-top: var(--s4); }
+@media (max-width: 36rem) {
+  .model-nav { gap: var(--s3); }
+  .model-nav ul { gap: var(--s4); }
+}

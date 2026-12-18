@@ -78,11 +78,13 @@ object Online {
 
     fun init(context: Context) {
         app = context.applicationContext
-        prefs = app.getSharedPreferences("heartguard_online", Context.MODE_PRIVATE)
+        prefs = app.getSharedPreferences(projectStore("heartguard_online", BuildConfig.SUPABASE_URL), Context.MODE_PRIVATE)
         if (BuildConfig.SUPABASE_URL.isNotBlank() && BuildConfig.SUPABASE_ANON_KEY.isNotBlank()) {
             api = SupabaseApi(BuildConfig.SUPABASE_URL, BuildConfig.SUPABASE_ANON_KEY)
         }
         _session.value = loadSession()
+        // Upgrading a previously offline build does not repeat OTP sign-in.
+        if (configured) registerPush()
     }
 
     /** This build has the Supabase keys. */
@@ -173,22 +175,39 @@ object Online {
 
     // ---- Push -----------------------------------------------------------------------------------
 
-    /** Asks FCM for this phone's token; it arrives in [PushService.onRegistered]. */
+    private val pushLock = Mutex()
+    @Volatile private var uploaded: Pair<String, String>? = null
+
+    /** Sync even if Firebase already has a token from a previous app version. */
     fun registerPush() {
-        if (!pushConfigured || _session.value == null) return
-        FirebaseMessaging.getInstance().register()
+        val user = _session.value?.userId ?: return
+        if (!pushConfigured) return
+        val client = FirebaseMessaging.getInstance()
+        client.token
+            .addOnSuccessListener { token ->
+                if (_session.value?.userId == user) onNewPushToken(token)
+            }
+            .addOnFailureListener {
+                android.util.Log.w("HeartGuardPush", "Registration unavailable: ${it.javaClass.simpleName}")
+            }
     }
 
     fun onNewPushToken(token: String) {
-        if (_session.value == null) return
+        val user = _session.value?.userId ?: return
         scope.launch {
-            try {
-                authed { api, t, s ->
-                    api.insert(t, "push_tokens", JSONObject().put("user_id", s.userId).put("token", token)
-                        .put("updated_at", Instant.now().toString()), upsert = true)
+            pushLock.withLock {
+                if (_session.value?.userId != user || uploaded == (user to token)) return@withLock
+                try {
+                    authed { api, t, s ->
+                        if (s.userId != user) throw NotSignedInException()
+                        api.insert(t, "push_tokens", JSONObject().put("user_id", user).put("token", token)
+                            .put("updated_at", Instant.now().toString()), upsert = true)
+                    }
+                    uploaded = user to token
+                } catch (e: IOException) {
+                    // No sensitive values in logs. Retry on the next screen opening or startup.
+                    android.util.Log.w("HeartGuardPush", "Token sync failed: ${e.javaClass.simpleName}")
                 }
-            } catch (_: IOException) {
-                // offline: FCM calls onRegistered again, and every caregiver screen opening re-registers
             }
         }
     }
@@ -257,6 +276,7 @@ object Online {
     // ---- Storage --------------------------------------------------------------------------------
 
     private fun saveSession(s: Session?) {
+        if (s == null) uploaded = null
         _session.value = s
         if (s == null) {
             prefs.edit().remove("access").remove("refresh").remove("expires").remove("uid").remove("phone").apply()
@@ -339,4 +359,12 @@ fun friendlyError(e: Throwable): String = when {
     e is ApiException -> "The server refused: ${e.message}"
     e is IOException -> "No connection to the server. Check the internet and try again."
     else -> e.message ?: "Something went wrong."
+}
+
+// Preserve existing local accounts. Never carry a local session or queued location
+// into a cloud project, or send one project's refresh token to another.
+internal fun projectStore(name: String, url: String): String {
+    if (!url.startsWith("https://", ignoreCase = true)) return name
+    val origin = java.net.URI(url).authority.lowercase()
+    return name + "_" + java.util.UUID.nameUUIDFromBytes(origin.toByteArray())
 }

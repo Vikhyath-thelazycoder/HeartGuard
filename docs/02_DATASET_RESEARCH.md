@@ -359,3 +359,37 @@ Method (D-64, built 2026-12-18): each person's cumulative hazard of heart-diseas
 - `heartguard survival prepare` harmonises, applies the population rules and writes `reports/survival/counts.md`. Run on 2026-12-18: 34,269 people in NHANES 1999–2018 (774 heart-disease deaths, median follow-up 9.4 years); 10,544 in NHANES III (1,196 heart-disease deaths).
 - Training, evaluation, the NHANES III check, the Indian recalibration and the export are commands the owner runs (D-033); see `reports/survival/README.md`.
 
+
+## 13. Revision 5 — ECG data for P20 (T-20.1, checked 2026-12-18)
+
+P20 needs real, labelled single-lead ECG close to what the AD8232 kit records (one lead, 250 Hz, 30 s). Three public PhysioNet sets were chosen. All three are under the **Open Data Commons Attribution License v1.0** (read on each project page on 2026-12-18): free to use and share with attribution. The CC BY 3.0 text on the challenge page covers the papers, not the data.
+
+### 13.1 The sets
+
+| Set | Link | Recordings | Rate | Labels | Role |
+|---|---|---|---|---|---|
+| PhysioNet/CinC Challenge 2017, training set | https://physionet.org/content/challenge-2017/1.0.0/ | 8,528 AliveCor single-lead recordings, 9–61 s | 300 Hz | N 5,076 · A (AF) 758 · O (other rhythm) 2,415 · ~ (too noisy) 279 (`REFERENCE-v3.csv`) | Training, validation and test |
+| MIT-BIH Arrhythmia Database | https://physionet.org/content/mitdb/1.0.0/ | 48 half-hour two-lead Holter records, 47 people | 360 Hz | Beat marks and rhythm notes by cardiologists | External check per person; R-peak detector check |
+| MIT-BIH Atrial Fibrillation Database | https://physionet.org/content/afdb/1.0.0/ | 25 ten-hour two-lead records (23 with signals; 00735 and 03665 have none) | 250 Hz | Rhythm notes: (AFIB, (AFL, (J, (N | External AF check per person |
+
+Citations: Clifford G.D. et al., "AF Classification from a Short Single Lead ECG Recording: the PhysioNet/Computing in Cardiology Challenge 2017", CinC 2017; Moody G.B., Mark R.G., "The impact of the MIT-BIH Arrhythmia Database", IEEE EMB Magazine 2001; Moody G.B., Mark R.G., "A new method for detecting atrial fibrillation using R-R intervals", Computers in Cardiology 1983; Goldberger A.L. et al., "PhysioBank, PhysioToolkit, and PhysioNet", Circulation 2000.
+
+### 13.2 How the data is taken
+- `heartguard ecg download` (the code is in `src/heartguard/ecg/sources.py`) fetches `training2017.zip` and `REFERENCE-v3.csv`, and `{record}.hea/.dat/.atr` for every record listed in `configs/ecg.yaml`, into `data/raw/ecg/{cinc2017,mitdb,afdb}/`.
+- MIT-BIH files are checked against PhysioNet's own `SHA256SUMS.txt`; a damaged or partial file is fetched again (up to 3 tries). The SHA-256 of every file goes into `data/raw/ecg/manifest.json`.
+- The zip is unpacked in place after a check that no path leaves the folder.
+- Nothing under `data/` is committed. Only two 30-s CinC demo recordings go into the app, with attribution.
+- Status 2026-12-18: all 215 files downloaded and checked (CinC zip 99,226,822 bytes, unpacked; MIT-BIH Arrhythmia 48 records; AF database 23 records); manifest written.
+
+### 13.3 How the labels are used
+- **CinC 2017:** the record label as given. Split 70/10/20 stratified by class with a fixed seed (5,969 / 853 / 1,706). The set has no person IDs, so one person's recordings may fall on both sides; this is a stated limitation and the reason the MIT-BIH checks are done per person.
+- **MIT-BIH windows:** back-to-back 30-s windows lying wholly inside one rhythm note. "(N" → N, "(AFIB" → A, paced "(P" left out (the challenge has no paced rhythm), every other rhythm → O. There is no noise label. First channel only. MITDB channel names vary by record.
+- **Formats read by our own code:** CinC `.mat` (int16, 1000 units/mV); WFDB format 212 (two 12-bit samples in 3 bytes); MIT annotation files (16-bit words; SKIP, NUM, SUB, CHN and AUX handled). No `wfdb` package is needed.
+
+### 13.4 Fit to the AD8232 kit
+The kit sends raw 12-bit ADC counts at 250 Hz for 30 s. The pipeline resamples the PhysioNet data to 250 Hz and scales every recording by its own median and MAD, so millivolts and ADC counts look the same. The AliveCor lead (two fingers) is close to the kit's chest or arm lead I; the MIT-BIH leads differ (MLII), which is why MIT-BIH is a check and not training data. Owner AD8232 recordings are used only for a sanity check (T-20.4).
+
+
+### 13.5 Evaluation and remaining device checks
+
+All 215 manifest hashes were rechecked. MITDB record 107 has no eligible rhythm windows. Records 201 and 202 share a source tape according to 202.hea and are grouped together. The [evaluation report](../reports/ecg/results.md) separates AF from the broader irregular flag and explains repeated windows. The model has no validation on physical AD8232 recordings yet.

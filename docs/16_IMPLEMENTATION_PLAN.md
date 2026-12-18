@@ -155,11 +155,11 @@ Phases P0–P9 and P12–P16 are VERIFIED. P8–P10 owner/supervisor sign-offs w
 |---|---|---|---|
 | T-10.7 (Gate J) | VERIFIED | Done 2026-11-18: the clean-clone re-run matched the baseline on every item ([result](../reports/reproducibility/result.md)) | — |
 | P17 (T-17.1–T-17.5) | VERIFIED | Done 2026-11-18: code, CLI (`heartguard`), website, env vars and reports renamed; alias keeps old saved models loading | — |
-| P18 (T-18.2–T-18.11) | IN_PROGRESS | ESP32 kit → Bluetooth → Android app (Kotlin); on-phone emergency engine; in-app alerts with location to contacts (D-55, D-56). T-18.1 done | Owner (kit, phone, real tests); Claude (firmware, app, simulator, tests) |
-| P19 (T-19.1–T-19.5) | READY_FOR_VERIFICATION | Real multi-year risk from NHANES deaths, NHANES III check (D-63), Indian recalibration (D-57). Done 2026-12-18 (D-65); app ships the exported model | Claude (code); Owner (real model runs, D-033) |
-| P20 (T-20.1–T-20.4) | PLANNED | ECG irregular-heartbeat model on PhysioNet data (D-59) | Claude (code); Owner (runs) |
-| P21 (T-21.1–T-21.5) | PLANNED | Supabase + Render + Firebase push; responsive website with IoT section (D-56, D-58) | Owner (free accounts); Claude (code) |
-| P22 (T-22.1–T-22.3) | PLANNED | IEEE paper from real-data results only (D-60) | Claude drafts; Owner approves |
+| P18 (T-18.2–T-18.11) | IN_PROGRESS | Firmware and Android build locally. Physical validation, consented wear trials and live caregiver delivery pending. | Owner (kit, phone, real tests); Claude (firmware, app, simulator, tests) |
+| P19 (T-19.1–T-19.5) | VERIFIED | Gate N approved. See reports/survival/results.md. | Claude (code); Owner (real model runs, D-033) |
+| P20 (T-20.1–T-20.4) | IN_PROGRESS | [ECG results](../reports/ecg/results.md) recorded. Pending physical phone, AD8232 and owner review. | Claude (code and runs, D-66); Owner (AD8232 check, approval) |
+| P21 (T-21.1–T-21.5) | IN_PROGRESS | Hosted demo, responsive browser checks and caregiver emulator delivery passed. Physical measurements and offline fallback remain open. | Owner (free accounts); Claude (code) |
+| P22 (T-22.1–T-22.3) | IN_PROGRESS | [Review copy and evidence](../reports/paper/EVIDENCE.md) ready. Measurements, venue and approval pending. | Claude drafts; Owner approves |
 | P11 (T-11.1–T-11.8) | INTENTIONALLY_DEFERRED | Owner declined the optional extras on 2026-10-18 | — |
 
 ## P0 · Project definition and documentation
@@ -328,59 +328,98 @@ Hardware (2026-11-26): ESP32-C3 bought; remaining parts, breadboard and jumper w
 | T-18.1 | Device and data-access decision (OQ-16): smartwatch (which watch and API: Google Health API (Fitbit Web API retired 2026-11-02), Health Connect via an Android app, HealthKit via an iOS app) or ESP32 + MAX30102 (HR, SpO₂) + optional AD8232 (ECG); BP from a validated Bluetooth cuff, since most watches do not measure BP reliably | VERIFIED | T-10.7, T-17.5 | engineering/planning | yes | — | — | Owner decision recorded in docs/22 with cost, data latency and API terms |
 | T-18.2 | Design doc docs/28: ESP32 → BLE → Android app → Render API + Supabase; FCM relay; BLE data contract; alert thresholds with sources (e.g. SpO₂ < 90 %, HR > 150 or < 40 at rest, flatline); privacy and consent; latency budget | VERIFIED | T-18.1 | engineering/architecture | yes | — | — | Owner approves docs/28 |
 | T-18.3 | Device simulator and reading contract (Pydantic + Kotlin data classes): normal, exercise, sudden rise/fall, flatline, sensor-off, motion artifact, fall, low battery, BLE dropout | VERIFIED | T-18.2 | engineering/backend | yes | — | unit | Every scenario replays deterministically; Python contract tests on the shared byte vectors (Kotlin side runs the same vectors in T-18.5) |
-| T-18.4 | ESP32 firmware (bring-up one sensor at a time, docs/28 §3.1a): MAX30102 HR/SpO₂ with signal-quality flag, MPU6050 fall detection, AD8232 30-s ECG capture, battery level, BLE GATT service, offline ring buffer with resync | PLANNED | T-18.1, T-18.3 | engineering/implementation | yes | — | manual | Real kit streams readings that pass the contract; buffered data resyncs after a disconnect |
-| T-18.5 | Android app shell (Kotlin, Jetpack Compose): website design tokens, phone and tablet layouts, onboarding, consent, profile, BLE pairing, foreground service for always-on monitoring | PLANNED | T-18.3 | engineering/frontend, design/frontend | yes | yes | unit, ui | Runs 8 h in the background on the owner’s phone without being killed; layouts pass on phone and tablet; Kotlin decoder passes tests/fixtures/iot/contract_vectors.json (Kotlin half of the T-18.3 contract test) |
-| T-18.6 | On-phone emergency engine: sustained thresholds, fall + no pulse, flatline vs sensor-off (signal quality, motion, contact), low-battery and sensor-off warnings, 30-s “I’m OK” countdown, escalation; works offline | PLANNED | T-18.3, T-18.5 | engineering/ai-systems | yes | — | unit, safety | All simulator scenarios give the expected action; sensor-off never triggers an emergency; alert raised ≤ 3 s after the danger sign |
-| T-18.7 | Emergency contacts and caregiver mode: contacts added by phone number; contact installs the app and logs in with that number; FCM push with live location; rate limit; delivery log without vital values. SMS/calls later (OQ-17) | PLANNED | T-18.6, T-21.1, T-21.3 | engineering/backend | yes | yes | unit, privacy | Test contact receives the alert with location; duplicates suppressed |
-| T-18.8 | Live monitor screens (app and website IoT section): live HR/SpO₂ charts, device and battery status, sensor-off banner, alert history, BP entry from a cuff | PLANNED | T-18.5 | design/frontend, design/ux | yes | yes | vitest, ui | Live updates from the simulator on phone and desktop widths |
+| T-18.4 | ESP32 firmware (bring-up one sensor at a time, docs/28 §3.1a): MAX30102 HR/SpO₂ with signal-quality flag, MPU6050 fall detection, AD8232 30-s ECG capture, battery level, BLE GATT service, offline ring buffer with resync | PARTIALLY_COMPLETE | T-18.1, T-18.3 | engineering/implementation | yes | — | manual | Real kit streams readings that pass the contract; buffered data resyncs after a disconnect |
+| T-18.5 | Android app shell (Kotlin, Jetpack Compose): website design tokens, phone and tablet layouts, onboarding, consent, profile, BLE pairing, foreground service for always-on monitoring | READY_FOR_VERIFICATION | T-18.3 | engineering/frontend, design/frontend | yes | yes | unit, ui | Runs 8 h in the background on the owner’s phone without being killed; layouts pass on phone and tablet; Kotlin decoder passes tests/fixtures/iot/contract_vectors.json (Kotlin half of the T-18.3 contract test) |
+| T-18.6 | On-phone emergency engine: sustained thresholds, fall + no pulse, flatline vs sensor-off (signal quality, motion, contact), low-battery and sensor-off warnings, 30-s “I’m OK” countdown, escalation; works offline | READY_FOR_VERIFICATION | T-18.3, T-18.5 | engineering/ai-systems | yes | — | unit, safety | All simulator scenarios give the expected action; sensor-off never triggers an emergency; alert raised ≤ 3 s after the danger sign |
+| T-18.7 | Emergency contacts and caregiver mode: contacts added by phone number; contact installs the app and logs in with that number; FCM push with live location; rate limit; delivery log without vital values. SMS/calls later (OQ-17) | PARTIALLY_COMPLETE | T-18.6, T-21.1, T-21.3 | engineering/backend | yes | yes | unit, privacy | Test contact receives the alert with location; duplicates suppressed |
+| T-18.8 | Live monitor screens (app and website IoT section): live HR/SpO₂ charts, device and battery status, sensor-off banner, alert history, BP entry from a cuff | PARTIALLY_COMPLETE | T-18.5 | design/frontend, design/ux | yes | yes | vitest, ui | Live updates from the simulator on phone and desktop widths |
 | T-18.9 | IoT risk mode: the user taps “IoT”; 7-day device averages (resting HR, cuff BP) + profile give 1, 1.5, 2, 3, 5, 7 and 10-year risk from the P19 model, and a 1–6-month trend warning score (not a probability). Until P19: WHO 10-year engine on the phone + demo button (D-62) | READY_FOR_VERIFICATION | T-18.8 (T-19.5 for the horizons) | engineering/ai-systems | — | yes | risk | Uses ≥ the configured minimum readings; trend score never shown as a probability |
 | T-18.10 | Validation: MAX30102 vs a clinical pulse oximeter on 10–20 people (RMSE, bias), scripted fall trials (sensitivity, false alarms), device→phone alert latency, contact push latency, false-alarm rate over real wear hours → reports/iot/. Tools ready 2026-12-18: protocol `reports/iot/README.md`, app log export, `tools/iot/pull_validation.sh`, `heartguard iot validate`; waiting for the owner's measurements | IN_PROGRESS | T-18.4, T-18.6, T-18.7 | testing/performance | — | — | benchmark | Report with all measured numbers |
 | T-18.11 | Gate M: security and privacy tests, consent, retention and delete-my-data, safety wording. Record `reports/iot/gate_m.md`; GM1–GM3 pass 2026-12-18, GM4–GM5 wait for the owner | IN_PROGRESS | T-18.9, T-18.10 | engineering/review | yes | — | security, safety | Gate M record approved by owner |
 
 ## P19 · Real multi-year risk model (Gate N; owner request 2026-11-18)
-Status: READY_FOR_VERIFICATION · Depends: P10 · Paths: src/heartguard/survival/, configs/survival.yaml, data/raw/survival/, reports/survival/ · Flags: testing · Evidence: GATES.md Gate N
+Status: VERIFIED · Depends: P10 · Paths: src/heartguard/survival/, configs/survival.yaml, data/raw/survival/, reports/survival/ · Flags: testing · Evidence: GATES.md
 Objective: Replace the simulated-cohort risk curve with a model trained on **real follow-up data** (D-57): NHANES 1999–2018 linked to CDC death records (public, follow-up to 2019), checked on NHANES III 1988–1994 (D-63), recalibrated to Indian levels with NFHS-5. Gives risk at 1, 1.5, 2, 3, 5, 7 and 10 years; includes resting pulse so the IoT device feeds it. Outcome is cardiovascular death, not all heart attacks — stated wherever it is shown. Real model runs are the owner's (D-033).
 
 | ID | Task | Status | Depends | Capabilities | Security | Design | Testing | Acceptance |
 |---|---|---|---|---|---|---|---|---|
-| T-19.1 | Data access and terms: NHANES cycles, public linked mortality files, Framingham (Kaggle); licences, citations; confirm the cardiovascular cause-of-death variable in the public file (OQ-18). Done 2026-12-18: docs/02 §12; OQ-18 answered; OQ-21 closed by D-63 (NHANES III) | READY_FOR_VERIFICATION | T-10.7 | engineering/planning | — | — | — | Terms and variables recorded in docs/02 |
-| T-19.2 | Ingest and harmonise: age, sex, systolic BP, total/HDL cholesterol, diabetes, smoking, BMI, resting pulse; time to CVD death; survey weights; exclusion log. Done 2026-12-18: `heartguard survival download` / `prepare` run on the real files; reports/survival/counts.md (34,269 people, 774 heart-disease deaths; NHANES III 10,544, 1,196) | READY_FOR_VERIFICATION | T-19.1 | engineering/implementation | — | — | data | Counts report; schema tests |
-| T-19.3 | Models: Cox (baseline) and one non-linear survival model; survival curve at 1, 1.5, 2, 3, 5, 7, 10 years; calibration per horizon; test split read once. Done 2026-12-18 (D-64, D-65): Cox selected for both sets; test 10-year C-index 0.815 (laboratory), 0.822 (office); reports/survival/results.md | READY_FOR_VERIFICATION | T-19.2 | engineering/ai-systems | — | — | model | C-index and calibration per horizon recorded |
-| T-19.4 | External check on NHANES III (D-63) and recalibration to Indian levels (published Indian heart-disease death rates by sex and age); method documented. Done 2026-12-18: NHANES III 10-year C-index 0.834 / 0.842, O/E 1.6–1.7 (US heart deaths fell after 1988–94); Indian ratios 1.5–3.0 from WHO GHE 2019 (D-65) | READY_FOR_VERIFICATION | T-19.3 | engineering/ai-systems | — | — | model | External C-index and calibration reported |
-| T-19.5 | API, app and Model & Data page; simulated cohort (P13–P16) relabelled as a simulation appendix. Done 2026-12-18: `POST /api/survival/risk`, Android SurvivalModel + Risk screen horizons (same numbers as Python), page section; shows results once `survival export` has run | READY_FOR_VERIFICATION | T-19.4 | engineering/backend | — | yes | api | Horizons shown with the CVD-death caveat |
+| T-19.1 | Data access and terms: NHANES cycles, public linked mortality files, Framingham (Kaggle); licences, citations; confirm the cardiovascular cause-of-death variable in the public file (OQ-18). Done 2026-12-18: docs/02 §12; OQ-18 answered; OQ-21 closed by D-63 (NHANES III) | VERIFIED | T-10.7 | engineering/planning | — | — | — | Terms and variables recorded in docs/02 |
+| T-19.2 | Ingest and harmonise: age, sex, systolic BP, total/HDL cholesterol, diabetes, smoking, BMI, resting pulse; time to CVD death; survey weights; exclusion log. Done 2026-12-18: `heartguard survival download` / `prepare` run on the real files; reports/survival/counts.md (34,269 people, 774 heart-disease deaths; NHANES III 10,544, 1,196) | VERIFIED | T-19.1 | engineering/implementation | — | — | data | Counts report; schema tests |
+| T-19.3 | Models: Cox (baseline) and one non-linear survival model; survival curve at 1, 1.5, 2, 3, 5, 7, 10 years; calibration per horizon; test split read once. Done 2026-12-18 (D-64, D-65): Cox selected for both sets; test 10-year C-index 0.815 (laboratory), 0.822 (office); reports/survival/results.md | VERIFIED | T-19.2 | engineering/ai-systems | — | — | model | C-index and calibration per horizon recorded |
+| T-19.4 | External check on NHANES III (D-63) and recalibration to Indian levels (published Indian heart-disease death rates by sex and age); method documented. Done 2026-12-18: NHANES III 10-year C-index 0.834 / 0.842, O/E 1.6–1.7 (US heart deaths fell after 1988–94); Indian ratios 1.5–3.0 from WHO GHE 2019 (D-65) | VERIFIED | T-19.3 | engineering/ai-systems | — | — | model | External C-index and calibration reported |
+| T-19.5 | API, app and Model & Data page; simulated cohort (P13–P16) relabelled as a simulation appendix. Done 2026-12-18: `POST /api/survival/risk`, Android SurvivalModel + Risk screen horizons (same numbers as Python), page section; shows results once `survival export` has run | VERIFIED | T-19.4 | engineering/backend | — | yes | api | Horizons shown with the CVD-death caveat |
 
 ## P20 · ECG irregular-heartbeat model (Gate O; owner request 2026-11-18)
-Status: PLANNED · Depends: P10 · Paths: src/heartguard/ecg/, android/, reports/ecg/ · Flags: testing, safety · Evidence: —
-Objective: Detect a possible irregular rhythm (atrial fibrillation and others) in a 30-second AD8232 ECG, using a model trained on real public recordings (PhysioNet/CinC 2017, MIT-BIH). Message: "possible irregular rhythm — see a doctor", never a diagnosis (D-59).
+Status: IN_PROGRESS · Depends: P10 · Paths: configs/ecg.yaml, src/heartguard/ecg/, data/raw/ecg/, reports/ecg/, android/, tests/ecg/ · Flags: testing, safety · Evidence: GATES.md Gate O (added together with its checks)
+Objective: Detect a possible irregular rhythm (atrial fibrillation and others) in a 30-second AD8232 ECG, using a model trained on real public recordings (PhysioNet/CinC 2017, MIT-BIH). Message: "possible irregular rhythm — see a doctor", never a diagnosis (D-59). Claude runs the real training (D-66); modelling choices in D-67; data in [docs/02 §13](02_DATASET_RESEARCH.md); commands in [reports/ecg/README.md](../reports/ecg/README.md).
 
 | ID | Task | Status | Depends | Capabilities | Security | Design | Testing | Acceptance |
 |---|---|---|---|---|---|---|---|---|
-| T-20.1 | Datasets and licences: PhysioNet/CinC 2017 single-lead AF challenge, MIT-BIH Arrhythmia and AF databases | PLANNED | T-10.7 | engineering/planning | — | — | — | Licences and counts recorded |
-| T-20.2 | Preprocessing matched to AD8232 (resample, band-pass, 30-s windows, quality check) | PLANNED | T-20.1 | engineering/implementation | — | — | unit | Same pipeline on dataset and device recordings |
-| T-20.3 | Models: RR-interval features + gradient boosting baseline and a small 1D-CNN; patient-wise split; per-class F1 | PLANNED | T-20.2 | engineering/ai-systems | — | — | model | Test F1 reported against the published challenge baseline |
-| T-20.4 | Deploy: TensorFlow Lite on the phone and a server endpoint; sanity check on owner AD8232 recordings; safety wording | PLANNED | T-20.3, T-18.4 | engineering/implementation | — | yes | safety | Phone and server give the same class on test recordings |
+| T-20.1 | Dataset licences, manifest and readers checked for 215 files. See docs/02 §13. | READY_FOR_VERIFICATION | T-10.7 | engineering/planning | — | — | data | Licences and counts recorded |
+| T-20.2 | 250 Hz preprocessing, filter parity, synthetic rhythm tests and detector evaluation on 48 MITDB records. | READY_FOR_VERIFICATION | T-20.1 | engineering/implementation | — | — | unit | Same pipeline on dataset and device recordings |
+| T-20.3 | XGBoost and CNN comparison, export checks on 853 validation rows, single held-out evaluation and external reports. | READY_FOR_VERIFICATION | T-20.2 | engineering/ai-systems | — | — | model | Test F1 reported against the published challenge result (about 0.83) |
+| T-20.4 | Offline Kotlin model, recording screen, demos, API, web results and fixture parity implemented. PENDING PHONE AND KIT for AD8232 traces. | PARTIALLY_COMPLETE | T-20.3, T-18.4 | engineering/implementation | — | yes | safety | Phone and server give the same class on test recordings |
+
+### P20 checkpoint · 2026-12-18
+
+The [ECG workflow](../reports/ecg/README.md) and [measured results](../reports/ecg/results.md) replace the preliminary validation run. Validation F1 was 0.783 for trees and 0.727 for the CNN. Held-out F1 was 0.784. External normal-window flag rates of 42.3% and 46.9% limit practical use. The app explicitly labels the check experimental. ECG never starts an emergency countdown.
+
+**Pending phone and kit** — install the debug APK, test both example recordings from Pair, capture 3–5 traces with a working AD8232 cable and compare the phone and server locally. Verify contact loss, cancellation, reconnect, repeat prompts, background monitoring and the alarm flow. Record GO5 and obtain GO6. No physical results have been inferred from software tests.
+
+### Where the data comes from and how it is taken (T-20.1)
+| Data | Where | How | Use |
+|---|---|---|---|
+| PhysioNet/CinC Challenge 2017 training set | https://physionet.org/files/challenge-2017/1.0.0/ (`training2017.zip`, `REFERENCE-v3.csv`) | `heartguard ecg download` into `data/raw/ecg/cinc2017/`, unzipped there | Train, validation, test |
+| MIT-BIH Arrhythmia Database, 48 records | https://physionet.org/files/mitdb/1.0.0/ (`{record}.hea/.dat/.atr`) | same command, into `data/raw/ecg/mitdb/`; every file checked against PhysioNet's `SHA256SUMS.txt` | External check (201 and 202 grouped); R-peak detector check |
+| MIT-BIH Atrial Fibrillation Database, 23 records with signals | https://physionet.org/files/afdb/1.0.0/ | same, into `data/raw/ecg/afdb/` | External AF check |
+| Owner AD8232 recordings | the kit over Bluetooth (250 Hz, 30 s, raw ADC counts) | ECG screen in the app | Sanity check only, never training |
+
+All files stay in `data/` (gitignored), with the SHA-256 of each in `data/raw/ecg/manifest.json`. Only the two 30-s demo recordings in the app (from CinC, with attribution) leave `data/`.
+
+### The pipeline (T-20.2): the same in training, on the server and on the phone
+1. Resample to 250 Hz (CinC 300 → 250, MIT-BIH 360 → 250; the kit already sends 250 Hz). Keep at most 30 s; refuse anything under 9 s.
+2. Butterworth band-pass 0.5–40 Hz, order 2, run forwards and backwards with 15 samples of odd padding (as scipy `filtfilt`).
+3. Subtract the median and divide by 1.4826 × MAD. A flat line (MAD = 0) is refused as "no signal".
+4. R peaks: squared slope averaged over 150 ms; threshold 0.3 × the median of the largest value in each 2-s block; local maxima at least 250 ms apart; each moved to the largest |signal| within 75 ms.
+5. 20 features: beats per minute; RR mean, SD, CV, median and IQR; RMSSD; pNN50; share of jumps over 15 %; share of RR more than 20 % from the median; max/min RR; Poincaré SD1, SD2 and SD1/SD2; beat-template correlation (mean, share below 0.8); P-wave size; R-amplitude CV; kurtosis; share of big deflections away from beats. None uses absolute amplitude, so device gain does not matter.
+
+### How it is tested
+- **Unit (pytest, `tests/ecg/`):** format 212 and annotation readers on hand-built bytes; filtfilt against scipy; synthetic ECG at known rates (regular → low RR CV and few jumps; irregular → high); flat and short recordings refused; config rejects bad values; export evaluator equals xgboost on every validation row.
+- **Model:** split fixed by seed; test split read once; challenge F1 (mean F1 of N, A and O) with a bootstrap 95 % CI, set beside the best 2017 challenge result of about 0.83; confusion matrix.
+- **External, per person:** MIT-BIH and AFDB 30-s windows labelled from the rhythm notes ("(N" → N, "(AFIB" → A, paced left out, others → O); AF sensitivity and specificity; share of normal windows flagged.
+- **Detector:** R peaks against the cardiologists' beat marks in all 48 MIT-BIH records, 150 ms tolerance; sensitivity and positive predictivity.
+- **Same answer everywhere:** `tests/fixtures/ecg/vectors.json` replayed by pytest, the API test and Kotlin `EcgModelTest`; classes must match exactly.
+- **Wording:** safety tests forbid diagnosis claims and emergency wording for the ECG result.
+- **Owner check:** 3–5 real AD8232 recordings classified on phone and server with the same class; noisy ones must say "record again".
+
+### Gate O · see GATES.md
+GO1 ECG unit tests pass · GO2 real test-set and MIT-BIH reports exist · GO3 phone and server agree on the fixture (Android tests) · GO4 API and wording tests pass · GO5 owner AD8232 sanity check · GO6 owner approval.
 
 ## P21 · Online server and responsive website (Gate P; owner request 2026-11-18)
-Status: PLANNED · Depends: P10 · Paths: deploy/, src/heartguard/api/, frontend/, configs/app_config.yaml · Flags: testing, security, design · Evidence: —
+Status: IN_PROGRESS · Depends: P10 · Paths: deploy/, src/heartguard/api/, frontend/, configs/app_config.yaml · Flags: testing, security, design · Evidence: —
 Objective: Put the backend online on free tiers (Supabase database and phone-number login, Render for the Python API, Firebase only for push) and make the website work on phone, tablet and desktop with an IoT app section (D-56, D-58). Emergency decisions never depend on the server.
 
 | ID | Task | Status | Depends | Capabilities | Security | Design | Testing | Acceptance |
 |---|---|---|---|---|---|---|---|---|
-| T-21.1 | Supabase: phone-number auth, tables (users, devices, reading summaries, contacts, alerts) with row-level security, retention limit, delete-my-data | PLANNED | T-18.2 | engineering/backend | yes | — | privacy | A user can read only their own rows and their patients’ alerts |
-| T-21.2 | Deploy the FastAPI backend to Render (free, Docker); env-based config; health check; cold-start handling | PLANNED | T-21.1 | engineering/release | yes | — | integration | Public HTTPS URL serves /api/health |
-| T-21.3 | Firebase project for push only (FCM); server keys kept out of git | PLANNED | T-18.2 | engineering/backend | yes | — | integration | Test push reaches a phone |
-| T-21.4 | Website: responsive pass (phone, tablet, desktop), IoT app section, sensor-off/low-battery explanation; shared design tokens with the app | PLANNED | T-18.2 | design/frontend | — | yes | vitest, browser | No horizontal scroll at 360 px; layouts pass at 360/768/1280 px |
-| T-21.5 | Security for going online: secrets, HTTPS only, CORS for the deployed origins (amends the localhost-only rule), rate limits, privacy tests | PLANNED | T-21.2 | engineering/security | yes | — | security | Security suite green against the deployed API |
+| T-21.1 | Supabase: phone-number auth, tables (users, devices, reading summaries, contacts, alerts) with row-level security, retention limit, delete-my-data | READY_FOR_VERIFICATION | T-18.2 | engineering/backend | yes | — | privacy | A user can read only their own rows and their patients’ alerts |
+| T-21.2 | Deploy the FastAPI backend to Render (free, Docker); env-based config; health check; cold-start handling | READY_FOR_VERIFICATION | T-21.1 | engineering/release | yes | — | integration | Public HTTPS URL serves /api/health |
+| T-21.3 | Firebase client configured for push only. Android 0.2.3-p20 registered with local Supabase. Server credential verified. Direct setup notification received on the USB phone. Hosted TEST push reached the linked caregiver emulator, with acknowledgement and resolution | READY_FOR_VERIFICATION | T-18.2 | engineering/backend | yes | — | integration | Test push reaches a phone |
+| T-21.4 | Website: responsive pass (phone, tablet, desktop), IoT app section, sensor-off/low-battery explanation; shared design tokens with the app | READY_FOR_VERIFICATION | T-18.2 | design/frontend | — | yes | vitest, browser | No horizontal scroll at 360 px; layouts pass at 360/768/1280 px |
+| T-21.5 | Security for going online: secrets, HTTPS only, CORS for the deployed origins (amends the localhost-only rule), rate limits, privacy tests | PARTIALLY_COMPLETE | T-21.2 | engineering/security | yes | — | security | Security suite green against the deployed API |
+
+**Hosted evidence** — [HTTPS health](https://heartguard-api-1zs4.onrender.com/api/health), [deployment notes](../deploy/README.md) and [verification matrix](PHASE_20_TO_RELEASE_PLAN.md). The hosted demo excludes private research artifacts. Physical caregiver latency, cold-start timing and offline fallback remain open.
 
 ## P22 · Evaluation and IEEE paper (Gate Q; owner request 2026-11-18)
-Status: PLANNED · Depends: P18, P19, P20 · Paths: reports/paper/ · Flags: — · Evidence: —
+Status: IN_PROGRESS · Depends: P18, P19, P20 · Paths: reports/paper/ · Flags: — · Evidence: —
 Objective: An IEEE-format paper whose results come only from real data (D-60): NFHS-5 model, P19 real follow-up risk, P20 ECG model, P18 sensor accuracy, alert latency and false-alarm rate. The simulated cohort appears only as a labelled simulation.
 
 | ID | Task | Status | Depends | Capabilities | Security | Design | Testing | Acceptance |
 |---|---|---|---|---|---|---|---|---|
-| T-22.1 | Results package: every number traced to a report file; limitations section | PLANNED | T-18.10, T-19.4, T-20.3 | engineering/documentation | — | — | — | Every claim cites a result file |
-| T-22.2 | Paper draft (IEEE template): related work, method, results, limitations, ethics | PLANNED | T-22.1 | engineering/documentation | — | — | — | Owner review |
-| T-22.3 | Target venue and submission checklist (OQ-19) | PLANNED | T-22.2 | engineering/release | — | — | — | Venue chosen; checklist met |
+| T-22.1 | Results package: every number traced to a report file; limitations section | PARTIALLY_COMPLETE | T-18.10, T-19.4, T-20.3 | engineering/documentation | — | — | — | Every claim cites a result file |
+| T-22.2 | Paper draft (IEEE template): related work, method, results, limitations, ethics | READY_FOR_VERIFICATION | T-22.1 | engineering/documentation | — | — | — | Owner review |
+| T-22.3 | Target venue and submission checklist (OQ-19) | PARTIALLY_COMPLETE | T-22.2 | engineering/release | — | — | — | Venue chosen; checklist met |
+
+[Review manuscript and checklist](../reports/paper/EVIDENCE.md). Do not close Gate Q until owner measurements and author review are recorded.
 
 ## P11 · Optional enhancements (P2/P3 priority)
 Status: INTENTIONALLY_DEFERRED · Depends: P10 · Paths: — · Flags: testing · Evidence: —
@@ -826,3 +865,43 @@ Objective: Present the cohort study and its 10-year model alongside the existing
 | 2026-12-18 | T-19.1: PLANNED → READY_FOR_VERIFICATION (public LMF files listed from the CDC folder; 2019 codebook read; NCHS data agreement read; BPXPLS in BPX_J; Framingham teaching set not for publication, Kaggle copy licence Unknown → OQ-21) |
 | 2026-12-18 | OQ-21 closed by D-63 (owner: "jsut complete the p19", answering the NHANES III question). T-19.2: PLANNED → READY_FOR_VERIFICATION (real download 91 files + prepare; counts report). T-19.3, T-19.4: PLANNED → IN_PROGRESS (code + synthetic tests; real runs owner, D-033). T-19.5: PLANNED → READY_FOR_VERIFICATION (API, app, page; tests/survival + tests/api, Kotlin SurvivalModelTest, frontend 98 passed). Gate N added |
 | 2026-12-18 | D-65: owner told Claude to run the real P19 models. T-19.3, T-19.4: IN_PROGRESS → READY_FOR_VERIFICATION (train/evaluate/external for laboratory and office; WHO GHE 2019 Indian rates; recalibrate; export into the app). Gate N GN1–GN6 recorded; results in reports/survival/results.md |
+| 2026-12-18 | D-66: owner asked Claude to do all of P20 ("do p20 full"). T-20.1, T-20.2, T-20.3: PLANNED → IN_PROGRESS (CinC 2017 downloaded; config, readers, signal pipeline, model code; validation challenge F1 0.786; test split not read). Paused at the owner's request after recording status; next steps listed in the P20 section |
+| 2026-12-18 | T-20.1: IN_PROGRESS → READY_FOR_VERIFICATION |
+| 2026-12-18 | T-20.2: IN_PROGRESS → READY_FOR_VERIFICATION |
+| 2026-12-18 | T-20.3: IN_PROGRESS → READY_FOR_VERIFICATION |
+| 2026-12-18 | P21: PLANNED → IN_PROGRESS |
+| 2026-12-18 | P22: PLANNED → IN_PROGRESS |
+| 2026-12-18 | T-21.1: PLANNED → IN_PROGRESS |
+| 2026-12-18 | T-21.4: PLANNED → IN_PROGRESS |
+| 2026-12-18 | T-22.2: PLANNED → IN_PROGRESS |
+| 2026-12-18 | T-18.5: PLANNED → IN_PROGRESS |
+| 2026-12-18 | T-18.6: PLANNED → IN_PROGRESS |
+| 2026-12-18 | T-20.4: PLANNED → IN_PROGRESS |
+| 2026-12-18 | T-21.2: PLANNED → IN_PROGRESS |
+| 2026-12-18 | T-21.3: PLANNED → IN_PROGRESS |
+| 2026-12-18 | T-21.5: PLANNED → IN_PROGRESS |
+| 2026-12-18 | T-22.1: PLANNED → IN_PROGRESS |
+| 2026-12-18 | T-22.3: PLANNED → IN_PROGRESS |
+| 2026-12-18 | T-18.4: PLANNED → IN_PROGRESS |
+| 2026-12-18 | T-18.7: PLANNED → IN_PROGRESS |
+| 2026-12-18 | T-18.8: PLANNED → IN_PROGRESS |
+| 2026-12-18 | T-21.1: IN_PROGRESS → READY_FOR_VERIFICATION |
+| 2026-12-18 | T-21.4: IN_PROGRESS → READY_FOR_VERIFICATION |
+| 2026-12-18 | T-22.2: IN_PROGRESS → READY_FOR_VERIFICATION |
+| 2026-12-18 | T-18.5: IN_PROGRESS → READY_FOR_VERIFICATION |
+| 2026-12-18 | T-18.6: IN_PROGRESS → READY_FOR_VERIFICATION |
+| 2026-12-18 | T-20.4: IN_PROGRESS → PARTIALLY_COMPLETE |
+| 2026-12-18 | T-21.2: IN_PROGRESS → PARTIALLY_COMPLETE |
+| 2026-12-18 | T-21.3: IN_PROGRESS → PARTIALLY_COMPLETE |
+| 2026-12-18 | T-21.5: IN_PROGRESS → PARTIALLY_COMPLETE |
+| 2026-12-18 | T-22.1: IN_PROGRESS → PARTIALLY_COMPLETE |
+| 2026-12-18 | T-22.3: IN_PROGRESS → PARTIALLY_COMPLETE |
+| 2026-12-18 | T-18.4: IN_PROGRESS → PARTIALLY_COMPLETE |
+| 2026-12-18 | T-18.7: IN_PROGRESS → PARTIALLY_COMPLETE |
+| 2026-12-18 | T-18.8: IN_PROGRESS → PARTIALLY_COMPLETE |
+| 2026-12-18 | T-19.1: READY_FOR_VERIFICATION → VERIFIED (evidence: GATES.md) |
+| 2026-12-18 | T-19.2: READY_FOR_VERIFICATION → VERIFIED (evidence: GATES.md) |
+| 2026-12-18 | T-19.3: READY_FOR_VERIFICATION → VERIFIED (evidence: GATES.md) |
+| 2026-12-18 | T-19.4: READY_FOR_VERIFICATION → VERIFIED (evidence: GATES.md) |
+| 2026-12-18 | T-19.5: READY_FOR_VERIFICATION → VERIFIED (evidence: GATES.md) |
+| 2026-12-18 | P19: READY_FOR_VERIFICATION → VERIFIED (roll-up from T-19.5) |

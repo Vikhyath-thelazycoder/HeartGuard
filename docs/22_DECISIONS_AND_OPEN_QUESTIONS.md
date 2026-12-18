@@ -261,6 +261,19 @@
 - **Limits:** WHO age groups are 30–49, 50–59, 60–69 and 70+; our 30–39 and 40–49 share 30–49, and 70–79 uses 70+. GHE are modelled estimates, not Indian vital registration.
 - **Approval (GN6):** the owner wrote "i approve all" before the numbers existed, then "Just finish it up". Recorded as approval; the numbers are in reports/survival/results.md for the owner to object to.
 
+### D-66 · Claude runs the real P20 models — CONFIRMED (owner, 2026-12-18)
+- The owner wrote "do p20 full" with no questions, as for P19 (D-65). For P20 this replaces D-033 (owner runs): Claude downloads the data, trains and checks the models, and records each test read.
+- The test split of CinC 2017 and the MIT-BIH checks are each read once. Up to 2026-12-18 only the validation split has been scored (challenge F1 0.786).
+- Still the owner's: the AD8232 sanity check (needs the ECG cable) and Gate O approval.
+
+### D-67 · P20 modelling choices (Claude, 2026-12-18)
+- **Deployed model:** gradient-boosted trees (XGBoost) on 20 rhythm and beat-shape features. It is exported as plain JSON (filter coefficients, detector settings, trees) and run in pure Kotlin on the phone and in Python on the server. This replaces TensorFlow Lite in the original T-20.4: no extra library on the phone, and the same arithmetic can be checked on both sides with a shared fixture.
+- **Comparator:** a small 1D-CNN on the raw 30-s trace (torch, optional extra) on the same split, reported in the results only.
+- **Selection metric:** the 2017 challenge score, the mean F1 of N, A and O, on validation. The test result is set beside the best published challenge result (about 0.83 on the hidden test set, which we do not have).
+- **Split:** CinC 2017 has no person IDs, so the split is by recording, stratified by class (70/10/20). Per-person checks come from MIT-BIH Arrhythmia and AF.
+- **Wording (D-59):** A or O → "Possible irregular rhythm. See a doctor. This is not a diagnosis."; ~ → "Too noisy to read … record again"; N → "No irregular rhythm found in this 30-second recording. This is not a diagnosis …". Never an emergency alert on its own.
+- **Data and libraries:** PhysioNet files read by our own code (no `wfdb`); all data ODC-BY 1.0, kept in `data/`.
+
 ## 2. Open questions
 
 | ID | Question | Why it matters | Blocks | Recommended answer | Resolve by |
@@ -329,3 +342,7 @@ Decisions D-01 and D-23 move from PROVISIONAL to CONFIRMED. Dataset-dependent de
 | Class-imbalance handling | Measured prevalence | [05 §6](05_ML_METHODOLOGY.md) |
 | Usable record count / 500k verdict | Profiling | [02 §7](02_DATASET_RESEARCH.md) |
 | Final UI copy | OQ-01 + target | [15](15_MEDICAL_SAFETY_AND_GUIDANCE.md) |
+
+## Implementation evidence for D-67 · 18 December 2026
+
+The [final ECG evaluation](../reports/ecg/results.md) supersedes the preliminary validation score. Keep the result experimental and separate from alarms. The two demo examples establish software parity only. The physical comparison and Gate O approval remain pending.

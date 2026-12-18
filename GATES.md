@@ -240,3 +240,35 @@ Scope: (1) config-driven NFHS-5 registration and extraction with SHA-256 provena
 
 - [x] GN6: owner approves the P19 results (numbers, NHANES III check, wording "risk of dying from heart disease") (T-19.5)
   EVIDENCE: owner 2026-12-18: "i approve all", then "Just finish it up" (D-65); numbers in reports/survival/results.md
+
+## Gate O · ECG · 2026-12-18
+
+- [x] GO1: packed samples, annotations, SciPy filtering, synthetic rhythms and input checks
+  CHECK: .venv/bin/pytest tests/ecg -q -p no:cacheprovider
+  EXPECT: /^\d+ passed/m
+  EVIDENCE: tests/ecg/test_pipeline.py in the passing local suite.
+- [x] GO2: frozen evaluation and external reports
+  CHECK: test -s reports/ecg/evaluation.json && test -s reports/ecg/external.json && test -s reports/ecg/detector.json && test -s reports/ecg/results.md && echo ECG-REPORTS-OK
+  EXPECT: ECG-REPORTS-OK
+  EVIDENCE: reports/ecg/results.md records validation, held-out evaluation, limitations and checkpoint hash.
+- [x] GO3: Android JVM class and feature parity and frame integrity
+  CHECK: cd android && JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home" ./gradlew -q testDebugUnitTest --tests 'dev.heartguard.app.ecg.*' && echo ECG-ANDROID-OK
+  EXPECT: ECG-ANDROID-OK
+  EVIDENCE: EcgModelTest and CaptureTest passed within 55 Android tests. Two attributed examples matched Python.
+- [x] GO4: API and safety wording
+  CHECK: .venv/bin/pytest tests/ecg tests/safety/test_ecg.py -q -p no:cacheprovider
+  EXPECT: /^\d+ passed/m
+  EVIDENCE: tests/ecg/test_pipeline.py and tests/safety/test_ecg.py passed. Docker also reproduced N and A.
+- [ ] GO5: PENDING PHONE AND KIT. Compare 3–5 AD8232 recordings on the physical phone and server. Check interrupted or noisy capture.
+- [ ] GO6: Pending owner review of physical results and external false flags.
+
+## Gate P · Local checks and cloud release
+
+Local evidence on 2026-12-18 includes 34 passing pgTAP checks, an isolated Android Supabase round trip, production middleware tests, a local Docker health check and successful Chrome layout checks at 360, 768 and 1280 px.
+- [ ] GP1: Hosted HTTPS, signed relay, Supabase demo access checks and browser checks passed on e597029. Research artifacts remain excluded. Confirm proxy trust and public release scope.
+- [ ] GP2: A direct setup push reached the physical phone. A hosted TEST alert reached an Android caregiver emulator on attempt one and was acknowledged and resolved. Physical caregiver latency and offline fallback remain open.
+
+## Gate Q · Paper
+
+The review draft and evidence map are in reports/paper. Physical measurements and approval are outstanding.
+- [ ] GQ1: Resolve GM4 and GO5, verify the inherited figures and references, and confirm venue and author approval.

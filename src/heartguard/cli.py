@@ -152,6 +152,10 @@ def _build_parser() -> argparse.ArgumentParser:
     validate_iot.add_argument(
         "--out", type=Path, default=Path("reports/iot"), help="Folder for validation.md/.json."
     )
+    ecg = commands.add_parser("ecg", help="PhysioNet ECG screening model")
+    ecg.add_argument(
+        "ecg_command", choices=["download", "prepare", "train", "evaluate", "external", "export"]
+    )
     survival = commands.add_parser(
         "survival", help="P19 real multi-year risk (NHANES + linked mortality, docs/02 §12)."
     )
@@ -620,6 +624,10 @@ def main(argv: Sequence[str] | None = None) -> int:
             _cohort(settings, args)
         elif args.command == "iot":
             _iot(settings, args)
+        elif args.command == "ecg":
+            from heartguard.ecg.workflow import run
+
+            run(settings, args.ecg_command)
         elif args.command == "survival":
             _survival(settings, args)
     except HeartGuardError as exc:

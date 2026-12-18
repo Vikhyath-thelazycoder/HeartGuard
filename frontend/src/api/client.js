@@ -9,7 +9,7 @@ export class ApiError extends Error {
   }
 }
 
-const TIMEOUT_MS = 10000;
+const TIMEOUT_MS = 65000; // Allow a sleeping host to start on the first request.
 
 export async function api(path, { method = 'GET', body, fetchImpl = globalThis.fetch } = {}) {
   const controller = new AbortController();

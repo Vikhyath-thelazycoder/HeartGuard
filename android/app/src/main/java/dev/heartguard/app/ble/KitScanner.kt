@@ -30,12 +30,15 @@ fun Context.hasScanPermission(): Boolean =
 fun scanForKits(context: Context): Flow<List<FoundKit>> = callbackFlow {
     val scanner = context.getSystemService(BluetoothManager::class.java)?.adapter?.bluetoothLeScanner
     if (scanner == null) {
-        trySend(emptyList())
-        close()
+        close(IllegalStateException("Bluetooth unavailable"))
         return@callbackFlow
     }
     val found = linkedMapOf<String, FoundKit>()
     val cb = object : ScanCallback() {
+        override fun onScanFailed(errorCode: Int) {
+            close(IllegalStateException("Bluetooth scan failed ($errorCode)"))
+        }
+
         override fun onScanResult(callbackType: Int, result: ScanResult) {
             val name = result.scanRecord?.deviceName ?: "HeartGuard"
             found[result.device.address] = FoundKit(name, result.device.address, result.rssi)
@@ -45,5 +48,5 @@ fun scanForKits(context: Context): Flow<List<FoundKit>> = callbackFlow {
     val filter = ScanFilter.Builder().setServiceUuid(ParcelUuid(Contract.SERVICE)).build()
     val settings = ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY).build()
     scanner.startScan(listOf(filter), settings, cb)
-    awaitClose { scanner.stopScan(cb) }
+    awaitClose { runCatching { scanner.stopScan(cb) } }
 }

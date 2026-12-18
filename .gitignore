@@ -45,3 +45,32 @@ reports/iot/data/
 
 # Fake T-18.10 data for pipeline tests (tools/iot/make_fake_validation.py); never results.
 reports/iot/fake/
+
+# Local demonstration video and third-party reference material
+/media/iot_showcase/heartguard_iot_showcase.mp4
+/sample/docs/reference/Multi_Disease_Detection_And_Diagnosis_Through_Ensemble_Learning.pdf
+
+# Private coursework, presentation originals, and supplied references stay local.
+/*.pptx
+/*.ppt
+/*.doc
+/*.docx
+/WEEKLYreport_*.pdf
+/reports/presentation/
+/reports/paper/*.docx
+/reports/paper/*.pdf
+/reports/paper/figures/*.docx
+/reports/paper/figures/build.js
+/sample/
+/media/iot_showcase/*.blend*
+/.unlazy-hook-state.json
+/.hgslides.*/
+
+# Generated playback is recreated by tools/ecg/preview.py.
+/reports/ecg/preview.html
+
+# Device configuration and server credentials
+google-services.json
+*firebase-adminsdk*.json
+.env.*
+!.env.example

@@ -2,7 +2,7 @@
 
 HeartGuard is an academic, India-focused heart-health website: it predicts **10-year risk of heart attack or stroke** and **heart age** with the WHO 2019 South-Asia risk model (age, sex, smoking, blood pressure, cholesterol, diabetes), explains the drivers, offers What-If in concrete numbers, and shows what HeartGuard's own ML models learned from India's NFHS-5 survey. It is educational — **not a medical device and not a diagnosis**.
 
-**Project status (2026-10-18):** P0–P6 and P12 verified; the website, both engines and the NFHS-5 model are built and evaluated; P7–P10 wait only on human steps (UAT, sign-offs, clean re-run). New track P13–P16: simulated 10-lakh Indian cohort and a 10-year prediction model (D-048). See the [status board](16_IMPLEMENTATION_PLAN.md#status-board-2026-10-18--everything-not-yet-finished).
+**18 December 2026.** Gate N is approved. ECG evaluation and local deployment checks are recorded. Physical device, cloud delivery and publication gates remain open. See the [current plan](16_IMPLEMENTATION_PLAN.md).
 
 ## Start here
 
@@ -31,6 +31,7 @@ HeartGuard is an academic, India-focused heart-health website: it predicts **10-
 | 14 | [Testing strategy](14_TESTING_STRATEGY.md) | Test layers, required tests, commands, gates |
 | 15 | [Medical safety and guidance](15_MEDICAL_SAFETY_AND_GUIDANCE.md) | Intended use, prohibited claims, wording, emergency handling, references policy |
 | 16 | [Implementation plan](16_IMPLEMENTATION_PLAN.md) | Phases, gates, milestones, **task status** |
+| 16a | [Phase 20 to release](PHASE_20_TO_RELEASE_PLAN.md) | Browser, app and model verification matrix |
 | 17 | [Task backlog](17_TASK_BACKLOG.md) | Task details, files, tests, acceptance, risks, complexity |
 | 18 | [Risk register](18_RISK_REGISTER.md) | Risks and mitigations |
 | 19 | [Configuration and setup](19_CONFIGURATION_AND_SETUP.md) | Environment, configs, commands, troubleshooting |

@@ -23,6 +23,7 @@ from starlette.concurrency import run_in_threadpool
 from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
 
 from heartguard import __version__
+from heartguard.api.ecg import install
 from heartguard.config import Settings
 from heartguard.config.datasets import load_feature_schema
 from heartguard.contracts.assessment import (
@@ -30,6 +31,7 @@ from heartguard.contracts.assessment import (
     MlScenarioRequest,
     MlScenarioResponse,
 )
+from heartguard.ecg.model import export_path
 from heartguard.errors import DataValidationError, HeartGuardError, ScenarioValidationError
 from heartguard.guidance.references import load_guidance, stale_references
 from heartguard.guidance.safety import emergency_message, load_safety_config
@@ -72,12 +74,15 @@ class _BodyLimit(BaseHTTPMiddleware):
         self.max_bytes = max_bytes
 
     async def dispatch(self, request: Request, call_next: RequestResponseEndpoint) -> Response:
+        limit = 65536 if request.url.path == "/api/iot/ecg" else self.max_bytes
         declared = request.headers.get("content-length")
-        if declared is not None and (not declared.isdigit() or int(declared) > self.max_bytes):
+        if declared is not None and (
+            not declared.isdigit() or len(declared) > 10 or int(declared) > limit
+        ):
             return JSONResponse({"error": "request_too_large"}, status_code=413)
         if request.method in {"POST", "PUT", "PATCH"} and declared is None:
             body = await request.body()
-            if len(body) > self.max_bytes:
+            if len(body) > limit:
                 return JSONResponse({"error": "request_too_large"}, status_code=413)
         response = await call_next(request)
         for name, value in SECURITY_HEADERS.items():
@@ -154,6 +159,8 @@ def create_app(settings: Settings, relay_backend: RelayBackend | None = None) ->
         return JSONResponse(
             {"error": "estimate_failed", "type": type(exc).__name__}, status_code=500
         )
+
+    install(app, export_path(settings))
 
     @app.get("/api/health")
     def health() -> dict[str, object]:

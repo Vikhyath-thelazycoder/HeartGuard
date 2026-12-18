@@ -23,7 +23,7 @@ import java.util.Date
  * tells an open caregiver screen to reload.
  */
 class PushService : FirebaseMessagingService() {
-    override fun onRegistered(token: String) = Online.onNewPushToken(token)
+    override fun onNewToken(token: String) = Online.onNewPushToken(token)
 
     override fun onMessageReceived(message: RemoteMessage) {
         val received = System.currentTimeMillis()

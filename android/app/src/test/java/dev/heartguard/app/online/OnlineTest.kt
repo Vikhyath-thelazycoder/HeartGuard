@@ -11,6 +11,20 @@ import org.junit.Test
 
 /** The pure parts of the online layer (T-18.7): numbers, Supabase answers, the alert row. */
 class OnlineTest {
+    @Test fun cloudProjectsIsolateLocalStateAndUseJwtForUserOnly() {
+        val host = "https://first.supabase.co"
+        val api = SupabaseApi(host, "sb_publishable_example")
+        assertNull(api.authorization(null))
+        assertEquals("Bearer session", api.authorization("session"))
+        assertEquals("Bearer legacy", SupabaseApi(host,"legacy").authorization(null))
+        for (name in listOf("heartguard_online","heartguard_outbox")) {
+            assertEquals(name, projectStore(name, "http://127.0.0.1:57421"))
+            assertFalse(name == projectStore(name, host))
+            assertFalse(projectStore(name,host) == projectStore(name,"https://second.supabase.co"))
+            assertEquals(projectStore(name,host),projectStore(name,"$host/"))
+        }
+    }
+
     @Test
     fun phoneNumbersMatchTheContactsCheck() {
         assertEquals("919876543210", Phone.normalize("98765 43210"))

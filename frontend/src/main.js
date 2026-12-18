@@ -91,8 +91,26 @@ cholUnknown.addEventListener('change', () => {
   if (cholUnknown.checked) form.elements.cholesterol_mg_dl.value = '';
 });
 
+// Never restore results for a profile the user has changed or cleared.
+let revision = 0;
+let scenarioTimer = null;
+let scenarioRevision = 0;
+const invalidate = () => {
+  revision += 1;
+  scenarioRevision += 1;
+  clearTimeout(scenarioTimer);
+  results.hidden = true;
+  whatIfSection.hidden = true;
+  checkup.hidden = true;
+  exampleTag.hidden = true;
+  const submit = form.querySelector('[data-submit]');
+  submit.disabled = false;
+  submit.textContent = 'Predict my 10-year risk';
+};
+form.addEventListener('input', invalidate);
 form.querySelector('[data-example]').addEventListener('click', () => {
   if (!demoProfiles.length) return;
+  invalidate();
   const profile = demoProfiles[demoIndex % demoProfiles.length];
   demoIndex += 1;
   fillForm(form, profile.values);
@@ -101,16 +119,12 @@ form.querySelector('[data-example]').addEventListener('click', () => {
   updateBmi();
 });
 form.addEventListener('reset', () => {
-  exampleTag.hidden = true;
-  results.hidden = true;
-  whatIfSection.hidden = true;
-  checkup.hidden = true;
+  invalidate();
   showErrors(form, {});
   form.elements.cholesterol_mg_dl.disabled = false;
   setTimeout(updateBmi);
 });
 
-let scenarioTimer = null;
 function setupWhatIf(request, response) {
   if (!response.result.applicable) {
     whatIfSection.hidden = true;
@@ -120,11 +134,14 @@ function setupWhatIf(request, response) {
   const output = document.querySelector('[data-whatif-output]');
   const run = (changes) => {
     clearTimeout(scenarioTimer);
+    const active = ++scenarioRevision;
+    output.textContent = 'Estimating…';
     scenarioTimer = setTimeout(async () => {
       try {
-        renderComparison(output, await api('/api/scenario', { method: 'POST', body: { base: request, changes } }));
+        const comparison = await api('/api/scenario', { method: 'POST', body: { base: request, changes } });
+        if (active === scenarioRevision) renderComparison(output, comparison);
       } catch {
-        output.textContent = 'The What-If estimate could not be calculated.';
+        if (active === scenarioRevision) output.textContent = 'The What-If estimate could not be calculated.';
       }
     }, 180);
   };
@@ -134,6 +151,10 @@ function setupWhatIf(request, response) {
 
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
+  const wasExample = !exampleTag.hidden;
+  invalidate();
+  exampleTag.hidden = !wasExample;
+  const active = revision;
   const { payload, errors } = readForm(form);
   showErrors(form, errors);
   if (Object.keys(errors).length) return;
@@ -142,19 +163,23 @@ form.addEventListener('submit', async (event) => {
   button.textContent = 'Estimating…';
   try {
     const response = await api('/api/risk', { method: 'POST', body: payload });
+    if (active !== revision) return;
     renderResult(resultCard, response, payload);
     renderCheckup(checkup, response.checkup);
     results.hidden = false;
     setupWhatIf(payload, response);
     resultCard.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
   } catch (error) {
+    if (active !== revision) return;
     results.hidden = true;
     if (error instanceof ApiError && error.kind === 'invalid') showErrors(form, apiFieldErrors(error.body));
     else if (error instanceof ApiError && error.kind === 'offline') setOffline("The estimate service isn't running. Start it with: heartguard serve");
     else showErrors(form, { age: 'The estimate could not be calculated. No number is shown.' });
   } finally {
-    button.disabled = false;
-    button.textContent = 'Predict my 10-year risk';
+    if (active === revision) {
+      button.disabled = false;
+      button.textContent = 'Predict my 10-year risk';
+    }
   }
 });
 

@@ -208,16 +208,22 @@ uint8_t batteryPct() {
   return 100;
 }
 
-// ECG sampling task: 250 Hz, pauses while an electrode is off (docs/28 §3.2)
+// ECG sampling task: 250 Hz, waits for contact, then requires contiguous samples (docs/28 §3.2)
 void ecgTask(void *) {
   TickType_t wake = xTaskGetTickCount();
   for (;;) {
     xTaskDelayUntil(&wake, pdMS_TO_TICKS(1000 / ECG_HZ));
     if (!ecgOn) continue;
     leadsOff = digitalRead(PIN_LO_P) || digitalRead(PIN_LO_M);
-    if (leadsOff) continue;
+    if (ecgTaken >= ecgTarget) continue;
+    if (leadsOff) {
+      // Joining beats across a contact gap would distort RR intervals.
+      if (ecgTaken > 0) ecgOn = false;
+      continue;
+    }
     int16_t s = (int16_t)analogRead(PIN_ECG);  // raw 12-bit ADC count, 0..4095
     if (xQueueSend(ecgQueue, &s, 0) == pdTRUE) ecgTaken++;
+    else ecgOn = false;  // incomplete capture times out on the phone
   }
 }
 

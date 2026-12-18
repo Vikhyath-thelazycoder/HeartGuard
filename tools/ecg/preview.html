@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HeartGuard · ECG demo</title>
+<style>
+*{box-sizing:border-box}body{background:#071921;color:#edfaf7;font:16px system-ui;margin:0}main{max-width:960px;margin:7vh auto;padding:24px}h1{font-size:clamp(26px,5vw,48px);letter-spacing:-.04em;margin:12px 0}strong{color:#63e6c0;letter-spacing:.14em;font-size:13px}p,footer{color:#adc7cc;line-height:1.6}section{border:1px solid #2c5056;border-radius:18px;background:#0d242e;padding:18px;margin:24px 0}div{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}button{font:inherit;font-weight:600;background:#1c4249;border:0;color:white;padding:12px 18px;border-radius:26px;cursor:pointer}button[aria-pressed=true],#play{color:#082429;background:#66e4be}canvas{width:100%;height:clamp(200px,33vh,360px);display:block;margin:20px 0}input{accent-color:#66e4be;width:100%;margin:18px 0}output{font-variant-numeric:tabular-nums}footer{font-size:14px}
+</style>
+<main><strong>HEARTGUARD · DEMO ONLY</strong><h1>30-second ECG playback</h1>
+<p>Recorded examples at normal speed. No sensor or electrodes are used.</p>
+<div><div><button id="one">Demo 1</button><button id="two">Demo 2</button></div><span id="record"></span></div>
+<section><div><strong>ECG · 250 Hz</strong><output id="clock"></output></div>
+<canvas aria-label="Scrolling ECG showing four seconds of the selected sample"></canvas>
+<div><span>4-second window</span><span>Relative amplitude</span></div>
+<input type="range" aria-label="Playback position" min="0" max="30" step=".004" value="0">
+<div><button id="play">Pause</button><button id="restart">Restart</button></div></section>
+<footer>Source · PhysioNet / Computing in Cardiology Challenge 2017 · ODC-BY 1.0<br>For demonstration only. This graph cannot assess your health.</footer></main>
+<script>
+const rows=/*RECORDS*/[],get=id=>document.getElementById(id),canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d'),seek=document.querySelector('input');
+let row,lo,span,t=0,then=performance.now(),running=true;
+function select(i){
+ row=rows[i];lo=Math.min(...row.samples);span=Math.max(...row.samples)-lo||1;
+ get('record').textContent='PhysioNet · '+row.record;
+ ['one','two'].forEach((id,k)=>get(id).setAttribute('aria-pressed',k===i));
+ t=0;setRunning(true)
+}
+function setRunning(b){seek.value=t;running=b;then=performance.now();get('play').textContent=b?'Pause':'Play'}
+function draw(now){
+ if(running)t=(t+Math.max(0,now-then)/1000)%30;then=now;
+ seek.value=t;get('clock').textContent=t.toFixed(1)+' / 30.0 s';
+ let w=canvas.clientWidth,h=canvas.clientHeight,d=devicePixelRatio;
+ if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){canvas.width=Math.round(w*d);canvas.height=Math.round(h*d)}
+ ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);
+ for(let i=0;i<=100;i++){
+ ctx.strokeStyle=i%5?'#163740':'#26515a';ctx.beginPath();ctx.moveTo(i*w/100,0);ctx.lineTo(i*w/100,h);
+ if(i<=30){ctx.moveTo(0,i*h/30);ctx.lineTo(w,i*h/30)}ctx.lineWidth=.8;ctx.stroke()}
+ const end=Math.floor(t*250),start=Math.max(0,end-1000);
+ ctx.beginPath();ctx.strokeStyle='#66f2cb';ctx.lineWidth=2;ctx.lineJoin='round';
+ for(let i=start;i<end;i++)ctx.lineTo((i-start)*w/1000,h*(.92-.84*(row.samples[i]-lo)/span));
+ ctx.stroke();requestAnimationFrame(draw)
+}
+get('one').onclick=()=>select(0);get('two').onclick=()=>select(1);
+get('play').onclick=()=>setRunning(!running);get('restart').onclick=()=>{t=0;setRunning(true)};
+seek.oninput=()=>{t=+seek.value;setRunning(false)};select(0);requestAnimationFrame(draw)
+</script></html>

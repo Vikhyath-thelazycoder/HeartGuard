@@ -78,9 +78,11 @@ class SupabaseStore:
         self.rest = f"{url}/rest/v1"
         self.headers = {
             "apikey": service_key,
-            "Authorization": f"Bearer {service_key}",
             "Content-Type": "application/json",
         }
+
+        if not service_key.startswith("sb_secret_"):
+            self.headers["Authorization"] = f"Bearer {service_key}"
 
     def _call(self, method: str, path: str, body: Any = None, prefer: str | None = None) -> Any:
         headers = dict(self.headers)

@@ -53,8 +53,9 @@ class KitConnection(
     private val address: String,
     private val scope: CoroutineScope,
     private val onEcg: (EcgFrame) -> Unit = {},
+    private val onLeadsOff: () -> Unit = {},
 ) {
-    private var gatt: BluetoothGatt? = null
+    @Volatile private var gatt: BluetoothGatt? = null
     private val opLock = Mutex()
     private var pending: CompletableDeferred<Int>? = null
     private var pendingKind: Op? = null
@@ -62,7 +63,8 @@ class KitConnection(
     private enum class Op { MTU, DISCOVER, DESCRIPTOR, WRITE }
     private val bufferBytes = ByteArrayOutputStream()
     private var setupJob: Job? = null
-    private var stopped = false
+    @Volatile private var stopped = false
+    private var reconnectJob: Job? = null
 
     fun start() {
         stopped = false
@@ -77,10 +79,15 @@ class KitConnection(
 
     fun stop() {
         stopped = true
+        reconnectJob?.cancel()
         setupJob?.cancel()
-        gatt?.disconnect()
-        gatt?.close()
+        val old = gatt
         gatt = null
+        pending?.cancel()
+        if (context.hasBlePermission()) {
+            old?.disconnect()
+            old?.close()
+        }
         MonitorRepository.setLink(LinkState.IDLE)
     }
 
@@ -175,7 +182,11 @@ class KitConnection(
     private fun onNotify(uuid: UUID, value: ByteArray) {
         try {
             when (uuid) {
-                Contract.VITALS -> MonitorRepository.add(listOf(VitalsFrame.decode(value)))
+                Contract.VITALS -> {
+                    val reading = VitalsFrame.decode(value)
+                    if (reading.has(dev.heartguard.app.contract.VitalsFlag.LEADS_OFF)) onLeadsOff()
+                    MonitorRepository.add(listOf(reading))
+                }
                 Contract.EVENT -> MonitorRepository.addEvent(EventFrame.decode(value))
                 Contract.ECG -> onEcg(EcgFrame.decode(value))
                 Contract.BUFFER -> {
@@ -202,44 +213,57 @@ class KitConnection(
 
     private val callback = object : BluetoothGattCallback() {
         override fun onConnectionStateChange(g: BluetoothGatt, status: Int, newState: Int) {
-            if (newState == BluetoothProfile.STATE_CONNECTED && status == BluetoothGatt.GATT_SUCCESS) {
-                setUp()
-            } else if (newState == BluetoothProfile.STATE_DISCONNECTED) {
-                setupJob?.cancel()
-                pending?.completeExceptionally(IllegalStateException("disconnected"))
-                if (stopped) return
-                MonitorRepository.setLink(LinkState.DISCONNECTED)
-                val device = g.device
-                scope.launch {
-                    delay(2_000)
-                    if (!stopped) connect(device, autoConnect = true) // waits in the background until the kit is back
+            scope.launch {
+                if (stopped || g !== gatt) return@launch
+                if (newState == BluetoothProfile.STATE_CONNECTED && status == BluetoothGatt.GATT_SUCCESS) {
+                    reconnectJob?.cancel()
+                    setUp()
+                } else if (newState == BluetoothProfile.STATE_DISCONNECTED) {
+                    setupJob?.cancel()
+                    pending?.completeExceptionally(IllegalStateException("disconnected"))
+                    MonitorRepository.setLink(LinkState.DISCONNECTED)
+                    reconnectJob?.cancel()
+                    reconnectJob = scope.launch retry@{
+                        delay(2_000)
+                        if (stopped || g !== gatt) return@retry
+                        when {
+                            !context.hasBlePermission() -> MonitorRepository.setLink(LinkState.NO_PERMISSION)
+                            context.getSystemService(BluetoothManager::class.java)?.adapter?.isEnabled != true ->
+                                MonitorRepository.setLink(LinkState.BLUETOOTH_OFF)
+                            else -> connect(g.device, autoConnect = true)
+                        }
+                    }
                 }
             }
         }
 
         override fun onMtuChanged(g: BluetoothGatt, mtu: Int, status: Int) {
+            if (stopped || g !== gatt) return
             finish(Op.MTU, status) // the kit may also start an MTU exchange itself; only ours completes
         }
 
         override fun onServicesDiscovered(g: BluetoothGatt, status: Int) {
+            if (stopped || g !== gatt) return
             finish(Op.DISCOVER, status)
         }
 
         override fun onDescriptorWrite(g: BluetoothGatt, d: BluetoothGattDescriptor, status: Int) {
+            if (stopped || g !== gatt) return
             finish(Op.DESCRIPTOR, status)
         }
 
         override fun onCharacteristicWrite(g: BluetoothGatt, c: BluetoothGattCharacteristic, status: Int) {
+            if (stopped || g !== gatt) return
             finish(Op.WRITE, status)
         }
 
         override fun onCharacteristicChanged(g: BluetoothGatt, c: BluetoothGattCharacteristic, value: ByteArray) {
-            onNotify(c.uuid, value)
+            if (!stopped && g === gatt) onNotify(c.uuid, value)
         }
 
         @Deprecated("Android 12 and older")
         override fun onCharacteristicChanged(g: BluetoothGatt, c: BluetoothGattCharacteristic) {
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            if (!stopped && g === gatt && Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
                 @Suppress("DEPRECATION")
                 onNotify(c.uuid, c.value ?: return)
             }

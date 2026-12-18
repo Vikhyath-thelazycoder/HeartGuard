@@ -10,7 +10,7 @@
 | It does | It never does |
 |---|---|
 | Streams heart rate, SpO₂, motion and battery every second from a small ESP32 kit to the user's Android phone | Diagnose or predict a heart attack from live readings (D-54) |
-| Raises an emergency within seconds of a **danger sign**: no pulse with good sensor contact, very high or low heart rate, low SpO₂, a fall followed by no movement, or a possible irregular rhythm on a 30-second ECG | Alert contacts because a sensor came off or the battery is low — those are warnings to the user only |
+| Raises an emergency within seconds of a **danger sign**: no pulse with good sensor contact, very high or low heart rate, low SpO₂, or a fall followed by no movement | Alert contacts because a sensor came off or the battery is low — those are warnings to the user only |
 | Gives the user 30 seconds to tap **"I'm OK"**, then sends an in-app alert with live location to emergency contacts | Store readings for anyone who has not consented |
 | Shows multi-year risk (1–10 years) from the P19 real-data model in a separate **IoT risk** mode, and a 1–6-month **trend warning** | Show the trend warning as a probability |
 
@@ -29,7 +29,7 @@ flowchart LR
   MCU -- BLE GATT, 1 Hz vitals,<br/>250 Hz ECG bursts --> APP
   subgraph Phone[Android phone]
     APP[HeartGuard app, Kotlin<br/>foreground service] --> ENG[Emergency engine<br/>runs offline]
-    APP --> ECGM[ECG model<br/>TensorFlow Lite]
+    APP --> ECGM[ECG model<br/>Kotlin trees, D-67]
     APP --> GPS[Location]
   end
   ENG -- alert + location --> SB[(Supabase<br/>auth, tables, RLS)]
@@ -99,7 +99,7 @@ Each part is tested on its own on the breadboard before anything is combined, so
 | I²C SDA (MAX30102, MPU6050 share the bus) | GPIO4 | GPIO8/9 avoided: on many SuperMini boards they drive the LED and the Boot button (strapping pin) |
 | I²C SCL | GPIO5 | |
 | AD8232 OUTPUT | GPIO0 (ADC) | Sampled at 250 Hz during a recording |
-| AD8232 LO+ / LO− (leads off) | GPIO6 / GPIO7 | High = an electrode is off; recording paused. Not GPIO2: it is a boot strapping pin and LO− holds it low |
+| AD8232 LO+ / LO− (leads off) | GPIO6 / GPIO7 | High = an electrode is off; wait for contact before capture, discard interrupted captures. Not GPIO2: it is a boot strapping pin and LO− holds it low |
 | MPU6050 INT (motion interrupt) | GPIO3 | Wakes the fall check |
 | Battery divider midpoint | GPIO1 (ADC) | 47 k + 47 k from battery + to GND; reading × 2 |
 
@@ -227,7 +227,7 @@ Raw 1 Hz streams stay on the phone (rolling 30 days); only daily summaries and a
 | Endpoint | Purpose |
 |---|---|
 | `POST /api/iot/risk` | Multi-year risk from a profile + device summaries (P19) |
-| `POST /api/iot/ecg` | Second-opinion ECG classification (P20) |
+| `POST /api/iot/ecg` | Optional local comparison using 250 Hz ADC counts. Android inference is offline. |
 | `POST /api/iot/alerts/relay` | Called by a Supabase trigger; sends FCM to linked caregivers |
 
 The free Render plan sleeps when idle, so nothing on the emergency path depends on it: the alert is stored in Supabase first, and the relay retries until delivered.
@@ -309,3 +309,8 @@ Full entries in [27 §7](27_REFERENCES.md#7-iot-monitoring-p18-added-2026-11-19)
 - R-IOT-2 WHO. Pulse Oximetry Training Manual, 2011.
 - R-IOT-3 American Heart Association. Understanding blood pressure readings (hypertensive crisis ≥ 180 and/or ≥ 120 mmHg).
 - R-IOT-4 Bourke AK, O'Brien JV, Lyons GM. Evaluation of a threshold-based tri-axial accelerometer fall detection algorithm. Gait & Posture 2007;26(2):194–199.
+
+
+## ECG capture verification · 18 December 2026
+
+From Pair, choose Try ECG without a kit. From Live, choose Record a 30-second ECG. The phone requires 375 consecutive frames of 20 samples with a single recording ID. A gap, duplicate, lost connection, invalid ADC value or timeout discards the trace. Firmware stops an interrupted capture to prevent stitching samples across a contact gap. Recording data remain in memory. The app never forwards the ECG result to the emergency engine. See [the external limitations](../reports/ecg/results.md). Phone and kit verification is pending.

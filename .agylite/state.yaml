@@ -22,10 +22,10 @@ verification:
   browser_verification: enabled
   simulator_recording_loop: disabled
   last: &id001
-    task: T-18.3
+    task: T-19.5
     result: VERIFIED
-    evidence: tests/iot 56 passed; full pytest 383 passed (2 pre-existing untracked-file failures); ruff+mypy clean
-    at: '2026-11-18T19:02:41+00:00'
+    evidence: GATES.md
+    at: '2026-12-18T05:39:14+00:00'
   last_task: *id001
-updated: '2026-11-18T19:02:41+00:00'
+updated: '2026-12-18T05:39:14+00:00'
 pending_questions: []

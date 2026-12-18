@@ -107,7 +107,10 @@ def poisson_fit(
         if np.abs(step).max() < 1e-9:
             break
     mu = np.exp(x @ beta + offset)
-    se = np.sqrt(np.diag(np.linalg.inv((x.T * mu) @ x)))
+    # Sparse fixture strata can have zero events. QR avoids squaring the condition
+    # number and gives standard errors as row norms of the inverse triangular factor.
+    r = np.linalg.qr(x * np.sqrt(mu[:, None]), mode="r")
+    se = np.linalg.norm(np.linalg.inv(r), axis=1)
     return beta, se
 
 

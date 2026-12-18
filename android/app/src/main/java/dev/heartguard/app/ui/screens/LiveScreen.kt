@@ -61,7 +61,7 @@ import java.util.Date
 
 /** Live monitor (docs/28 §5): phone = one column, tablet (≥ 600 dp) = two columns. */
 @Composable
-fun LiveScreen(onContacts: () -> Unit, onRisk: () -> Unit, onStop: () -> Unit, onDeleteData: () -> Unit) {
+fun LiveScreen(onRetry: () -> Unit, onEcg: () -> Unit, onContacts: () -> Unit, onRisk: () -> Unit, onStop: () -> Unit, onDeleteData: () -> Unit) {
     val link by MonitorRepository.link.collectAsStateWithLifecycle()
     val history by MonitorRepository.history.collectAsStateWithLifecycle()
     val events by MonitorRepository.events.collectAsStateWithLifecycle()
@@ -78,16 +78,39 @@ fun LiveScreen(onContacts: () -> Unit, onRisk: () -> Unit, onStop: () -> Unit, o
     val last = history.lastOrNull()
     val silentSeconds = if (lastSeen == 0L) 0 else ((now - lastSeen) / 1000).toInt()
 
+    val current = isCurrentReading(link, silentSeconds, demo != null, last?.has(VitalsFlag.BUFFERED) == true)
+
     BoxWithConstraints(Modifier.padding(Tokens.s4)) {
         val wide = maxWidth >= 600.dp
         val status: @Composable () -> Unit = {
-            StatusPanel(link, last, silentSeconds, demo)
+            StatusPanel(link, last, silentSeconds, demo, current)
+            if (demo == null && link != LinkState.CONNECTED) {
+                var showRetry by remember { mutableStateOf(false) }
+                var attempt by remember { mutableStateOf(0) }
+                LaunchedEffect(link, attempt) {
+                    if (link == LinkState.CONNECTING || attempt > 0) delay(8_000)
+                    showRetry = true
+                }
+                if (showRetry) {
+                    if (link == LinkState.CONNECTING) {
+                        Text("Waiting for the saved kit. Check its power and keep it near this phone.")
+                    }
+                    OutlinedButton(onClick = {
+                        showRetry = false
+                        attempt++
+                        onRetry()
+                    }, modifier = Modifier.fillMaxWidth()) {
+                        Text(if (link == LinkState.IDLE) "Resume monitoring" else "Retry connection")
+                    }
+                }
+            }
             ContactsPanel(onContacts) // near the top: without contacts an alarm tells nobody
         }
-        val vitals: @Composable () -> Unit = { VitalsPanel(last, history) }
+        val vitals: @Composable () -> Unit = { VitalsPanel(last.takeIf { current }, history) }
         val side: @Composable () -> Unit = {
             BloodPressurePanel()
             OutlinedButton(onClick = onRisk, modifier = Modifier.fillMaxWidth()) { Text("IoT risk: my 10-year risk") }
+            OutlinedButton(onClick = onEcg, modifier = Modifier.fillMaxWidth()) { Text("Record a 30-second ECG") }
             DemoPanel(demo)
             EventsPanel(events, alerts, onStop, onDeleteData)
         }
@@ -108,8 +131,17 @@ fun LiveScreen(onContacts: () -> Unit, onRisk: () -> Unit, onStop: () -> Unit, o
     }
 }
 
+internal fun isCurrentReading(link: LinkState, age: Int, demo: Boolean, buffered: Boolean): Boolean =
+    demo || (link == LinkState.CONNECTED && !buffered && age in 0..IotConfig.DISCONNECT_SECONDS)
+
+internal fun elapsedLabel(seconds: Int): String = when {
+    seconds >= 3600 -> "${seconds / 3600} h ${seconds % 3600 / 60} min"
+    seconds >= 60 -> "${seconds / 60} min ${seconds % 60} s"
+    else -> "${seconds.coerceAtLeast(0)} s"
+}
+
 @Composable
-private fun StatusPanel(link: LinkState, last: VitalsFrame?, silentSeconds: Int, demo: String?) {
+private fun StatusPanel(link: LinkState, last: VitalsFrame?, silentSeconds: Int, demo: String?, current: Boolean) {
     Column(verticalArrangement = Arrangement.spacedBy(Tokens.s3)) {
         SectionHeader("Live", "Your heart now")
         if (demo != null) {
@@ -120,7 +152,7 @@ private fun StatusPanel(link: LinkState, last: VitalsFrame?, silentSeconds: Int,
             Chip(linkWord(link), linkColor)
             if (last != null) {
                 val batt = last.batteryPct
-                Chip("Battery $batt %", if (batt <= IotConfig.BATTERY_LOW_PCT) warningColor else MaterialTheme.colorScheme.onSurfaceVariant)
+                Chip(if (current) "Battery $batt %" else "Last battery $batt %", if (batt <= IotConfig.BATTERY_LOW_PCT) warningColor else MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         when {
@@ -128,8 +160,9 @@ private fun StatusPanel(link: LinkState, last: VitalsFrame?, silentSeconds: Int,
             link == LinkState.BLUETOOTH_OFF -> Notice(Tone.ERROR, "Cannot connect:", "Bluetooth is off. Turn it on to keep monitoring.")
             silentSeconds > IotConfig.DISCONNECT_SECONDS -> Notice(
                 Tone.WARNING, "Kit disconnected",
-                "No readings for $silentSeconds s. Bring the kit closer. Readings it stores meanwhile are added when it reconnects.",
+                "No readings for ${elapsedLabel(silentSeconds)}. Bring the kit closer. Readings it stores meanwhile are added when it reconnects.",
             )
+            last != null && !current -> Notice(Tone.WARNING, "Waiting for live readings", "Check the kit power and connection.")
             last != null && !last.contact -> Notice(Tone.WARNING, "Sensor off", "Put your finger back on the sensor. This is not an emergency.")
             last != null && last.batteryPct <= IotConfig.BATTERY_CRITICAL_PCT -> Notice(Tone.WARNING, "Battery almost empty", "Monitoring will stop soon. Charge the kit.")
         }
@@ -183,7 +216,7 @@ private fun TrendChart(
     val ok = { p: VitalsFrame -> p.contact && p.signalQuality >= IotConfig.SIGNAL_QUALITY_MIN && value(p) > 0 }
     val valid = points.filter(ok)
     val summary = if (valid.isEmpty()) "No ${name.lowercase()} readings yet" else
-        "$name last ${points.size / 60 + 1} min: ${valid.minOf(value)} to ${valid.maxOf(value)} $unit"
+        "$name last ${(points.size + 59) / 60} min: ${valid.minOf(value)} to ${valid.maxOf(value)} $unit"
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(Tokens.s4), verticalArrangement = Arrangement.spacedBy(Tokens.s2)) {
             Text(title, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)

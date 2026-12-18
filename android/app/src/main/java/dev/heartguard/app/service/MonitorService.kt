@@ -1,4 +1,5 @@
 package dev.heartguard.app.service
+import dev.heartguard.app.ecg.Capture
 
 import android.app.Notification
 import android.app.NotificationChannel
@@ -89,9 +90,15 @@ class MonitorService : LifecycleService() {
             return START_NOT_STICKY
         }
         promote(null) // location may have been allowed since the service started
+        if (intent?.action == ACTION_RETRY && MonitorRepository.link.value != LinkState.CONNECTED) {
+            connection?.stop()
+            connection = null
+            Capture.kit = null
+            Capture.reset()
+        }
         if (connection == null) {
             val address = AppPrefs(this).deviceAddress ?: run { stopSelf(); return START_NOT_STICKY }
-            connection = KitConnection(this, address, lifecycleScope).also { it.start() }
+            connection = KitConnection(this, address, lifecycleScope, Capture::receive, Capture::leadsOff).also { Capture.kit = it; it.start() }
         }
         return START_STICKY
     }
@@ -99,6 +106,8 @@ class MonitorService : LifecycleService() {
     override fun onDestroy() {
         alarm?.release()
         alarm = null
+        Capture.kit = null
+        Capture.reset()
         connection?.stop()
         connection = null
         DailySummaries.flush()
@@ -142,11 +151,16 @@ class MonitorService : LifecycleService() {
     companion object {
         private const val CHANNEL = "monitoring"
         private const val NOTIFICATION_ID = 1
+        private const val ACTION_RETRY = "dev.heartguard.app.RETRY"
         private const val ACTION_STOP = "dev.heartguard.app.STOP"
         const val ACTION_IM_OK = "dev.heartguard.app.IM_OK"
 
         fun start(context: Context) {
             context.startForegroundService(Intent(context, MonitorService::class.java))
+        }
+
+        fun retry(context: Context) {
+            context.startForegroundService(Intent(context, MonitorService::class.java).setAction(ACTION_RETRY))
         }
 
         fun stop(context: Context) {

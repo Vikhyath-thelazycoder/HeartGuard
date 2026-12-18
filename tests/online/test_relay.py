@@ -312,3 +312,13 @@ def test_endpoint_without_keys_answers_503(
     client = TestClient(create_app(settings))
     r = client.post("/api/iot/alerts/relay", json={"alert_id": AID}, headers=signed("s"))
     assert r.status_code == 503
+
+
+def test_supabase_opaque_keys_are_not_bearer_tokens() -> None:
+    from heartguard.online.services import SupabaseStore
+
+    modern = SupabaseStore("https://example.supabase.co", "sb_secret_example")
+    assert modern.headers["apikey"] == "sb_secret_example"
+    assert "Authorization" not in modern.headers
+    legacy = SupabaseStore("https://example.supabase.co", "legacy")
+    assert legacy.headers["Authorization"] == "Bearer legacy"

@@ -95,6 +95,7 @@ class MainActivity : ComponentActivity() {
                             composable("contacts") {
                                 ContactsScreen(onBack = { go("live") })
                             }
+                            composable("ecg") { dev.heartguard.app.ui.screens.EcgScreen { nav.popBackStack() } }
                             composable("risk") {
                                 RiskScreen(prefs.profile, onBack = { go("live") })
                             }
@@ -105,7 +106,7 @@ class MainActivity : ComponentActivity() {
                                 ProfileScreen(prefs.profile) { prefs.profile = it; go("pair") }
                             }
                             composable("pair") {
-                                PairScreen { kit ->
+                                PairScreen(onDemo = { nav.navigate("ecg") }) { kit ->
                                     prefs.deviceAddress = kit.address
                                     MonitorService.start(this@MainActivity)
                                     go("live")
@@ -114,7 +115,9 @@ class MainActivity : ComponentActivity() {
                             composable("live") {
                                 LiveScreen(
                                     onContacts = { nav.navigate("contacts") },
+                                    onEcg = { nav.navigate("ecg") },
                                     onRisk = { nav.navigate("risk") },
+                                    onRetry = { MonitorService.retry(this@MainActivity) },
                                     onStop = { MonitorService.stop(this@MainActivity) },
                                     onDeleteData = {
                                         lifecycleScope.launch {

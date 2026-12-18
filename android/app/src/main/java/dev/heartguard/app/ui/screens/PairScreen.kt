@@ -39,6 +39,8 @@ import dev.heartguard.app.ble.hasBlePermission
 import dev.heartguard.app.ble.hasScanPermission
 import dev.heartguard.app.ble.scanForKits
 import dev.heartguard.app.ui.theme.Tokens
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.catch
 
 private fun neededPermissions(): Array<String> = buildList {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -56,7 +58,7 @@ private fun Context.ignoresBatteryOptimisation(): Boolean =
 /** Finds kits advertising the HeartGuard service and pairs the one the user taps. */
 @SuppressLint("BatteryLife") // the exemption is needed for always-on monitoring (docs/28 §5)
 @Composable
-fun PairScreen(onPaired: (FoundKit) -> Unit) {
+fun PairScreen(onDemo: () -> Unit, onPaired: (FoundKit) -> Unit) {
     val context = LocalContext.current
     var granted by remember { mutableStateOf(context.hasScanPermission() && context.hasBlePermission()) }
     var kits by remember { mutableStateOf<List<FoundKit>>(emptyList()) }
@@ -69,8 +71,24 @@ fun PairScreen(onPaired: (FoundKit) -> Unit) {
         chosen?.let(onPaired)
     }
 
-    LaunchedEffect(granted) {
-        if (granted) scanForKits(context).collect { kits = it }
+    var attempt by remember { mutableStateOf(0) }
+    var scanError by remember { mutableStateOf(false) }
+    var showHelp by remember { mutableStateOf(false) }
+    LaunchedEffect(granted, attempt) {
+        kits = emptyList()
+        scanError = false
+        if (granted) {
+            scanForKits(context).catch {
+                if (it is SecurityException) granted = false
+                else if (it is IllegalStateException) scanError = true
+                else throw it
+            }.collect { kits = it }
+        }
+    }
+    LaunchedEffect(granted, attempt) {
+        showHelp = false
+        delay(15_000)
+        showHelp = true
     }
 
     fun pair(kit: FoundKit) {
@@ -92,6 +110,7 @@ fun PairScreen(onPaired: (FoundKit) -> Unit) {
         verticalArrangement = Arrangement.spacedBy(Tokens.s4),
     ) {
         SectionHeader("Step 3 of 3", "Pair your kit", "Switch the kit on and keep it next to the phone.")
+        androidx.compose.material3.OutlinedButton(onClick = onDemo) { Text("Try ECG without a kit") }
         if (!granted) {
             Notice(
                 Tone.NEUTRAL,
@@ -102,9 +121,17 @@ fun PairScreen(onPaired: (FoundKit) -> Unit) {
                 Text("Allow")
             }
         } else {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Tokens.s3)) {
-                CircularProgressIndicator(Modifier.padding(4.dp), strokeWidth = 2.dp)
-                Text(if (kits.isEmpty()) "Looking for kits…" else "Tap your kit", style = MaterialTheme.typography.bodyMedium)
+            if (scanError) {
+                Text("Bluetooth scan stopped. Check Bluetooth and Nearby devices permission, then retry.")
+            } else {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Tokens.s3)) {
+                    CircularProgressIndicator(Modifier.padding(4.dp), strokeWidth = 2.dp)
+                    Text(if (kits.isEmpty()) "Looking for kits…" else "Tap your kit", style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+            if (scanError || (showHelp && kits.isEmpty())) {
+                Text("Keep the kit nearby. Check its power and disconnect it from any other phone. Restart the kit if needed.")
+                Button(onClick = { attempt++ }, modifier = Modifier.fillMaxWidth()) { Text("Scan again") }
             }
             for (kit in kits) {
                 Card(Modifier.fillMaxWidth().clickable { pair(kit) }) {
