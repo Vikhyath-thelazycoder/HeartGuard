@@ -446,6 +446,8 @@ def _iot(settings: Settings, args: argparse.Namespace) -> None:
         if not args.data.is_dir():
             raise ConfigError(f"No data folder {args.data}; see reports/iot/README.md")
         report = build_report(args.data)
+        if report.fake and args.out.resolve() == Path("reports/iot").resolve():
+            raise ConfigError("Fake data cannot be written to reports/iot/validation.md")
         args.out.mkdir(parents=True, exist_ok=True)
         stamp = datetime.now().astimezone().strftime("%Y-%m-%d %H:%M %Z")
         (args.out / "validation.md").write_text(render(report, stamp), encoding="utf-8")

@@ -157,6 +157,8 @@ class Report:
     end_to_end: Spread | None = None
     false_alarms: dict[str, Any] | None = None
     missing: list[str] = field(default_factory=list)
+    source: str = "reports/iot/data/"
+    fake: bool = False  # made by tools/iot/make_fake_validation.py: never a measurement
 
 
 def _oximeter(rows: list[dict[str, str]], report: Report) -> None:
@@ -275,6 +277,11 @@ def build_report(data_dir: Path) -> Report:
     _oximeter(_rows(data_dir, "oximeter.csv"), report)
     _falls(_rows(data_dir, "falls.csv"), report)
     _app(data_dir, report, test_days)
+    report.source = data_dir.as_posix().rstrip("/") + "/"
+    oximeter = _rows(data_dir, "oximeter.csv")
+    report.fake = any(data_dir.rglob("FAKE_DATA.txt")) or any(
+        r.get("person", "").upper().startswith("FAKE") for r in oximeter
+    )
     return report
 
 
@@ -316,10 +323,16 @@ def _spread_row(name: str, s: Spread | None, gate: bool = False) -> str:
 
 
 def render(report: Report, generated: str) -> str:
-    out: list[str] = [
-        "# IoT validation (T-18.10)",
-        "",
-        f"Generated {generated} by `heartguard iot validate` from `reports/iot/data/` "
+    out: list[str] = ["# IoT validation (T-18.10)", ""]
+    if report.fake:
+        out += [
+            "> **FAKE DATA.** Every number below is invented by "
+            "`tools/iot/make_fake_validation.py` to test the pipeline. "
+            "Not a measurement: never cite it.",
+            "",
+        ]
+    out += [
+        f"Generated {generated} by `heartguard iot validate` from `{report.source}` "
         "(docs/28 §12). Only measured numbers; a dash means not measured.",
         "",
         "## 1. Accuracy against a clinical pulse oximeter",

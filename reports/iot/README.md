@@ -62,3 +62,12 @@ Wear the kit at least 4 hours a day on as many normal days as you can (aim for 7
 ## Limits to state in the report
 
 One kit, a small group, an uncalibrated SpO₂ module, and readings taken seated and after light exercise only. Alarm timing is measured from the fastest Bluetooth delivery in the session, so the true value is a few tens of milliseconds higher. Online timings compare clocks set by network time.
+
+## Testing the pipeline with fake data
+
+To try the steps before you measure anything:
+
+    .venv/bin/python tools/iot/make_fake_validation.py
+    .venv/bin/heartguard iot validate --data reports/iot/fake/data --out reports/iot/fake
+
+This writes invented numbers to `reports/iot/fake/` (git ignores the folder). The report there is headed **FAKE DATA**, and the command refuses to write fake data to `reports/iot/validation.md`. Never cite these numbers.

@@ -42,3 +42,6 @@ frontend/dist/
 
 # T-18.10 raw measurements (other people's readings): kept on this Mac, never committed
 reports/iot/data/
+
+# Fake T-18.10 data for pipeline tests (tools/iot/make_fake_validation.py); never results.
+reports/iot/fake/

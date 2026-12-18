@@ -143,3 +143,37 @@ def test_cli_writes_the_report(tmp_path: Path) -> None:
     assert "| seated | 2 | 2 |" in (out / "validation.md").read_text("utf-8")
     assert (out / "validation.json").is_file()
     assert main(["iot", "validate", "--data", str(tmp_path / "nope"), "--out", str(out)]) == 1
+
+
+def _fake_tool():  # type: ignore[no-untyped-def]
+    import importlib.util
+
+    path = Path(__file__).resolve().parents[2] / "tools" / "iot" / "make_fake_validation.py"
+    spec = importlib.util.spec_from_file_location("make_fake_validation", path)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_fake_data_runs_every_section_and_is_marked_fake(tmp_path: Path) -> None:
+    data = _fake_tool().make(tmp_path / "data")
+    r = build_report(data)
+    assert r.fake and r.missing == [] and r.latency_missing == 0
+    text = render(r, "now")
+    assert text.count("FAKE DATA") == 1
+    assert "not measured yet" not in text.lower()
+    assert f"from `{data.as_posix()}/`" in text
+
+
+def test_real_data_is_not_marked_fake(tmp_path: Path) -> None:
+    _write(tmp_path / "oximeter.csv", "person,condition,kit_hr,ref_hr\nP01,seated,70,71")
+    assert not build_report(tmp_path).fake
+    assert "FAKE" not in render(build_report(tmp_path), "now")
+
+
+def test_fake_data_cannot_become_the_real_report(tmp_path: Path, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    data = _fake_tool().make(tmp_path / "data")
+    monkeypatch.chdir(tmp_path)
+    assert main(["iot", "validate", "--data", str(data), "--out", "reports/iot"]) == 1
+    assert not (tmp_path / "reports" / "iot" / "validation.md").exists()
