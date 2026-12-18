@@ -208,4 +208,5 @@ Scope: (1) config-driven NFHS-5 registration and extraction with SHA-256 provena
   CHECK: test -f reports/iot/validation.md && ! grep -qi "not measured yet\|## Missing inputs" reports/iot/validation.md && echo ALL-MEASURED
   EXPECT: ALL-MEASURED
 
-- [ ] GM5: owner approves reports/iot/gate_m.md (consent screens, retention, Delete my data on a real phone, safety wording) (T-18.11)
+- [x] GM5: owner approves reports/iot/gate_m.md (consent screens, retention, Delete my data on a real phone, safety wording) (T-18.11)
+  EVIDENCE: owner approval 2026-12-18 ("approved"); phone check recorded in reports/iot/gate_m.md §7.1 (steps 1 and 5 not run on the phone, covered by GM1/GM2)
